@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Liskov Substitution Principle (LSP) — LLD Revision Hub</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" type="image/png" href="../icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#e94560">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="LLD Hub">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-content">
+      <a href="../index.html" class="nav-logo">
+        <span class="logo-icon">⚙️</span>
+        <span>LLD Hub</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="../index.html#solid" class="active">SOLID</a></li>
+        <li><a href="../index.html#creational">Creational</a></li>
+        <li><a href="../index.html#structural">Structural</a></li>
+        <li><a href="../index.html#behavioural">Behavioural</a></li>
+        <li><a href="../index.html#uml">UML</a></li>
+      </ul>
+      <button class="mobile-toggle" aria-label="Toggle navigation">☰</button>
+    </div>
+  </nav>
+
+  <!-- Main Detail Content -->
+  <main class="detail-page">
+
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../index.html">Home</a>
+      <span class="separator">›</span>
+      <a href="../index.html#solid">SOLID Principles</a>
+      <span class="separator">›</span>
+      <span class="current">Liskov Substitution Principle (LSP)</span>
+    </nav>
+
+    <!-- Detail Hero -->
+    <header class="detail-hero">
+      <span class="category-badge solid" style="background: rgba(243, 156, 18, 0.15); color: var(--solid);">
+        SOLID Principles • L
+      </span>
+      <h1>Liskov Substitution Principle (LSP)</h1>
+      <p class="subtitle">
+        Superclass objects can be replaced by subclass objects at any point without breaking the correctness, invariants, or expected behavior of the program.
+      </p>
+    </header>
+
+    <!-- Section 1: What and Why -->
+    <section class="content-section">
+      <h2>1. What is LSP &amp; Why Does It Exist?</h2>
+      <p>
+        Introduced by <strong>Barbara Liskov</strong> in 1987 (and formalized with Jeannette Wing in 1994), the
+        <strong>Liskov Substitution Principle (LSP)</strong> is the <strong>"L"</strong> in SOLID. Her formal definition states:
+      </p>
+
+      <div class="info-box note">
+        <div class="box-title">📘 Formal Definition</div>
+        <p>
+          "Let φ(x) be a property provable about objects <em>x</em> of type <em>T</em>. Then φ(y) should be true for objects <em>y</em> of type <em>S</em> where <em>S</em> is a subtype of <em>T</em>."
+        </p>
+      </div>
+
+      <p>
+        In plain English: <strong>if class <code>S</code> extends or implements class/interface <code>T</code>, you should be able to pass an instance of <code>S</code> anywhere a <code>T</code> is expected, and the caller should not notice any broken assumptions, unexpected exceptions, or corrupted state.</strong>
+      </p>
+
+      <h3>What Problem Does LSP Solve?</h3>
+      <p>
+        When developers first learn Object-Oriented Programming, they are often taught to model inheritance using real-world <strong>"IS-A"</strong> phrasing:
+        <em>"A Square IS-A Rectangle"</em>, <em>"An Ostrich IS-A Bird"</em>, or <em>"A Fixed Deposit Account IS-A Bank Account"</em>.
+      </p>
+      <p>
+        While those statements are true in English or mathematics, they often fail catastrophically in software because <strong>software inheritance is about behavioral compatibility, not real-world taxonomy</strong>. A subtype that cannot honor the behavioral promises (contracts) of its parent type causes:
+      </p>
+      <ul>
+        <li><strong>Runtime surprises:</strong> Subclasses throwing <code>UnsupportedOperationException</code> or silently doing nothing (no-op) for inherited methods.</li>
+        <li><strong>Broken Open/Closed Principle (OCP):</strong> Callers are forced to write ugly <code>if (obj instanceof Ostrich)</code> checks, which means adding a new subclass forces you to modify existing client code.</li>
+        <li><strong>Corrupted invariants:</strong> Polymorphic functions receive a subclass that violates assumptions (e.g., changing width unexpectedly mutates height).</li>
+        <li><strong>Fragile test suites:</strong> Unit tests written against the base abstraction fail when run against certain subclasses.</li>
+      </ul>
+
+      <div class="info-box important">
+        <div class="box-title">🔑 Core Insight for Interviews</div>
+        <p>
+          <strong>Syntactic inheritance</strong> (code compiles because method signatures match) is NOT enough. LSP demands <strong>behavioral subtyping</strong> — the subclass must honor the <em>meaning</em>, <em>contract</em>, and <em>guarantees</em> of the superclass.
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 2: How It Works -->
+    <section class="content-section">
+      <h2>2. How LSP Works: The Rules of Behavioral Subtyping</h2>
+      <p>
+        For a subclass <code>S</code> to be safely substitutable for a superclass <code>T</code>, it must obey two sets of rules: <strong>Signature Rules</strong> (enforced largely by the Java compiler) and <strong>Behavioral Rules</strong> (enforced by your design and tests).
+      </p>
+
+      <div class="diagram-box">
+        <div class="diagram-content">
+                   +-----------------------------------+
+                   |     Client / Calling Code         |
+                   |  depends ONLY on Base Type T      |
+                   |  assumes: pre, post, invariants   |
+                   +-----------------+-----------------+
+                                     |
+                           calls method(x)
+                                     v
+                   +-----------------------------------+
+                   |     Superclass / Interface T      |
+                   +-----------------------------------+
+                            ^                 ^
+                            | (extends)       | (extends)
+              +-------------+---+         +---+-------------+
+              |   Valid Sub S1  |         |  Broken Sub S2  |
+              +-----------------+         +-----------------+
+              | • Honors contract|        | • Throws new    |
+              | • Same/weaker   |         |   UnsupportedEx |
+              |   preconditions |         | • Breaks state  |
+              | • Same/stronger |         |   invariant     |
+              |   postconditions|         | • Forces caller |
+              | • Safe to swap! |         |   instanceof!   |
+              +-----------------+         +-----------------+
+                   [LSP PASS]                  [LSP FAIL]
+        </div>
+        <div class="diagram-label">Figure: Behavioral substitutability — clients interacting with T must work seamlessly with any subtype S without special-casing.</div>
+      </div>
+
+      <h3>Step-by-Step Mechanics (The 5 Behavioral Rules)</h3>
+      <ol>
+        <li>
+          <strong>Preconditions cannot be strengthened in the subtype:</strong>
+          If the parent accepts any <code>int amount &gt; 0</code>, a subclass cannot require <code>amount &gt; 1000</code>. Callers passing <code>50</code> to the base contract would unexpectedly fail. (A subclass <em>can</em> weaken preconditions, e.g., accept <code>amount &gt;= 0</code>.)
+        </li>
+        <li>
+          <strong>Postconditions cannot be weakened in the subtype:</strong>
+          If the parent guarantees the returned balance is never negative or that a file is closed after execution, the subclass must guarantee at least that much (it can be stricter, never looser).
+        </li>
+        <li>
+          <strong>Invariants of the supertype must be preserved:</strong>
+          Rules that are always true about an object's state in the parent (e.g., <code>Rectangle</code> width and height can vary independently) must remain true in the subclass.
+        </li>
+        <li>
+          <strong>Exception Rule (No unexpected checked/runtime failures):</strong>
+          A subclass should not throw new types of exceptions that clients of the superclass aren't prepared to handle (Java enforces this for checked exceptions, but developers frequently break it with unchecked <code>UnsupportedOperationException</code>).
+        </li>
+        <li>
+          <strong>History Constraint:</strong>
+          A subclass must not allow state mutations that the superclass forbids (e.g., making an immutable <code>ReadOnlyPoint</code> subclass mutable via a new setter).
+        </li>
+      </ol>
+
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Contract Dimension</th>
+            <th>Supertype (T)</th>
+            <th>Subtype (S) Rule</th>
+            <th>Example Violation</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Preconditions</strong></td>
+            <td>Requires input &gt; 0</td>
+            <td>Same or <strong>weaker</strong></td>
+            <td>Subclass rejects inputs &lt; 100</td>
+          </tr>
+          <tr>
+            <td><strong>Postconditions</strong></td>
+            <td>Returns non-null List</td>
+            <td>Same or <strong>stronger</strong></td>
+            <td>Subclass returns <code>null</code> when empty</td>
+          </tr>
+          <tr>
+            <td><strong>Invariants</strong></td>
+            <td>Width &amp; height independent</td>
+            <td>Must <strong>preserve</strong></td>
+            <td><code>Square.setWidth()</code> mutates height</td>
+          </tr>
+          <tr>
+            <td><strong>Exceptions</strong></td>
+            <td>Throws <code>IOException</code></td>
+            <td>Same, subtype, or fewer</td>
+            <td>Throws <code>UnsupportedOperationException</code></td>
+          </tr>
+          <tr>
+            <td><strong>Return Types</strong></td>
+            <td>Returns <code>Animal</code></td>
+            <td><strong>Covariant</strong> (<code>Dog</code> allowed)</td>
+            <td>Unrelated type (blocked by Java compiler)</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Section 3: Bad vs Good Approach (Classic Rectangle-Square Trap) -->
+    <section class="content-section">
+      <h2>3. Bad vs. Good Approach: The Classic Rectangle–Square Trap</h2>
+      <p>
+        In geometry, a <em>Square is a Rectangle</em>. In mutable OOP, making <code>Square extends Rectangle</code> is the textbook example of an LSP violation. Let's see exactly why it breaks and how to fix it cleanly.
+      </p>
+
+      <h3>❌ Bad Approach: <code>Square extends Rectangle</code></h3>
+      <p>
+        A mutable <code>Rectangle</code> establishes a behavioral invariant: setting its width does not change its height. When <code>Square</code> overrides <code>setWidth()</code> and <code>setHeight()</code> to keep both sides equal, any client code verifying rectangle invariants fails silently.
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Bad Design (LSP Violation)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">class</span> <span class="type">Rectangle</span> {
+    <span class="kw">protected int</span> width;
+    <span class="kw">protected int</span> height;
+
+    <span class="kw">public void</span> <span class="fn">setWidth</span>(<span class="kw">int</span> width) {
+        <span class="kw">this</span>.width = width;
+    }
+
+    <span class="kw">public void</span> <span class="fn">setHeight</span>(<span class="kw">int</span> height) {
+        <span class="kw">this</span>.height = height;
+    }
+
+    <span class="kw">public int</span> <span class="fn">getArea</span>() {
+        <span class="kw">return</span> width * height;
+    }
+}
+
+<span class="kw">class</span> <span class="type">Square</span> <span class="kw">extends</span> <span class="type">Rectangle</span> {
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">setWidth</span>(<span class="kw">int</span> width) {
+        <span class="kw">this</span>.width = width;
+        <span class="kw">this</span>.height = width; <span class="comment">// Side effect breaks Rectangle's invariant!</span>
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">setHeight</span>(<span class="kw">int</span> height) {
+        <span class="kw">this</span>.width = height;  <span class="comment">// Side effect breaks Rectangle's invariant!</span>
+        <span class="kw">this</span>.height = height;
+    }
+}
+
+<span class="kw">public class</span> <span class="type">LspViolationDemo</span> {
+    <span class="kw">static void</span> <span class="fn">resizeAndVerify</span>(<span class="type">Rectangle</span> rect) {
+        rect.<span class="fn">setWidth</span>(<span class="num">5</span>);
+        rect.<span class="fn">setHeight</span>(<span class="num">4</span>);
+        <span class="comment">// Caller reasonably expects area == 20 for ANY Rectangle!</span>
+        <span class="kw">if</span> (rect.<span class="fn">getArea</span>() != <span class="num">20</span>) {
+            <span class="kw">throw new</span> <span class="type">AssertionError</span>(<span class="str">"Expected area 20, got "</span> + rect.<span class="fn">getArea</span>());
+        }
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="fn">resizeAndVerify</span>(<span class="kw">new</span> <span class="type">Rectangle</span>()); <span class="comment">// Passes: 5 * 4 = 20</span>
+        <span class="fn">resizeAndVerify</span>(<span class="kw">new</span> <span class="type">Square</span>());    <span class="comment">// FAILS: 4 * 4 = 16!</span>
+    }
+}</pre>
+      </div>
+
+      <h3>✅ Good Approach: Extract a Common Abstraction (<code>Shape</code>)</h3>
+      <p>
+        If <code>Rectangle</code> and <code>Square</code> only share the ability to compute an area (or if shapes are immutable), lift that shared contract into a <code>Shape</code> interface. Now <code>Rectangle</code> and <code>Square</code> are siblings rather than parent and child — neither lies about supporting independent width/height mutation.
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Good Design (LSP Compliant)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">interface</span> <span class="type">Shape</span> {
+    <span class="kw">int</span> <span class="fn">getArea</span>();
+}
+
+<span class="kw">final class</span> <span class="type">Rectangle</span> <span class="kw">implements</span> <span class="type">Shape</span> {
+    <span class="kw">private final int</span> width;
+    <span class="kw">private final int</span> height;
+
+    <span class="kw">public</span> <span class="fn">Rectangle</span>(<span class="kw">int</span> width, <span class="kw">int</span> height) {
+        <span class="kw">if</span> (width &lt;= <span class="num">0</span> || height &lt;= <span class="num">0</span>) {
+            <span class="kw">throw new</span> <span class="type">IllegalArgumentException</span>(<span class="str">"Dimensions must be positive"</span>);
+        }
+        <span class="kw">this</span>.width = width;
+        <span class="kw">this</span>.height = height;
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public int</span> <span class="fn">getArea</span>() {
+        <span class="kw">return</span> width * height;
+    }
+}
+
+<span class="kw">final class</span> <span class="type">Square</span> <span class="kw">implements</span> <span class="type">Shape</span> {
+    <span class="kw">private final int</span> side;
+
+    <span class="kw">public</span> <span class="fn">Square</span>(<span class="kw">int</span> side) {
+        <span class="kw">if</span> (side &lt;= <span class="num">0</span>) {
+            <span class="kw">throw new</span> <span class="type">IllegalArgumentException</span>(<span class="str">"Side must be positive"</span>);
+        }
+        <span class="kw">this</span>.side = side;
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public int</span> <span class="fn">getArea</span>() {
+        <span class="kw">return</span> side * side;
+    }
+}</pre>
+      </div>
+    </section>
+
+    <!-- Section 4: Complete Interview-Ready Java Code Example -->
+    <section class="content-section">
+      <h2>4. Production-Style Java Example: Banking Accounts</h2>
+      <p>
+        In LLD interviews, a very realistic LSP scenario is designing a <strong>Banking System</strong> with multiple account types:
+        <strong>SavingsAccount</strong>, <strong>CurrentAccount</strong>, and <strong>FixedDepositAccount</strong>.
+      </p>
+      <p>
+        If the base <code>Account</code> class includes a <code>withdraw()</code> method, then <code>FixedDepositAccount</code> (which locks funds until maturity) is forced to throw an <code>UnsupportedOperationException</code>. Any withdrawal service iterating over <code>List&lt;Account&gt;</code> will crash at runtime or require <code>instanceof</code> checks.
+      </p>
+      <p>
+        Below is the complete, runnable, LSP-compliant Java solution that separates <strong>deposit-capable accounts</strong> from <strong>withdrawable accounts</strong>.
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Complete Banking System (LSP Compliant)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">import</span> java.math.BigDecimal;
+<span class="kw">import</span> java.util.List;
+
+<span class="comment">// 1. Base contract: capabilities EVERY bank account truly supports</span>
+<span class="kw">interface</span> <span class="type">DepositOnlyAccount</span> {
+    <span class="type">String</span> <span class="fn">getAccountId</span>();
+    <span class="type">BigDecimal</span> <span class="fn">getBalance</span>();
+    <span class="kw">void</span> <span class="fn">deposit</span>(<span class="type">BigDecimal</span> amount);
+}
+
+<span class="comment">// 2. Extended contract: ONLY accounts that allow on-demand withdrawal</span>
+<span class="kw">interface</span> <span class="type">WithdrawableAccount</span> <span class="kw">extends</span> <span class="type">DepositOnlyAccount</span> {
+    <span class="kw">void</span> <span class="fn">withdraw</span>(<span class="type">BigDecimal</span> amount);
+}
+
+<span class="comment">// 3. Reusable base implementation for shared balance/deposit invariants</span>
+<span class="kw">abstract class</span> <span class="type">BaseAccount</span> <span class="kw">implements</span> <span class="type">DepositOnlyAccount</span> {
+    <span class="kw">private final</span> <span class="type">String</span> accountId;
+    <span class="kw">protected</span> <span class="type">BigDecimal</span> balance;
+
+    <span class="kw">protected</span> <span class="fn">BaseAccount</span>(<span class="type">String</span> accountId, <span class="type">BigDecimal</span> initialBalance) {
+        <span class="kw">if</span> (initialBalance.compareTo(<span class="type">BigDecimal</span>.ZERO) &lt; <span class="num">0</span>) {
+            <span class="kw">throw new</span> <span class="type">IllegalArgumentException</span>(<span class="str">"Initial balance cannot be negative"</span>);
+        }
+        <span class="kw">this</span>.accountId = accountId;
+        <span class="kw">this</span>.balance = initialBalance;
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getAccountId</span>() {
+        <span class="kw">return</span> accountId;
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public</span> <span class="type">BigDecimal</span> <span class="fn">getBalance</span>() {
+        <span class="kw">return</span> balance;
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">deposit</span>(<span class="type">BigDecimal</span> amount) {
+        <span class="kw">if</span> (amount == <span class="kw">null</span> || amount.compareTo(<span class="type">BigDecimal</span>.ZERO) &lt;= <span class="num">0</span>) {
+            <span class="kw">throw new</span> <span class="type">IllegalArgumentException</span>(<span class="str">"Deposit amount must be positive"</span>);
+        }
+        balance = balance.add(amount);
+    }
+}
+
+<span class="comment">// 4. SavingsAccount satisfies WithdrawableAccount completely</span>
+<span class="kw">class</span> <span class="type">SavingsAccount</span> <span class="kw">extends</span> <span class="type">BaseAccount</span> <span class="kw">implements</span> <span class="type">WithdrawableAccount</span> {
+    <span class="kw">public</span> <span class="fn">SavingsAccount</span>(<span class="type">String</span> id, <span class="type">BigDecimal</span> initialBalance) {
+        <span class="kw">super</span>(id, initialBalance);
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">withdraw</span>(<span class="type">BigDecimal</span> amount) {
+        <span class="kw">if</span> (amount == <span class="kw">null</span> || amount.compareTo(<span class="type">BigDecimal</span>.ZERO) &lt;= <span class="num">0</span>) {
+            <span class="kw">throw new</span> <span class="type">IllegalArgumentException</span>(<span class="str">"Withdrawal must be positive"</span>);
+        }
+        <span class="kw">if</span> (balance.compareTo(amount) &lt; <span class="num">0</span>) {
+            <span class="kw">throw new</span> <span class="type">IllegalStateException</span>(<span class="str">"Insufficient funds in savings account"</span>);
+        }
+        balance = balance.subtract(amount);
+    }
+}
+
+<span class="comment">// 5. CurrentAccount supports overdraft, weakening the precondition safely!</span>
+<span class="kw">class</span> <span class="type">CurrentAccount</span> <span class="kw">extends</span> <span class="type">BaseAccount</span> <span class="kw">implements</span> <span class="type">WithdrawableAccount</span> {
+    <span class="kw">private final</span> <span class="type">BigDecimal</span> overdraftLimit;
+
+    <span class="kw">public</span> <span class="fn">CurrentAccount</span>(<span class="type">String</span> id, <span class="type">BigDecimal</span> initialBalance, <span class="type">BigDecimal</span> overdraftLimit) {
+        <span class="kw">super</span>(id, initialBalance);
+        <span class="kw">this</span>.overdraftLimit = overdraftLimit;
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">withdraw</span>(<span class="type">BigDecimal</span> amount) {
+        <span class="kw">if</span> (amount == <span class="kw">null</span> || amount.compareTo(<span class="type">BigDecimal</span>.ZERO) &lt;= <span class="num">0</span>) {
+            <span class="kw">throw new</span> <span class="type">IllegalArgumentException</span>(<span class="str">"Withdrawal must be positive"</span>);
+        }
+        <span class="kw">if</span> (balance.add(overdraftLimit).compareTo(amount) &lt; <span class="num">0</span>) {
+            <span class="kw">throw new</span> <span class="type">IllegalStateException</span>(<span class="str">"Overdraft limit exceeded"</span>);
+        }
+        balance = balance.subtract(amount);
+    }
+}
+
+<span class="comment">// 6. FixedDepositAccount only implements DepositOnlyAccount — never lies about withdraw()</span>
+<span class="kw">class</span> <span class="type">FixedDepositAccount</span> <span class="kw">extends</span> <span class="type">BaseAccount</span> {
+    <span class="kw">private final int</span> lockInMonths;
+
+    <span class="kw">public</span> <span class="fn">FixedDepositAccount</span>(<span class="type">String</span> id, <span class="type">BigDecimal</span> initialBalance, <span class="kw">int</span> lockInMonths) {
+        <span class="kw">super</span>(id, initialBalance);
+        <span class="kw">this</span>.lockInMonths = lockInMonths;
+    }
+
+    <span class="kw">public int</span> <span class="fn">getLockInMonths</span>() {
+        <span class="kw">return</span> lockInMonths;
+    }
+}
+
+<span class="comment">// 7. Client services rely purely on the exact contract they need — zero instanceof checks!</span>
+<span class="kw">class</span> <span class="type">BankService</span> {
+    <span class="kw">public void</span> <span class="fn">creditBonusToAll</span>(<span class="type">List</span>&lt;<span class="type">DepositOnlyAccount</span>&gt; accounts, <span class="type">BigDecimal</span> bonus) {
+        <span class="kw">for</span> (<span class="type">DepositOnlyAccount</span> acc : accounts) {
+            acc.<span class="fn">deposit</span>(bonus); <span class="comment">// Safe for Savings, Current, AND FixedDeposit</span>
+            <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"Credited "</span> + acc.<span class="fn">getAccountId</span>() + <span class="str">" -&gt; Balance: "</span> + acc.<span class="fn">getBalance</span>());
+        }
+    }
+
+    <span class="kw">public void</span> <span class="fn">processMonthlyFees</span>(<span class="type">List</span>&lt;<span class="type">WithdrawableAccount</span>&gt; accounts, <span class="type">BigDecimal</span> fee) {
+        <span class="kw">for</span> (<span class="type">WithdrawableAccount</span> acc : accounts) {
+            acc.<span class="fn">withdraw</span>(fee); <span class="comment">// Compile-time guarantee: every element supports withdraw()</span>
+            <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"Deducted fee from "</span> + acc.<span class="fn">getAccountId</span>() + <span class="str">" -&gt; Balance: "</span> + acc.<span class="fn">getBalance</span>());
+        }
+    }
+}
+
+<span class="kw">public class</span> <span class="type">BankingLspDemo</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">SavingsAccount</span> savings = <span class="kw">new</span> <span class="type">SavingsAccount</span>(<span class="str">"SAV-101"</span>, <span class="kw">new</span> <span class="type">BigDecimal</span>(<span class="str">"1000"</span>));
+        <span class="type">CurrentAccount</span> current = <span class="kw">new</span> <span class="type">CurrentAccount</span>(<span class="str">"CUR-202"</span>, <span class="kw">new</span> <span class="type">BigDecimal</span>(<span class="str">"500"</span>), <span class="kw">new</span> <span class="type">BigDecimal</span>(<span class="str">"1000"</span>));
+        <span class="type">FixedDepositAccount</span> fd = <span class="kw">new</span> <span class="type">FixedDepositAccount</span>(<span class="str">"FD-303"</span>, <span class="kw">new</span> <span class="type">BigDecimal</span>(<span class="str">"5000"</span>), <span class="num">12</span>);
+
+        <span class="type">BankService</span> service = <span class="kw">new</span> <span class="type">BankService</span>();
+
+        <span class="comment">// Every account subtype can be substituted wherever DepositOnlyAccount is expected</span>
+        service.<span class="fn">creditBonusToAll</span>(<span class="type">List</span>.<span class="fn">of</span>(savings, current, fd), <span class="kw">new</span> <span class="type">BigDecimal</span>(<span class="str">"50"</span>));
+
+        <span class="comment">// Only genuinely withdrawable accounts can be passed here</span>
+        service.<span class="fn">processMonthlyFees</span>(<span class="type">List</span>.<span class="fn">of</span>(savings, current), <span class="kw">new</span> <span class="type">BigDecimal</span>(<span class="str">"25"</span>));
+    }
+}</pre>
+      </div>
+
+      <div class="info-box tip">
+        <div class="box-title">💡 Notice How SOLID Principles Reinforce Each Other</div>
+        <p>
+          Fixing LSP in the banking example naturally applied the <strong>Interface Segregation Principle (ISP)</strong> (splitting <code>DepositOnlyAccount</code> and <code>WithdrawableAccount</code>) and preserved the <strong>Open/Closed Principle (OCP)</strong> (you can add <code>SalaryAccount</code> or <code>RecurringDepositAccount</code> without modifying <code>BankService</code>).
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 5: Real-World Examples -->
+    <section class="content-section">
+      <h2>5. Real-World Examples &amp; Production Use Cases</h2>
+      <ul>
+        <li>
+          <strong>1. Java Collections Framework (<code>Collections.unmodifiableList</code>):</strong>
+          A notorious real-world LSP compromise! Java's <code>List&lt;E&gt;</code> interface declares mutating methods like <code>add()</code> and <code>remove()</code>. Calling <code>add()</code> on <code>List.of(...)</code> or <code>Collections.unmodifiableList(...)</code> compiles fine because it implements <code>List</code>, yet throws <code>UnsupportedOperationException</code> at runtime. Modern languages (like Kotlin's <code>List</code> vs <code>MutableList</code>) separate read-only and mutable interfaces specifically to satisfy LSP.
+        </li>
+        <li>
+          <strong>2. Payment Gateways (Refundable vs. Non-Refundable Payments):</strong>
+          In an e-commerce checkout system, <code>CreditCardPayment</code> and <code>UPIPayment</code> support automated <code>refund()</code>, whereas <code>CashOnDeliveryPayment</code> or <code>CryptoPayment</code> might not support programmatic refunds. Instead of putting <code>refund()</code> on <code>PaymentMethod</code> and throwing exceptions for COD, split into <code>PaymentMethod</code> and <code>RefundablePaymentMethod</code>.
+        </li>
+        <li>
+          <strong>3. Cloud File Storage / Document Management:</strong>
+          If your system has <code>LocalFileStorage</code>, <code>S3Storage</code>, and <code>ReadOnlyArchiveStorage</code>, placing <code>save()</code> and <code>delete()</code> on a single <code>Storage</code> base class breaks LSP for the archive. Modeling <code>ReadableStorage</code> and <code>WritableStorage extends ReadableStorage</code> guarantees readers never crash.
+        </li>
+        <li>
+          <strong>4. Bird / Vehicle Simulation (Capability Interfaces):</strong>
+          Putting <code>fly()</code> on <code>Bird</code> breaks when you introduce <code>Penguin</code> or <code>Ostrich</code>. Similarly, putting <code>refuelPetrol()</code> on <code>Vehicle</code> breaks for <code>ElectricCar</code>. Modeling capabilities via <code>Flyable</code> or <code>FuelPowered</code> vs <code>ElectricPowered</code> ensures every subclass fulfills 100% of its parent's promises.
+        </li>
+      </ul>
+    </section>
+
+    <!-- Section 6: Guidelines & Red Flags -->
+    <section class="content-section">
+      <h2>6. When to Apply Inheritance vs. When NOT To</h2>
+
+      <div class="info-box warning">
+        <div class="box-title">⚠️ 5 Red Flags That Scream "LSP Violation!"</div>
+        <p>
+          Watch out for these code smells in your own designs or code reviews:
+          <br>1. A subclass overrides a method just to throw <code>UnsupportedOperationException</code> or <code>NotImplementedException</code>.
+          <br>2. A subclass overrides a method with an empty body (silent no-op) or returns dummy <code>null</code>/<code>-1</code> values.
+          <br>3. Client code uses <code>instanceof</code> or <code>getClass()</code> checks before calling a method on a base type.
+          <br>4. A subclass adds stricter validation (stronger precondition) than the base class allows.
+          <br>5. Tests written for the superclass interface fail when executed with a subclass instance.
+        </p>
+      </div>
+
+      <div class="info-box tip">
+        <div class="box-title">✅ When to Use Inheritance vs. Alternatives</div>
+        <p>
+          <strong>Use Inheritance (<code>extends</code>) when:</strong> The subclass genuinely shares state/behavior <em>and</em> satisfies 100% of the superclass's behavioral contract in every possible context (e.g., <code>ArrayList</code> and <code>LinkedList</code> both honor <code>MutableList</code> semantics).
+          <br><br>
+          <strong>Do NOT Use Inheritance when:</strong> You only want to reuse a few helper methods from another class, or when the child only supports a <em>subset</em> of the parent's operations. Instead, <strong>prefer Composition over Inheritance</strong> or extract narrower interfaces (ISP).
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 7: Common Interview Questions (Flashcards) -->
+    <section class="content-section">
+      <h2>7. Common Interview Questions (Click to Reveal)</h2>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q1: Why does "Square extends Rectangle" violate LSP even though a square IS-A rectangle in mathematics?</div>
+          <div class="answer">
+            Mathematics deals with immutable values, whereas OOP objects often have mutable state and behavior. A mutable <code>Rectangle</code> has the behavioral invariant that setting <code>width</code> leaves <code>height</code> unchanged. <code>Square</code> must keep both sides equal, so overriding <code>setWidth()</code> mutates <code>height</code> too — breaking expectations of any code relying on <code>Rectangle</code>'s contract. Fix: extract an immutable <code>Shape</code> interface with <code>getArea()</code> and make <code>Rectangle</code> and <code>Square</code> independent implementations.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q2: How are LSP, OCP, and ISP connected in practice?</div>
+          <div class="answer">
+            LSP is an enabler of OCP: you can only safely extend a system with new subclasses (OCP) without modifying callers if those subclasses are truly substitutable (LSP). When LSP is violated because a parent class has "fat" methods that some children can't support, applying ISP (splitting the interface into smaller, role-specific contracts) is the most common fix.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q3: What are the rules for preconditions, postconditions, and exceptions under LSP?</div>
+          <div class="answer">
+            In a subtype: (1) <strong>Preconditions</strong> cannot be strengthened (you can accept a wider range of inputs, not narrower). (2) <strong>Postconditions</strong> cannot be weakened (you must deliver at least everything the parent promised). (3) <strong>Exceptions</strong> cannot introduce new unexpected exception types that the parent's contract didn't advertise. (4) <strong>Invariants</strong> of the parent must remain true.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Recap -->
+    <div class="recap-box">
+      <h3>🔑 Quick Recap — Liskov Substitution Principle</h3>
+      <ul>
+        <li><strong>Core Rule:</strong> Objects of a superclass must be replaceable with objects of any subclass at any point without altering program correctness.</li>
+        <li><strong>Behavioral Subtyping:</strong> Inheritance in OOP is about matching <em>behavioral contracts</em>, not just matching real-world "IS-A" labels or method signatures.</li>
+        <li><strong>Contract Rules:</strong> Subclasses cannot strengthen preconditions, weaken postconditions, break invariants, or throw unexpected exceptions.</li>
+        <li><strong>Classic Violations:</strong> <code>Square extends Rectangle</code>, <code>Ostrich extends Bird { fly() }</code>, and <code>FixedDepositAccount</code> throwing <code>UnsupportedOperationException</code> on <code>withdraw()</code>.</li>
+        <li><strong>How to Fix Violations:</strong> Split fat hierarchies into smaller capability interfaces (ISP), lift shared behavior to a common parent interface, or favor composition over inheritance.</li>
+      </ul>
+    </div>
+
+    <!-- Prev / Next Navigation -->
+    <nav class="detail-nav" aria-label="Topic navigation">
+      <a href="ocp.html" class="nav-btn prev">
+        <span class="nav-label">← Previous Topic</span>
+        <span class="nav-title">O — Open/Closed Principle (OCP)</span>
+      </a>
+      <a href="isp.html" class="nav-btn next">
+        <span class="nav-label">Next Topic →</span>
+        <span class="nav-title">I — Interface Segregation Principle (ISP)</span>
+      </a>
+    </nav>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>LLD Revision Hub — Built from your notes 📚 | Last updated: November 2026</p>
+  </footer>
+
+  <script src="../js/app.js"></script>
+  <script src="../js/audio-player.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iterator Design Pattern — LLD Revision Hub</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" type="image/png" href="../icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#e94560">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="LLD Hub">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-content">
+      <a href="../index.html" class="nav-logo">
+        <span class="logo-icon">⚙️</span>
+        <span>LLD Hub</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="../index.html#solid">SOLID</a></li>
+        <li><a href="../index.html#creational">Creational</a></li>
+        <li><a href="../index.html#structural">Structural</a></li>
+        <li><a href="../index.html#behavioural" class="active">Behavioural</a></li>
+        <li><a href="../index.html#uml">UML</a></li>
+      </ul>
+      <button class="mobile-toggle" aria-label="Toggle navigation">☰</button>
+    </div>
+  </nav>
+
+  <!-- Detail Page Content -->
+  <div class="detail-page">
+
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../index.html">Home</a>
+      <span class="separator">›</span>
+      <a href="../index.html#behavioural">Behavioural Design Patterns</a>
+      <span class="separator">›</span>
+      <span class="current">Iterator Design Pattern</span>
+    </nav>
+
+    <!-- Detail Hero -->
+    <header class="detail-hero">
+      <span class="category-badge behavioural" style="background: rgba(46, 204, 113, 0.15); color: var(--behavioural);">
+        Behavioural Design Pattern
+      </span>
+      <h1>Iterator Design Pattern</h1>
+      <p class="subtitle">
+        Provides a standardized way to access elements of a collection sequentially without exposing its underlying internal data structure (array, linked list, hash table, tree, or graph).
+      </p>
+    </header>
+
+    <!-- Section 1: What and Why -->
+    <section class="content-section">
+      <h2>📌 What is the Iterator Pattern &amp; Why Do We Need It?</h2>
+      <p>
+        In software systems, collections are everywhere. Some collections are simple linear lists (like an array or <code>ArrayList</code>), while others are complex non-linear structures (like trees, graphs, hash maps, or paginated database cursors). Regardless of how elements are stored internally, clients almost always want to do one thing: <strong>traverse the elements one by one</strong>.
+      </p>
+      <p>
+        The <span class="keyword-green">Iterator Pattern</span> (a classic Gang of Four behavioural pattern) extracts the traversal logic out of the collection class and places it into a separate object called an <strong>Iterator</strong>. This lets you walk through any collection using a uniform interface (<code>hasNext()</code> and <code>next()</code>) without knowing or caring how the collection stores its data under the hood.
+      </p>
+
+      <div class="info-box note">
+        <div class="box-title">📝 Core Definition (From Your Notes &amp; GoF)</div>
+        <p>
+          <strong>Intent:</strong> Provide a way to access the elements of an aggregate object sequentially without exposing its underlying representation.
+        </p>
+      </div>
+
+      <h3>What Problems Does It Solve?</h3>
+      <ul>
+        <li><strong>Breaks Encapsulation if Avoided:</strong> Without an iterator, a collection would have to expose its internal array, linked list nodes, or tree root so clients can loop over them. If you later change the internal structure (e.g., from an <code>ArrayList</code> to a <code>LinkedHashMap</code> or a B-Tree), every client loop breaks.</li>
+        <li><strong>Bloats the Collection Class (Violates SRP):</strong> A collection's primary job is <em>storing and managing data</em>, not tracking traversal cursors, BFS vs. DFS order, reverse order, or filtering state. Putting traversal logic inside the collection violates the <strong>Single Responsibility Principle (SRP)</strong>.</li>
+        <li><strong>Cannot Support Multiple Simultaneous Traversals:</strong> If the collection itself stores a single <code>currentIndex</code> field, two threads—or even two nested loops over the same collection—would overwrite each other's position! Externalizing cursor state into separate iterator objects lets you have as many independent traversals as you want at the same time.</li>
+        <li><strong>Uniform Traversal Across Heterogeneous Collections:</strong> A client function like <code>printAll(Iterator&lt;T&gt; it)</code> works identically whether the source is a Tree, Graph, Array, or Streaming API.</li>
+      </ul>
+    </section>
+
+    <!-- Section 2: How It Works & Architecture -->
+    <section class="content-section">
+      <h2>⚙️ How It Works: Participants &amp; Mechanics</h2>
+      <p>
+        The Iterator pattern consists of four core participants collaborating cleanly with the client:
+      </p>
+      <ol>
+        <li><strong>Iterator (Interface):</strong> Declares the operations required for traversing a collection, typically <code>hasNext()</code> (checks if more elements remain) and <code>next()</code> (fetches the current element and advances the cursor).</li>
+        <li><strong>ConcreteIterator:</strong> Implements the <code>Iterator</code> interface for a specific collection and a specific traversal strategy (e.g., forward, reverse, in-order, shuffle). It keeps track of the <strong>current traversal state/cursor</strong> independently.</li>
+        <li><strong>Aggregate / IterableCollection (Interface):</strong> Declares a factory method (e.g., <code>createIterator()</code> or <code>iterator()</code>) that returns an <code>Iterator</code> compatible with the collection.</li>
+        <li><strong>ConcreteAggregate:</strong> Implements the collection interface, holds the actual internal data structure (array, tree, map, etc.), and instantiates a corresponding <code>ConcreteIterator</code> bound to <code>this</code>.</li>
+      </ol>
+
+      <div class="diagram-box">
+        <div class="diagram-content" style="display: inline-block; text-align: left; max-width: 100%; overflow-x: auto;">+---------------------+              +-----------------------------+
+|       Client        |------------->|    &lt;&lt;interface&gt;&gt;            |
++---------------------+              |    Iterator&lt;T&gt;              |
+          |                          +-----------------------------+
+          |                          | + hasNext(): boolean        |
+          v                          | + next(): T                 |
++-----------------------------+      +-----------------------------+
+|    &lt;&lt;interface&gt;&gt;            |                    ^
+|    IterableCollection&lt;T&gt;    |                    | implements
++-----------------------------+      +-----------------------------+
+| + createIterator():Iterator |      |    ConcreteIterator&lt;T&gt;      |
++-----------------------------+      +-----------------------------+
+               ^                     | - collection: ConcreteCol   |
+               | implements          | - cursor / stack / state    |
++-----------------------------+      +-----------------------------+
+|    ConcreteCollection&lt;T&gt;    |&lt;-----| + hasNext(): boolean        |
++-----------------------------+      | + next(): T                 |
+| - internalDataStructure     |      +-----------------------------+
++-----------------------------+                    ^
+| + createIterator():Iterator |--------------------+
++-----------------------------+      creates new instance</div>
+        <div class="diagram-label">Figure 1: Class diagram of the Iterator Design Pattern showing decoupled storage and traversal</div>
+      </div>
+
+      <h3>Step-by-Step Execution Flow</h3>
+      <ol>
+        <li>The <strong>Client</strong> holds a reference to an <code>IterableCollection</code> (not its internal array or tree).</li>
+        <li>The Client calls <code>collection.createIterator()</code>. The <code>ConcreteCollection</code> acts as a factory and returns a fresh <code>ConcreteIterator</code> initialized at the starting position.</li>
+        <li>The Client enters a loop: <code>while (iterator.hasNext())</code>.</li>
+        <li>Inside the loop, <code>iterator.next()</code> returns the next element and advances the iterator's private cursor—without mutating the collection itself.</li>
+        <li>If another part of the program needs a second traversal simultaneously, calling <code>createIterator()</code> again creates a brand-new iterator with its own independent cursor.</li>
+      </ol>
+
+      <div class="diagram-box">
+        <div class="diagram-content" style="display: inline-block; text-align: left; max-width: 100%; overflow-x: auto;">Internal Collection: [ "Song A" | "Song B" | "Song C" | "Song D" ]
+                              ^                     ^
+                              |                     |
+                 Iterator 1 (cursor = 1)   Iterator 2 (cursor = 3)
+                 [Sequential Forward]      [Reverse / Independent]
+
+  Two clients traverse the SAME collection simultaneously without interference!</div>
+        <div class="diagram-label">Figure 2: Multiple independent iterators maintaining separate cursor states over one collection</div>
+      </div>
+    </section>
+
+    <!-- Section 3: Bad vs Good Approach -->
+    <section class="content-section">
+      <h2>⚖️ Bad Approach vs. Good Approach</h2>
+      <p>
+        Let's see why exposing raw internal data structures—or putting cursor state directly inside the collection—causes real maintenance headaches in production code.
+      </p>
+
+      <h3>❌ The Bad Way: Exposing Internal Representation or Mixing Traversal State</h3>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java (Anti-Pattern)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="comment">// BAD 1: Exposing internal array/list breaks encapsulation</span>
+<span class="kw">class</span> <span class="type">BadPlaylist</span> {
+    <span class="comment">// If we later change Song[] to a TreeSet or LinkedList,</span>
+    <span class="comment">// EVERY caller in the codebase breaks!</span>
+    <span class="kw">public</span> <span class="type">Song</span>[] songs = <span class="kw">new</span> <span class="type">Song</span>[<span class="num">100</span>];
+    <span class="kw">public int</span> count = <span class="num">0</span>;
+
+    <span class="comment">// BAD 2: Storing traversal cursor inside the collection itself</span>
+    <span class="kw">private int</span> currentIndex = <span class="num">0</span>;
+
+    <span class="kw">public</span> <span class="type">Song</span> <span class="fn">getNextSong</span>() {
+        <span class="kw">return</span> songs[currentIndex++]; <span class="comment">// Only ONE traversal possible at a time!</span>
+    }
+}
+
+<span class="comment">// Tightly coupled client code:</span>
+<span class="type">BadPlaylist</span> playlist = <span class="kw">new</span> <span class="type">BadPlaylist</span>();
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; playlist.count; i++) {
+    <span class="type">System</span>.out.<span class="fn">println</span>(playlist.songs[i].<span class="fn">getTitle</span>()); <span class="comment">// Knows internal array &amp; count!</span>
+}</pre>
+      </div>
+
+      <h3>✅ The Good Way: Encapsulating Traversal Inside an Iterator</h3>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java (Iterator Pattern)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="comment">// Client does NOT know if Playlist uses an Array, ArrayList, LinkedList, or DB cursor</span>
+<span class="type">Playlist</span> playlist = <span class="kw">new</span> <span class="type">Playlist</span>();
+playlist.<span class="fn">addSong</span>(<span class="kw">new</span> <span class="type">Song</span>(<span class="str">"Bohemian Rhapsody"</span>, <span class="str">"Rock"</span>));
+playlist.<span class="fn">addSong</span>(<span class="kw">new</span> <span class="type">Song</span>(<span class="str">"Blinding Lights"</span>, <span class="str">"Pop"</span>));
+
+<span class="type">CustomIterator</span>&lt;<span class="type">Song</span>&gt; it = playlist.<span class="fn">createSequentialIterator</span>();
+<span class="kw">while</span> (it.<span class="fn">hasNext</span>()) {
+    <span class="type">System</span>.out.<span class="fn">println</span>(it.<span class="fn">next</span>().<span class="fn">getTitle</span>());
+}</pre>
+      </div>
+
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Dimension</th>
+            <th>Without Iterator (Direct Access)</th>
+            <th>With Iterator Pattern</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Encapsulation</strong></td>
+            <td>Internal structure (<code>Song[]</code>, <code>Node root</code>) exposed to callers</td>
+            <td>Internal representation is 100% private and swappable</td>
+          </tr>
+          <tr>
+            <td><strong>Multiple Traversals</strong></td>
+            <td>Nested loops or concurrent readers clash on shared index</td>
+            <td>Each <code>createIterator()</code> call yields an isolated cursor</td>
+          </tr>
+          <tr>
+            <td><strong>Traversal Variants</strong></td>
+            <td>Requires duplicating loops across client codebases</td>
+            <td>Plug in Forward, Reverse, Shuffle, or Filtered iterators cleanly</td>
+          </tr>
+          <tr>
+            <td><strong>SOLID Alignment</strong></td>
+            <td>Violates SRP (storage + traversal) and OCP</td>
+            <td>Follows SRP &amp; OCP (add new iterators without changing collection)</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Section 4: Complete Interview-Ready Java Examples -->
+    <section class="content-section">
+      <h2>💻 Complete Java Code Examples (Interview-Ready)</h2>
+      <p>
+        In LLD interviews, you should be ready to demonstrate both: (1) a <strong>custom domain collection with multiple traversal strategies</strong>, and (2) <strong>lazy traversal over a non-linear structure like a Binary Search Tree</strong> (where Iterator really proves its worth!).
+      </p>
+
+      <h3>Example 1: Custom Music Playlist with Multiple Iterators</h3>
+      <p>
+        Notice how the <code>Playlist</code> keeps its internal <code>List&lt;Song&gt;</code> completely private and offers three distinct iterators: sequential, shuffled, and genre-filtered—without modifying the collection class for each traversal behavior.
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — PlaylistIteratorDemo.java</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">import</span> java.util.ArrayList;
+<span class="kw">import</span> java.util.Collections;
+<span class="kw">import</span> java.util.List;
+<span class="kw">import</span> java.util.NoSuchElementException;
+
+<span class="comment">// 1. Domain Model</span>
+<span class="kw">class</span> <span class="type">Song</span> {
+    <span class="kw">private final</span> <span class="type">String</span> title;
+    <span class="kw">private final</span> <span class="type">String</span> genre;
+
+    <span class="kw">public</span> <span class="fn">Song</span>(<span class="type">String</span> title, <span class="type">String</span> genre) {
+        <span class="kw">this</span>.title = title;
+        <span class="kw">this</span>.genre = genre;
+    }
+
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getTitle</span>() { <span class="kw">return</span> title; }
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getGenre</span>() { <span class="kw">return</span> genre; }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">toString</span>() {
+        <span class="kw">return</span> title + <span class="str">" ["</span> + genre + <span class="str">"]"</span>;
+    }
+}
+
+<span class="comment">// 2. Iterator Interface</span>
+<span class="kw">interface</span> <span class="type">CustomIterator</span>&lt;<span class="type">T</span>&gt; {
+    <span class="kw">boolean</span> <span class="fn">hasNext</span>();
+    <span class="type">T</span> <span class="fn">next</span>();
+}
+
+<span class="comment">// 3. Aggregate Interface</span>
+<span class="kw">interface</span> <span class="type">PlaylistCollection</span> {
+    <span class="type">CustomIterator</span>&lt;<span class="type">Song</span>&gt; <span class="fn">createSequentialIterator</span>();
+    <span class="type">CustomIterator</span>&lt;<span class="type">Song</span>&gt; <span class="fn">createShuffleIterator</span>();
+    <span class="type">CustomIterator</span>&lt;<span class="type">Song</span>&gt; <span class="fn">createGenreIterator</span>(<span class="type">String</span> genre);
+}
+
+<span class="comment">// 4. Concrete Aggregate (Encapsulates internal storage)</span>
+<span class="kw">class</span> <span class="type">Playlist</span> <span class="kw">implements</span> <span class="type">PlaylistCollection</span> {
+    <span class="kw">private final</span> <span class="type">List</span>&lt;<span class="type">Song</span>&gt; songs = <span class="kw">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+
+    <span class="kw">public void</span> <span class="fn">addSong</span>(<span class="type">Song</span> song) {
+        songs.<span class="fn">add</span>(song);
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public</span> <span class="type">CustomIterator</span>&lt;<span class="type">Song</span>&gt; <span class="fn">createSequentialIterator</span>() {
+        <span class="kw">return new</span> <span class="type">SequentialSongIterator</span>(songs);
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public</span> <span class="type">CustomIterator</span>&lt;<span class="type">Song</span>&gt; <span class="fn">createShuffleIterator</span>() {
+        <span class="kw">return new</span> <span class="type">ShuffleSongIterator</span>(songs);
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public</span> <span class="type">CustomIterator</span>&lt;<span class="type">Song</span>&gt; <span class="fn">createGenreIterator</span>(<span class="type">String</span> genre) {
+        <span class="kw">return new</span> <span class="type">GenreFilterIterator</span>(songs, genre);
+    }
+}
+
+<span class="comment">// 5a. Concrete Iterator: Sequential</span>
+<span class="kw">class</span> <span class="type">SequentialSongIterator</span> <span class="kw">implements</span> <span class="type">CustomIterator</span>&lt;<span class="type">Song</span>&gt; {
+    <span class="kw">private final</span> <span class="type">List</span>&lt;<span class="type">Song</span>&gt; songs;
+    <span class="kw">private int</span> index = <span class="num">0</span>;
+
+    <span class="kw">public</span> <span class="fn">SequentialSongIterator</span>(<span class="type">List</span>&lt;<span class="type">Song</span>&gt; songs) {
+        <span class="kw">this</span>.songs = songs;
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public boolean</span> <span class="fn">hasNext</span>() {
+        <span class="kw">return</span> index &lt; songs.<span class="fn">size</span>();
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public</span> <span class="type">Song</span> <span class="fn">next</span>() {
+        <span class="kw">if</span> (!<span class="fn">hasNext</span>()) {
+            <span class="kw">throw new</span> <span class="type">NoSuchElementException</span>(<span class="str">"No more songs in playlist"</span>);
+        }
+        <span class="kw">return</span> songs.<span class="fn">get</span>(index++);
+    }
+}
+
+<span class="comment">// 5b. Concrete Iterator: Shuffle (Non-destructive copy so original order stays intact)</span>
+<span class="kw">class</span> <span class="type">ShuffleSongIterator</span> <span class="kw">implements</span> <span class="type">CustomIterator</span>&lt;<span class="type">Song</span>&gt; {
+    <span class="kw">private final</span> <span class="type">List</span>&lt;<span class="type">Song</span>&gt; shuffled;
+    <span class="kw">private int</span> index = <span class="num">0</span>;
+
+    <span class="kw">public</span> <span class="fn">ShuffleSongIterator</span>(<span class="type">List</span>&lt;<span class="type">Song</span>&gt; songs) {
+        <span class="kw">this</span>.shuffled = <span class="kw">new</span> <span class="type">ArrayList</span>&lt;&gt;(songs);
+        <span class="type">Collections</span>.<span class="fn">shuffle</span>(<span class="kw">this</span>.shuffled);
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public boolean</span> <span class="fn">hasNext</span>() {
+        <span class="kw">return</span> index &lt; shuffled.<span class="fn">size</span>();
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public</span> <span class="type">Song</span> <span class="fn">next</span>() {
+        <span class="kw">if</span> (!<span class="fn">hasNext</span>()) {
+            <span class="kw">throw new</span> <span class="type">NoSuchElementException</span>(<span class="str">"Shuffle iteration complete"</span>);
+        }
+        <span class="kw">return</span> shuffled.<span class="fn">get</span>(index++);
+    }
+}
+
+<span class="comment">// 5c. Concrete Iterator: Filtered by Genre (Lazy lookahead!)</span>
+<span class="kw">class</span> <span class="type">GenreFilterIterator</span> <span class="kw">implements</span> <span class="type">CustomIterator</span>&lt;<span class="type">Song</span>&gt; {
+    <span class="kw">private final</span> <span class="type">List</span>&lt;<span class="type">Song</span>&gt; songs;
+    <span class="kw">private final</span> <span class="type">String</span> targetGenre;
+    <span class="kw">private int</span> index = <span class="num">0</span>;
+
+    <span class="kw">public</span> <span class="fn">GenreFilterIterator</span>(<span class="type">List</span>&lt;<span class="type">Song</span>&gt; songs, <span class="type">String</span> targetGenre) {
+        <span class="kw">this</span>.songs = songs;
+        <span class="kw">this</span>.targetGenre = targetGenre;
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public boolean</span> <span class="fn">hasNext</span>() {
+        <span class="kw">while</span> (index &lt; songs.<span class="fn">size</span>()) {
+            <span class="kw">if</span> (songs.<span class="fn">get</span>(index).<span class="fn">getGenre</span>().<span class="fn">equalsIgnoreCase</span>(targetGenre)) {
+                <span class="kw">return true</span>;
+            }
+            index++;
+        }
+        <span class="kw">return false</span>;
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public</span> <span class="type">Song</span> <span class="fn">next</span>() {
+        <span class="kw">if</span> (!<span class="fn">hasNext</span>()) {
+            <span class="kw">throw new</span> <span class="type">NoSuchElementException</span>(<span class="str">"No more matching songs"</span>);
+        }
+        <span class="kw">return</span> songs.<span class="fn">get</span>(index++);
+    }
+}
+
+<span class="comment">// 6. Client Code</span>
+<span class="kw">public class</span> <span class="type">PlaylistIteratorDemo</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">Playlist</span> playlist = <span class="kw">new</span> <span class="type">Playlist</span>();
+        playlist.<span class="fn">addSong</span>(<span class="kw">new</span> <span class="type">Song</span>(<span class="str">"Numb"</span>, <span class="str">"Rock"</span>));
+        playlist.<span class="fn">addSong</span>(<span class="kw">new</span> <span class="type">Song</span>(<span class="str">"Levitating"</span>, <span class="str">"Pop"</span>));
+        playlist.<span class="fn">addSong</span>(<span class="kw">new</span> <span class="type">Song</span>(<span class="str">"Hotel California"</span>, <span class="str">"Rock"</span>));
+        playlist.<span class="fn">addSong</span>(<span class="kw">new</span> <span class="type">Song</span>(<span class="str">"Take Five"</span>, <span class="str">"Jazz"</span>));
+
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"--- Sequential ---"</span>);
+        <span class="fn">printSongs</span>(playlist.<span class="fn">createSequentialIterator</span>());
+
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"--- Rock Only ---"</span>);
+        <span class="fn">printSongs</span>(playlist.<span class="fn">createGenreIterator</span>(<span class="str">"Rock"</span>));
+
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"--- Shuffled ---"</span>);
+        <span class="fn">printSongs</span>(playlist.<span class="fn">createShuffleIterator</span>());
+    }
+
+    <span class="kw">private static void</span> <span class="fn">printSongs</span>(<span class="type">CustomIterator</span>&lt;<span class="type">Song</span>&gt; iterator) {
+        <span class="kw">while</span> (iterator.<span class="fn">hasNext</span>()) {
+            <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"Playing: "</span> + iterator.<span class="fn">next</span>());
+        }
+    }
+}</pre>
+      </div>
+
+      <h3>Example 2: Lazy Binary Search Tree Iterator (Classic Interview Favorite)</h3>
+      <p>
+        Why is Iterator huge for trees and graphs? Because flattening a tree of 10 million nodes into an <code>ArrayList</code> uses <strong>O(N)</strong> extra memory upfront. An Iterator using an explicit stack achieves <strong>lazy in-order traversal</strong> in just <strong>O(H)</strong> space (where <code>H</code> is the tree height) and <strong>amortized O(1)</strong> time per <code>next()</code> call!
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — BSTIterator.java (Implementing java.util.Iterator)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">import</span> java.util.ArrayDeque;
+<span class="kw">import</span> java.util.Deque;
+<span class="kw">import</span> java.util.Iterator;
+<span class="kw">import</span> java.util.NoSuchElementException;
+
+<span class="kw">class</span> <span class="type">TreeNode</span> {
+    <span class="kw">int</span> val;
+    <span class="type">TreeNode</span> left, right;
+    <span class="fn">TreeNode</span>(<span class="kw">int</span> val) { <span class="kw">this</span>.val = val; }
+}
+
+<span class="comment">// Making our BST implement Java's Iterable&lt;Integer&gt; unlocks the enhanced for-each loop!</span>
+<span class="kw">class</span> <span class="type">BinarySearchTree</span> <span class="kw">implements</span> <span class="type">Iterable</span>&lt;<span class="type">Integer</span>&gt; {
+    <span class="kw">private</span> <span class="type">TreeNode</span> root;
+
+    <span class="kw">public void</span> <span class="fn">insert</span>(<span class="kw">int</span> val) {
+        root = <span class="fn">insertRec</span>(root, val);
+    }
+
+    <span class="kw">private</span> <span class="type">TreeNode</span> <span class="fn">insertRec</span>(<span class="type">TreeNode</span> node, <span class="kw">int</span> val) {
+        <span class="kw">if</span> (node == <span class="kw">null</span>) <span class="kw">return new</span> <span class="type">TreeNode</span>(val);
+        <span class="kw">if</span> (val &lt; node.val) node.left = <span class="fn">insertRec</span>(node.left, val);
+        <span class="kw">else if</span> (val &gt; node.val) node.right = <span class="fn">insertRec</span>(node.right, val);
+        <span class="kw">return</span> node;
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public</span> <span class="type">Iterator</span>&lt;<span class="type">Integer</span>&gt; <span class="fn">iterator</span>() {
+        <span class="kw">return new</span> <span class="type">BSTInOrderIterator</span>(root);
+    }
+
+    <span class="comment">// Controlled recursion via explicit Stack -&gt; O(H) space, O(1) amortized next()</span>
+    <span class="kw">private static class</span> <span class="type">BSTInOrderIterator</span> <span class="kw">implements</span> <span class="type">Iterator</span>&lt;<span class="type">Integer</span>&gt; {
+        <span class="kw">private final</span> <span class="type">Deque</span>&lt;<span class="type">TreeNode</span>&gt; stack = <span class="kw">new</span> <span class="type">ArrayDeque</span>&lt;&gt;();
+
+        <span class="fn">BSTInOrderIterator</span>(<span class="type">TreeNode</span> root) {
+            <span class="fn">pushAllLeft</span>(root);
+        }
+
+        <span class="kw">private void</span> <span class="fn">pushAllLeft</span>(<span class="type">TreeNode</span> node) {
+            <span class="kw">while</span> (node != <span class="kw">null</span>) {
+                stack.<span class="fn">push</span>(node);
+                node = node.left;
+            }
+        }
+
+        <span class="kw">@Override</span>
+        <span class="kw">public boolean</span> <span class="fn">hasNext</span>() {
+            <span class="kw">return</span> !stack.<span class="fn">isEmpty</span>();
+        }
+
+        <span class="kw">@Override</span>
+        <span class="kw">public</span> <span class="type">Integer</span> <span class="fn">next</span>() {
+            <span class="kw">if</span> (!<span class="fn">hasNext</span>()) {
+                <span class="kw">throw new</span> <span class="type">NoSuchElementException</span>();
+            }
+            <span class="type">TreeNode</span> current = stack.<span class="fn">pop</span>();
+            <span class="fn">pushAllLeft</span>(current.right); <span class="comment">// Lazily explore right subtree</span>
+            <span class="kw">return</span> current.val;
+        }
+    }
+}
+
+<span class="kw">public class</span> <span class="type">BSTDemo</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">BinarySearchTree</span> bst = <span class="kw">new</span> <span class="type">BinarySearchTree</span>();
+        bst.<span class="fn">insert</span>(<span class="num">50</span>);
+        bst.<span class="fn">insert</span>(<span class="num">30</span>);
+        bst.<span class="fn">insert</span>(<span class="num">70</span>);
+        bst.<span class="fn">insert</span>(<span class="num">20</span>);
+        bst.<span class="fn">insert</span>(<span class="num">40</span>);
+
+        <span class="comment">// Works seamlessly with Java's for-each loop! Prints: 20 30 40 50 70</span>
+        <span class="kw">for</span> (<span class="type">Integer</span> val : bst) {
+            <span class="type">System</span>.out.<span class="fn">print</span>(val + <span class="str">" "</span>);
+        }
+    }
+}</pre>
+      </div>
+
+      <div class="info-box tip">
+        <div class="box-title">💡 Pro Tip: How Java's Enhanced <code>for-each</code> Works Under the Hood</div>
+        <p>
+          Any class implementing <code>java.lang.Iterable&lt;T&gt;</code> can be used in <code>for (T item : collection)</code>. At compile time, the Java compiler simply desugars that loop into <code>Iterator&lt;T&gt; it = collection.iterator(); while (it.hasNext()) { T item = it.next(); ... }</code>.
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 5: External vs Internal Iterators -->
+    <section class="content-section">
+      <h2>🔄 External vs. Internal Iterators</h2>
+      <p>
+        In LLD discussions, interviewers often ask about the two styles of iteration:
+      </p>
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th>External Iterator (Pull-Based)</th>
+            <th>Internal Iterator (Push-Based)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Who controls iteration?</strong></td>
+            <td>The <strong>Client</strong> pulls elements via <code>hasNext()</code> / <code>next()</code></td>
+            <td>The <strong>Collection</strong> controls the loop and invokes a callback/lambda</td>
+          </tr>
+          <tr>
+            <td><strong>Java Example</strong></td>
+            <td><code>java.util.Iterator</code>, <code>for (X x : list)</code></td>
+            <td><code>collection.forEach(x -&gt; ...)</code>, Java Streams API</td>
+          </tr>
+          <tr>
+            <td><strong>Flexibility</strong></td>
+            <td>Easy to pause, stop early, or interleave two iterators (e.g., merge two sorted lists)</td>
+            <td>Harder to pause or zip two collections together cleanly</td>
+          </tr>
+          <tr>
+            <td><strong>Parallelism</strong></td>
+            <td>Sequential by nature</td>
+            <td>Collection can parallelize internally (e.g., <code>parallelStream()</code>)</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Section 6: Real-World Examples -->
+    <section class="content-section">
+      <h2>🌍 Real-World Examples</h2>
+      <ul>
+        <li>
+          <strong>Java Collections Framework &amp; JDBC <code>ResultSet</code>:</strong> <code>ArrayList</code>, <code>HashSet</code>, and <code>TreeMap</code> all expose <code>iterator()</code> while hiding wildly different internals (dynamic array, hash buckets, Red-Black tree). Similarly, a JDBC <code>ResultSet</code> uses <code>next()</code> to stream database rows lazily over the network without loading a billion-row table into RAM.
+        </li>
+        <li>
+          <strong>Paginated REST / GraphQL API Cursor Iterator:</strong> When fetching 50,000 GitHub issues or Stripe transactions paginated in chunks of 100, a <code>PaginatedApiIterator</code> hides cursor tokens, HTTP calls, and page buffering so the caller just writes <code>while (issues.hasNext())</code>.
+        </li>
+        <li>
+          <strong>File System &amp; Directory Walkers:</strong> Java's <code>Files.walk(path)</code> or a custom <code>DirectoryIterator</code> lets you iterate over files using BFS or DFS traversal without exposing OS directory descriptors or recursive tree nodes.
+        </li>
+        <li>
+          <strong>Media Players &amp; Social Media Feeds:</strong> Spotify's queue (normal, repeat, shuffle) or an Instagram feed scrolling infinitely fetches the next item lazily on demand via an iterator-like cursor abstraction.
+        </li>
+      </ul>
+    </section>
+
+    <!-- Section 7: When to Use / When NOT to Use & Pitfalls -->
+    <section class="content-section">
+      <h2>🧭 When to Use vs. When NOT to Use</h2>
+
+      <div class="info-box tip">
+        <div class="box-title">✅ When to Use the Iterator Pattern</div>
+        <p>
+          • Your collection has a complex internal structure (tree, graph, skip list, paginated remote API) that you want to hide from clients.<br>
+          • You need multiple ways to traverse the same collection (in-order, pre-order, reverse, shuffled, filtered) without bloating the collection class.<br>
+          • You want a single uniform traversal API across different collection types, or need multiple independent traversals running simultaneously.<br>
+          • Elements are expensive to compute or fetch, so <strong>lazy evaluation</strong> (one element at a time) saves memory and time.
+        </p>
+      </div>
+
+      <div class="info-box warning">
+        <div class="box-title">⚠️ When NOT to Use the Iterator Pattern</div>
+        <p>
+          • Your app only works with simple in-memory lists/arrays where language built-in loops (<code>List</code> / <code>for-each</code>) already suffice—adding custom iterator interfaces can be over-engineering (violates YAGNI).<br>
+          • Clients require frequent <strong>random access</strong> by index (e.g., binary search via <code>arr[mid]</code>) rather than sequential access.<br>
+          • The collection changes rapidly across threads without synchronization and you haven't chosen a concurrency strategy (fail-fast vs. snapshot).
+        </p>
+      </div>
+
+      <div class="info-box important">
+        <div class="box-title">🚨 Interview Trap: Modifying a Collection During Iteration</div>
+        <p>
+          Calling <code>list.remove(x)</code> directly inside a <code>for-each</code> loop throws <code>ConcurrentModificationException</code>! If you need safe deletion while iterating, use <code>iterator.remove()</code>, a concurrent collection's fail-safe iterator (like <code>CopyOnWriteArrayList</code>), or Java 8's <code>removeIf()</code>.
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 8: Common Interview Questions (Flashcards) -->
+    <section class="content-section">
+      <h2>🎯 Common Interview Questions (Click to Reveal)</h2>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">1. What is the difference between Fail-Fast and Fail-Safe iterators in Java?</div>
+          <div class="answer">
+            <strong>Fail-Fast iterators</strong> (e.g., <code>ArrayList</code>, <code>HashMap</code>) operate directly on the original collection and track a modification counter (<code>modCount</code>). If the collection is structurally modified outside the iterator's own <code>remove()</code> method, <code>next()</code> immediately throws <code>ConcurrentModificationException</code> (best-effort, not guaranteed under race conditions).<br><br>
+            <strong>Fail-Safe (Weakly Consistent) iterators</strong> (e.g., <code>CopyOnWriteArrayList</code>, <code>ConcurrentHashMap</code>) never throw <code>ConcurrentModificationException</code>. <code>CopyOnWriteArrayList</code> iterates over an immutable snapshot of the array at creation time, while <code>ConcurrentHashMap</code> reflects some or all updates since iterator creation using volatile reads.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">2. Why should hasNext() be idempotent and side-effect free?</div>
+          <div class="answer">
+            Clients may call <code>hasNext()</code> zero times, once, or multiple times consecutively before calling <code>next()</code> (or may not call <code>next()</code> at all). If <code>hasNext()</code> advances the cursor unconditionally on every call, elements will be skipped! For filtering iterators (like <code>GenreFilterIterator</code>), <code>hasNext()</code> should advance only until it lands on a valid element and then stop—so calling <code>hasNext()</code> twice returns the same result without skipping the match.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">3. How does the Iterator pattern relate to Composite and Visitor patterns?</div>
+          <div class="answer">
+            • <strong>Iterator + Composite:</strong> You frequently pair Iterator with Composite to traverse recursive tree structures (like menus or file systems) uniformly.<br>
+            • <strong>Iterator vs. Visitor:</strong> Iterator decouples <em>traversal</em> of homogeneous elements from storage. Visitor separates <em>operations</em> across heterogeneous element types without modifying those classes (double dispatch).
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 9: Quick Recap -->
+    <div class="recap-box">
+      <h3>🔑 Quick Recap</h3>
+      <ul>
+        <li><strong>Core Idea:</strong> Decouple traversal logic from the collection's internal data structure so clients iterate uniformly via <code>hasNext()</code> and <code>next()</code>.</li>
+        <li><strong>Key Benefit:</strong> Preserves encapsulation (swap array for tree/DB cursor freely), satisfies <strong>SRP</strong> and <strong>OCP</strong>, and supports multiple concurrent cursors.</li>
+        <li><strong>4 Participants:</strong> <code>Iterator</code>, <code>ConcreteIterator</code> (holds cursor state), <code>IterableCollection</code> (<code>createIterator()</code>), and <code>ConcreteCollection</code>.</li>
+        <li><strong>Sweet Spot in Interviews:</strong> Lazy tree/graph traversal (O(H) stack-based <code>BSTIterator</code>), filtered/shuffled playlists, and paginated API cursors.</li>
+        <li><strong>Java Built-In:</strong> Implement <code>Iterable&lt;T&gt;</code> &amp; <code>Iterator&lt;T&gt;</code> to unlock enhanced <code>for-each</code> loops; know Fail-Fast (<code>modCount</code>) vs. Fail-Safe iterators.</li>
+      </ul>
+    </div>
+
+    <!-- Navigation Buttons -->
+    <nav class="detail-nav" aria-label="Topic navigation">
+      <a href="chain-of-responsibility.html" class="nav-btn prev">
+        <span class="nav-label">← Previous Pattern</span>
+        <span class="nav-title">Chain of Responsibility</span>
+      </a>
+      <a href="strategy.html" class="nav-btn next">
+        <span class="nav-label">Next Pattern →</span>
+        <span class="nav-title">Strategy Pattern</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>LLD Revision Hub — Built from your notes 📚 | Last updated: November 2026</p>
+  </footer>
+
+  <script src="../js/app.js"></script>
+  <script src="../js/audio-player.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>

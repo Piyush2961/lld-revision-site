@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Decorator Design Pattern — LLD Revision Hub</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" type="image/png" href="../icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#e94560">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="LLD Hub">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-content">
+      <a href="../index.html" class="nav-logo">
+        <span class="logo-icon">⚙️</span>
+        <span>LLD Hub</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="../index.html#solid">SOLID</a></li>
+        <li><a href="../index.html#creational">Creational</a></li>
+        <li><a href="../index.html#structural" class="active">Structural</a></li>
+        <li><a href="../index.html#behavioural">Behavioural</a></li>
+        <li><a href="../index.html#uml">UML</a></li>
+      </ul>
+      <button class="mobile-toggle" aria-label="Toggle navigation">☰</button>
+    </div>
+  </nav>
+
+  <!-- Main Detail Container -->
+  <main class="detail-page">
+
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../index.html">Home</a>
+      <span class="separator">›</span>
+      <a href="../index.html#structural">Structural Design Patterns</a>
+      <span class="separator">›</span>
+      <span class="current">Decorator Design Pattern</span>
+    </nav>
+
+    <!-- Hero -->
+    <header class="detail-hero">
+      <span class="category-badge" style="background: rgba(52, 152, 219, 0.15); color: var(--structural);">
+        Structural Design Pattern
+      </span>
+      <h1>Decorator Design Pattern</h1>
+      <p class="subtitle">
+        Attach new behaviors and responsibilities to objects dynamically at runtime by wrapping them inside special wrapper objects that share both an <strong>"is-a"</strong> and a <strong>"has-a" (aggregation)</strong> relationship with the core component.
+      </p>
+    </header>
+
+    <!-- Section 1: What and Why -->
+    <section class="content-section">
+      <h2>1. What is the Decorator Pattern &amp; Why Does It Exist?</h2>
+      <p>
+        The <strong>Decorator Pattern</strong> (also known as the <strong>Wrapper Pattern</strong>) is a structural design pattern that lets you attach new behaviors to an object <em>dynamically at runtime</em> without altering its original class code and without using rigid compile-time inheritance.
+      </p>
+      <p>
+        Think of putting on layers of clothing in winter. You start with a basic person (the core component). You put on a sweater—you're still a person, just warmer. Then you put on a raincoat—you're still a person, now warm <em>and</em> waterproof. You didn't have to genetically create a new species called <code>WarmWaterproofPerson</code>; you simply <strong>wrapped</strong> yourself in layers, each adding one responsibility.
+      </p>
+
+      <div class="info-box note">
+        <div class="box-title">📝 Core Mental Model (From Your Notes)</div>
+        <p>
+          <strong>Decorator = "is-a" + "has-a" (aggregation)</strong>. Every decorator <em>is a</em> Component (implements the same interface so the client treats it identically) AND <em>has a</em> reference to another Component (aggregation, so it can wrap either the base object or another decorator). This dual relationship is what enables infinite, runtime-composable behavior layering!
+        </p>
+      </div>
+
+      <h3>What Problem Does It Solve?</h3>
+      <ul>
+        <li><strong>Class Explosion via Inheritance:</strong> Suppose you build a notification system with Email, SMS, Slack, and Push channels. If you try to support combinations via subclasses (<code>EmailAndSMSNotifier</code>, <code>EmailAndSlackNotifier</code>, <code>EmailSMSAndSlackNotifier</code>...), <code>N</code> features require up to <code>2<sup>N</sup> - 1</code> subclasses!</li>
+        <li><strong>Inheritance Is Static:</strong> With subclassing, you pick an object's behavior at compile time. You cannot add or strip away a feature (like encryption, logging, or milk in a coffee) dynamically at runtime based on user input or config.</li>
+        <li><strong>Violation of Open/Closed &amp; Single Responsibility Principles:</strong> Cramming every possible optional feature into one giant base class with boolean flags (<code>hasMilk</code>, <code>hasWhip</code>, <code>isEncrypted</code>) makes the class bloated, hard to test, and forces you to edit existing code whenever a new feature arrives.</li>
+      </ul>
+    </section>
+
+    <!-- Section 2: How It Works -->
+    <section class="content-section">
+      <h2>2. How It Works: Structure &amp; Mechanics</h2>
+      <p>
+        The Decorator pattern achieves dynamic stacking by making the wrapper look identical to the object it wraps from the outside, while delegating and augmenting work on the inside.
+      </p>
+
+      <h3>The 4 Key Participants</h3>
+      <ol>
+        <li><strong>Component (Interface / Abstract Class):</strong> Declares the common contract (e.g., <code>getCost()</code>, <code>send()</code>, <code>read()</code>) for both the original objects and all decorators.</li>
+        <li><strong>ConcreteComponent:</strong> The base object being wrapped. It defines the default, undecorated behavior.</li>
+        <li><strong>BaseDecorator (Abstract Class):</strong> Implements/extends <code>Component</code> (the <strong>is-a</strong> relationship) and holds a protected field referencing a <code>Component</code> (the <strong>has-a</strong> aggregation relationship). Its default method simply delegates to the wrapped component.</li>
+        <li><strong>ConcreteDecorators:</strong> Subclasses of <code>BaseDecorator</code>. Each one adds a single, focused behavior <em>before</em> and/or <em>after</em> delegating the call to <code>wrappedComponent</code>.</li>
+      </ol>
+
+      <div class="diagram-box">
+        <div class="diagram-content" style="overflow-x: auto;">+-----------------------------------+
+|         &lt;&lt;interface&gt;&gt;             |
+|           Component               |
++-----------------------------------+
+| + operation()                     |
++-----------------------------------+
+          ^               ^
+          | (is-a)        | (is-a)
+          |               +-------------------------------+
++-------------------+     |                               |
+| ConcreteComponent |     |  (has-a / aggregation)        |
++-------------------+     |  wraps 1 Component            |
+| + operation()     |     |  &lt;&gt;-----------------------+   |
++-------------------+   +---------------------------+ |   |
+                        |  &lt;&lt;abstract&gt;&gt;             | |   |
+                        |  BaseDecorator            |-+---+
+                        +---------------------------+
+                        | # wrapped: Component      |
+                        +---------------------------+
+                        | + operation() {           |
+                        |     wrapped.operation();  |
+                        |   }                       |
+                        +---------------------------+
+                                  ^
+                   +--------------+--------------+
+                   |                             |
+        +--------------------+        +--------------------+
+        | ConcreteDecoratorA |        | ConcreteDecoratorB |
+        +--------------------+        +--------------------+
+        | + operation() {    |        | + operation() {    |
+        |     extraBefore(); |        |     super.op();    |
+        |     super.op();    |        |     extraAfter();  |
+        |   }                |        |   }                |
+        +--------------------+        +--------------------+</div>
+        <div class="diagram-label">Figure 1: Class Diagram showing the dual "is-a" (inheritance/implementation) and "has-a" (aggregation) relationships.</div>
+      </div>
+
+      <h3>Runtime Wrapping &amp; Call Stack Flow</h3>
+      <p>
+        Notice how wrapping works like Russian nesting dolls (Matryoshka dolls). The client only holds a reference to the outermost <code>Component</code> interface and has no idea how many layers deep the chain goes:
+      </p>
+
+      <div class="diagram-box">
+        <div class="diagram-content" style="overflow-x: auto;">Client call: decoratedObj.send("Order #42")
+
++-----------------------------------------------------------------------+
+| LoggingDecorator ("has-a" CompressionDecorator)                       |
+|   1. Log: "Sending message..."                                        |
+|   2. Call wrapped.send(msg) -----------------------------------+      |
+|   6. Log: "Sent!"                                              |      |
++----------------------------------------------------------------v------+
+  +-------------------------------------------------------------------+
+  | CompressionDecorator ("has-a" EncryptionDecorator)                |
+  |   3. Compress msg                                                 |
+  |   4. Call wrapped.send(compressed) -----------------------+       |
+  +-----------------------------------------------------------v-------+
+    +---------------------------------------------------------------+
+    | EncryptionDecorator ("has-a" EmailNotifier)                   |
+    |   5a. Encrypt msg                                             |
+    |   5b. Call wrapped.send(encrypted) -----------------+         |
+    +-----------------------------------------------------v---------+
+      +-----------------------------------------------------------+
+      | EmailNotifier (ConcreteComponent)                         |
+      |   5c. Actually transmit payload via SMTP!                 |
+      +-----------------------------------------------------------+</div>
+        <div class="diagram-label">Figure 2: Execution flows inward from the outermost decorator to the core component, and returns back outward.</div>
+      </div>
+
+      <div class="info-box tip">
+        <div class="box-title">💡 Why Aggregation (and not Composition)?</div>
+        <p>
+          In UML/LLD interviews, people specifically call the decorator's <code>has-a</code> link <strong>aggregation</strong> because the wrapped component is created independently outside the decorator and passed into its constructor (Dependency Injection). The wrapped object's lifecycle is not strictly bound to a single decorator class—multiple decorators can wrap and share/reuse the interface seamlessly.
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 3: Bad vs Good Approach -->
+    <section class="content-section">
+      <h2>3. Bad vs. Good Approach</h2>
+      <p>
+        Let's see why naive solutions break down in real-world codebases and interviews. Imagine we are designing a <strong>Coffee Shop Billing System</strong> (a classic LLD interview prompt) where customers can order a base coffee and add any combination—or even double quantities—of Milk, Caramel, Whipped Cream, or Soy.
+      </p>
+
+      <h3>❌ The Bad Way #1: Subclass Explosion</h3>
+      <p>
+        Creating a subclass for every combination quickly becomes unmaintainable. With just 4 add-ons, you need dozens of classes—and you still can't easily represent "Double Milk + Caramel"!
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Bad Approach (Inheritance Explosion)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="comment">// ❌ Unmaintainable: every combination needs its own class!</span>
+<span class="kw">class</span> <span class="type">Espresso</span> { <span class="kw">public double</span> <span class="fn">getCost</span>() { <span class="kw">return</span> <span class="num">2.00</span>; } }
+<span class="kw">class</span> <span class="type">EspressoWithMilk</span> <span class="kw">extends</span> <span class="type">Espresso</span> { ... }
+<span class="kw">class</span> <span class="type">EspressoWithCaramel</span> <span class="kw">extends</span> <span class="type">Espresso</span> { ... }
+<span class="kw">class</span> <span class="type">EspressoWithMilkAndCaramel</span> <span class="kw">extends</span> <span class="type">Espresso</span> { ... }
+<span class="kw">class</span> <span class="type">EspressoWithMilkCaramelAndWhip</span> <span class="kw">extends</span> <span class="type">Espresso</span> { ... }
+<span class="kw">class</span> <span class="type">DarkRoastWithMilkAndCaramel</span> <span class="kw">extends</span> <span class="type">DarkRoast</span> { ... }
+<span class="comment">// What if the price of Milk changes? You must edit 15+ subclasses!</span>
+<span class="comment">// What if someone wants DOUBLE Milk? Yet another class!</span></pre>
+      </div>
+
+      <h3>❌ The Bad Way #2: God Class with Boolean Flags</h3>
+      <p>
+        Putting boolean flags in the base <code>Beverage</code> class avoids subclass explosion, but violates the <strong>Open/Closed Principle (OCP)</strong> and <strong>Single Responsibility Principle (SRP)</strong>. Every new topping forces you to modify the core <code>Beverage</code> class.
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Bad Approach (God Class / Flag Hell)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="comment">// ❌ Violates OCP &amp; SRP: base class knows about every possible topping</span>
+<span class="kw">public abstract class</span> <span class="type">Beverage</span> {
+    <span class="kw">protected boolean</span> hasMilk, hasSoy, hasCaramel, hasWhip;
+
+    <span class="kw">public double</span> <span class="fn">getCost</span>() {
+        <span class="kw">double</span> toppingCost = <span class="num">0.0</span>;
+        <span class="kw">if</span> (hasMilk) toppingCost += <span class="num">0.50</span>;
+        <span class="kw">if</span> (hasSoy) toppingCost += <span class="num">0.70</span>;
+        <span class="kw">if</span> (hasCaramel) toppingCost += <span class="num">0.60</span>;
+        <span class="kw">if</span> (hasWhip) toppingCost += <span class="num">0.40</span>;
+        <span class="comment">// Adding "OatMilk" forces modifying this tested class!</span>
+        <span class="kw">return</span> toppingCost;
+    }
+}</pre>
+      </div>
+
+      <h3>✅ The Good Way: Decorator Pattern</h3>
+      <p>
+        Each base coffee and each topping is a tiny, single-responsibility class. Adding a new topping (e.g., <code>OatMilkDecorator</code>) requires <strong>zero changes</strong> to existing code, and customers can stack toppings in any order or quantity at runtime:
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Good Approach (Dynamic Composition)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="comment">// ✅ Clean, extensible, runtime-composable!</span>
+<span class="type">Beverage</span> order = <span class="kw">new</span> <span class="type">Espresso</span>();                         <span class="comment">// $2.00</span>
+order = <span class="kw">new</span> <span class="type">MilkDecorator</span>(order);                        <span class="comment">// + $0.50</span>
+order = <span class="kw">new</span> <span class="type">MilkDecorator</span>(order);                        <span class="comment">// Double milk! + $0.50</span>
+order = <span class="kw">new</span> <span class="type">CaramelDecorator</span>(order);                     <span class="comment">// + $0.60</span>
+<span class="type">System</span>.out.<span class="fn">println</span>(order.<span class="fn">getDescription</span>() + <span class="str">" -> $"</span> + order.<span class="fn">getCost</span>());
+<span class="comment">// Output: Espresso, Milk, Milk, Caramel -> $3.60</span></pre>
+      </div>
+    </section>
+
+    <!-- Section 4: Complete Working Java Code Examples -->
+    <section class="content-section">
+      <h2>4. Complete Working Java Code Examples</h2>
+      <p>
+        Below are two complete, interview-ready implementations: first, the classic <strong>Coffee Shop Ordering System</strong> to master the mechanics; second, a production-style <strong>Data Stream / Notification Pipeline</strong> that interviewers love seeing for backend roles.
+      </p>
+
+      <h3>Example A: Coffee Shop Billing System (Complete Java Implementation)</h3>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="comment">// 1. Component Interface</span>
+<span class="kw">public interface</span> <span class="type">Beverage</span> {
+    <span class="type">String</span> <span class="fn">getDescription</span>();
+    <span class="kw">double</span> <span class="fn">getCost</span>();
+}
+
+<span class="comment">// 2. Concrete Components (Base Objects)</span>
+<span class="kw">public class</span> <span class="type">Espresso</span> <span class="kw">implements</span> <span class="type">Beverage</span> {
+    <span class="annotation">@Override</span>
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getDescription</span>() {
+        <span class="kw">return</span> <span class="str">"Espresso"</span>;
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="kw">public double</span> <span class="fn">getCost</span>() {
+        <span class="kw">return</span> <span class="num">2.00</span>;
+    }
+}
+
+<span class="kw">public class</span> <span class="type">HouseBlend</span> <span class="kw">implements</span> <span class="type">Beverage</span> {
+    <span class="annotation">@Override</span>
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getDescription</span>() {
+        <span class="kw">return</span> <span class="str">"House Blend Coffee"</span>;
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="kw">public double</span> <span class="fn">getCost</span>() {
+        <span class="kw">return</span> <span class="num">1.50</span>;
+    }
+}
+
+<span class="comment">// 3. Base Decorator (Both "is-a" Beverage and "has-a" Beverage)</span>
+<span class="kw">public abstract class</span> <span class="type">ToppingDecorator</span> <span class="kw">implements</span> <span class="type">Beverage</span> {
+    <span class="kw">protected final</span> <span class="type">Beverage</span> wrappedBeverage; <span class="comment">// Aggregation ("has-a")</span>
+
+    <span class="kw">protected</span> <span class="fn">ToppingDecorator</span>(<span class="type">Beverage</span> beverage) {
+        <span class="kw">if</span> (beverage == <span class="kw">null</span>) {
+            <span class="kw">throw new</span> <span class="type">IllegalArgumentException</span>(<span class="str">"Wrapped beverage cannot be null"</span>);
+        }
+        <span class="kw">this</span>.wrappedBeverage = beverage;
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getDescription</span>() {
+        <span class="kw">return</span> wrappedBeverage.<span class="fn">getDescription</span>();
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="kw">public double</span> <span class="fn">getCost</span>() {
+        <span class="kw">return</span> wrappedBeverage.<span class="fn">getCost</span>();
+    }
+}
+
+<span class="comment">// 4. Concrete Decorators</span>
+<span class="kw">public class</span> <span class="type">MilkDecorator</span> <span class="kw">extends</span> <span class="type">ToppingDecorator</span> {
+    <span class="kw">public</span> <span class="fn">MilkDecorator</span>(<span class="type">Beverage</span> beverage) {
+        <span class="kw">super</span>(beverage);
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getDescription</span>() {
+        <span class="kw">return</span> wrappedBeverage.<span class="fn">getDescription</span>() + <span class="str">", Steamed Milk"</span>;
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="kw">public double</span> <span class="fn">getCost</span>() {
+        <span class="kw">return</span> wrappedBeverage.<span class="fn">getCost</span>() + <span class="num">0.50</span>;
+    }
+}
+
+<span class="kw">public class</span> <span class="type">CaramelDecorator</span> <span class="kw">extends</span> <span class="type">ToppingDecorator</span> {
+    <span class="kw">public</span> <span class="fn">CaramelDecorator</span>(<span class="type">Beverage</span> beverage) {
+        <span class="kw">super</span>(beverage);
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getDescription</span>() {
+        <span class="kw">return</span> wrappedBeverage.<span class="fn">getDescription</span>() + <span class="str">", Caramel Drizzle"</span>;
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="kw">public double</span> <span class="fn">getCost</span>() {
+        <span class="kw">return</span> wrappedBeverage.<span class="fn">getCost</span>() + <span class="num">0.60</span>;
+    }
+}
+
+<span class="kw">public class</span> <span class="type">WhippedCreamDecorator</span> <span class="kw">extends</span> <span class="type">ToppingDecorator</span> {
+    <span class="kw">public</span> <span class="fn">WhippedCreamDecorator</span>(<span class="type">Beverage</span> beverage) {
+        <span class="kw">super</span>(beverage);
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getDescription</span>() {
+        <span class="kw">return</span> wrappedBeverage.<span class="fn">getDescription</span>() + <span class="str">", Whipped Cream"</span>;
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="kw">public double</span> <span class="fn">getCost</span>() {
+        <span class="kw">return</span> wrappedBeverage.<span class="fn">getCost</span>() + <span class="num">0.40</span>;
+    }
+}
+
+<span class="comment">// 5. Client Code</span>
+<span class="kw">public class</span> <span class="type">CoffeeShopDemo</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="comment">// Plain Espresso</span>
+        <span class="type">Beverage</span> plain = <span class="kw">new</span> <span class="type">Espresso</span>();
+        <span class="fn">printOrder</span>(plain);
+
+        <span class="comment">// House Blend with Double Milk + Caramel + Whipped Cream</span>
+        <span class="type">Beverage</span> customOrder = <span class="kw">new</span> <span class="type">WhippedCreamDecorator</span>(
+            <span class="kw">new</span> <span class="type">CaramelDecorator</span>(
+                <span class="kw">new</span> <span class="type">MilkDecorator</span>(
+                    <span class="kw">new</span> <span class="type">MilkDecorator</span>(
+                        <span class="kw">new</span> <span class="type">HouseBlend</span>()
+                    )
+                )
+            )
+        );
+        <span class="fn">printOrder</span>(customOrder);
+    }
+
+    <span class="kw">private static void</span> <span class="fn">printOrder</span>(<span class="type">Beverage</span> beverage) {
+        <span class="type">System</span>.out.<span class="fn">printf</span>(<span class="str">"%s -> $%.2f%n"</span>,
+            beverage.<span class="fn">getDescription</span>(), beverage.<span class="fn">getCost</span>());
+    }
+}
+<span class="comment">/* Output:
+ * Espresso -> $2.00
+ * House Blend Coffee, Steamed Milk, Steamed Milk, Caramel Drizzle, Whipped Cream -> $3.50
+ */</span></pre>
+      </div>
+
+      <h3>Example B: Backend Engineering — Encrypted &amp; Compressed DataSource</h3>
+      <p>
+        In backend system interviews, you won't always be asked about coffee. A great real-world pattern is decorating a <code>DataSource</code> with <strong>Encryption</strong> and <strong>Compression</strong> layers dynamically based on environment or tenant settings:
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">import</span> java.nio.charset.StandardCharsets;
+<span class="kw">import</span> java.util.Base64;
+
+<span class="comment">// Component</span>
+<span class="kw">interface</span> <span class="type">DataSource</span> {
+    <span class="kw">void</span> <span class="fn">writeData</span>(<span class="type">String</span> data);
+    <span class="type">String</span> <span class="fn">readData</span>();
+}
+
+<span class="comment">// ConcreteComponent: simulates file/DB storage</span>
+<span class="kw">class</span> <span class="type">InMemoryDataSource</span> <span class="kw">implements</span> <span class="type">DataSource</span> {
+    <span class="kw">private</span> <span class="type">String</span> storage = <span class="str">""</span>;
+
+    <span class="annotation">@Override</span>
+    <span class="kw">public void</span> <span class="fn">writeData</span>(<span class="type">String</span> data) {
+        <span class="kw">this</span>.storage = data;
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"[Storage] Saved payload: "</span> + data);
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">readData</span>() {
+        <span class="kw">return</span> <span class="kw">this</span>.storage;
+    }
+}
+
+<span class="comment">// Base Decorator</span>
+<span class="kw">abstract class</span> <span class="type">DataSourceDecorator</span> <span class="kw">implements</span> <span class="type">DataSource</span> {
+    <span class="kw">protected final</span> <span class="type">DataSource</span> wrappee;
+
+    <span class="kw">protected</span> <span class="fn">DataSourceDecorator</span>(<span class="type">DataSource</span> source) {
+        <span class="kw">this</span>.wrappee = source;
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="kw">public void</span> <span class="fn">writeData</span>(<span class="type">String</span> data) {
+        wrappee.<span class="fn">writeData</span>(data);
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">readData</span>() {
+        <span class="kw">return</span> wrappee.<span class="fn">readData</span>();
+    }
+}
+
+<span class="comment">// Concrete Decorator 1: Encoding / Encryption</span>
+<span class="kw">class</span> <span class="type">EncryptionDecorator</span> <span class="kw">extends</span> <span class="type">DataSourceDecorator</span> {
+    <span class="kw">public</span> <span class="fn">EncryptionDecorator</span>(<span class="type">DataSource</span> source) {
+        <span class="kw">super</span>(source);
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="kw">public void</span> <span class="fn">writeData</span>(<span class="type">String</span> data) {
+        <span class="type">String</span> encoded = <span class="type">Base64</span>.<span class="fn">getEncoder</span>()
+            .<span class="fn">encodeToString</span>(data.<span class="fn">getBytes</span>(<span class="type">StandardCharsets</span>.UTF_8));
+        <span class="kw">super</span>.<span class="fn">writeData</span>(<span class="str">"ENC("</span> + encoded + <span class="str">")"</span>);
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">readData</span>() {
+        <span class="type">String</span> raw = <span class="kw">super</span>.<span class="fn">readData</span>();
+        <span class="type">String</span> inner = raw.<span class="fn">substring</span>(<span class="num">4</span>, raw.<span class="fn">length</span>() - <span class="num">1</span>);
+        <span class="kw">return new</span> <span class="type">String</span>(<span class="type">Base64</span>.<span class="fn">getDecoder</span>().<span class="fn">decode</span>(inner), <span class="type">StandardCharsets</span>.UTF_8);
+    }
+}
+
+<span class="comment">// Concrete Decorator 2: Audit Logging</span>
+<span class="kw">class</span> <span class="type">AuditLogDecorator</span> <span class="kw">extends</span> <span class="type">DataSourceDecorator</span> {
+    <span class="kw">public</span> <span class="fn">AuditLogDecorator</span>(<span class="type">DataSource</span> source) {
+        <span class="kw">super</span>(source);
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="kw">public void</span> <span class="fn">writeData</span>(<span class="type">String</span> data) {
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"[Audit] Writing "</span> + data.<span class="fn">length</span>() + <span class="str">" chars"</span>);
+        <span class="kw">super</span>.<span class="fn">writeData</span>(data);
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">readData</span>() {
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"[Audit] Reading secure data"</span>);
+        <span class="kw">return</span> <span class="kw">super</span>.<span class="fn">readData</span>();
+    }
+}
+
+<span class="kw">public class</span> <span class="type">PipelineDemo</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="kw">boolean</span> encryptionEnabled = <span class="kw">true</span>;
+        <span class="kw">boolean</span> auditEnabled = <span class="kw">true</span>;
+
+        <span class="type">DataSource</span> ds = <span class="kw">new</span> <span class="type">InMemoryDataSource</span>();
+        <span class="kw">if</span> (encryptionEnabled) ds = <span class="kw">new</span> <span class="type">EncryptionDecorator</span>(ds);
+        <span class="kw">if</span> (auditEnabled)      ds = <span class="kw">new</span> <span class="type">AuditLogDecorator</span>(ds);
+
+        ds.<span class="fn">writeData</span>(<span class="str">"Salary: $150,000"</span>);
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"Decrypted Read: "</span> + ds.<span class="fn">readData</span>());
+    }
+}</pre>
+      </div>
+    </section>
+
+    <!-- Section 5: Real-World Examples -->
+    <section class="content-section">
+      <h2>5. Real-World Examples</h2>
+      <p>
+        You have almost certainly used the Decorator pattern already without realizing it. Here are four industry-standard examples to cite in interviews:
+      </p>
+      <ul>
+        <li>
+          <strong>Java I/O Streams (<code>java.io</code>):</strong> The textbook example in the Java Standard Library! <code>InputStream</code> is the Component, <code>FileInputStream</code> is a ConcreteComponent, and <code>FilterInputStream</code> is the BaseDecorator. You wrap them dynamically:
+          <br><code>InputStream in = new BufferedInputStream(new GZIPInputStream(new FileInputStream("data.gz")));</code>
+        </li>
+        <li>
+          <strong>Java Collections Unmodifiable / Synchronized Wrappers:</strong> Methods like <code>Collections.unmodifiableList(list)</code> and <code>Collections.synchronizedList(list)</code> wrap an existing <code>List</code> and return a decorator implementing <code>List</code> that enforces read-only or thread-safe behavior.
+        </li>
+        <li>
+          <strong>HTTP Client / Middleware Pipelines:</strong> Wrapping an <code>HttpClient</code> with <code>RetryDecorator</code>, <code>RateLimitingDecorator</code>, <code>CircuitBreakerDecorator</code>, and <code>MetricsDecorator</code>—each implements the same <code>HttpClient</code> interface and adds cross-cutting resilience without touching business logic.
+        </li>
+        <li>
+          <strong>UI Window &amp; Text Formatting Toolkits:</strong> Wrapping a plain <code>TextView</code> widget with a <code>ScrollBarDecorator</code> and <code>BorderDecorator</code>, or wrapping a <code>Pizza</code> / <code>Burger</code> / <code>RidePricing</code> calculator in food-delivery &amp; e-commerce LLD problems (surge fee, coupon discount, packaging fee).
+        </li>
+      </ul>
+    </section>
+
+    <!-- Section 6: Comparison Table -->
+    <section class="content-section">
+      <h2>6. Decorator vs. Other Patterns (Interview Favorite)</h2>
+      <p>
+        Interviewers frequently test whether you actually understand the subtle differences between structurally similar patterns:
+      </p>
+
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Pattern</th>
+            <th>Core Intent</th>
+            <th>Interface Changed?</th>
+            <th>Key Distinction from Decorator</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Decorator</strong></td>
+            <td>Add responsibilities dynamically by stacking wrappers.</td>
+            <td>No (same interface)</td>
+            <td>Supports recursive multi-layer wrapping; caller chooses layers at runtime.</td>
+          </tr>
+          <tr>
+            <td><strong>Adapter</strong></td>
+            <td>Make two incompatible interfaces work together.</td>
+            <td>Yes (converts A → B)</td>
+            <td>Adapter <em>translates</em> an interface; Decorator <em>preserves</em> the interface and enhances behavior.</td>
+          </tr>
+          <tr>
+            <td><strong>Proxy</strong></td>
+            <td>Control access to an object (lazy init, auth, cache).</td>
+            <td>No (same interface)</td>
+            <td>Proxy usually manages the target's lifecycle/access and is fixed at 1 layer; Decorator composes N behaviors from outside.</td>
+          </tr>
+          <tr>
+            <td><strong>Strategy</strong></td>
+            <td>Swap an algorithm inside an object.</td>
+            <td>N/A (internal delegation)</td>
+            <td>Strategy changes the <em>guts</em> of an object (one algorithm at a time); Decorator changes the <em>skin</em> (stacking multiple layers).</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Section 7: When to Use / When NOT to Use -->
+    <section class="content-section">
+      <h2>7. When to Use &amp; When NOT to Use</h2>
+
+      <div class="info-box tip">
+        <div class="box-title">✅ When to Use Decorator</div>
+        <p>
+          • You need to assign extra behaviors to objects <strong>at runtime</strong> without breaking existing client code.<br>
+          • Combinations of optional features would cause an exponential <strong>subclass explosion</strong> with inheritance.<br>
+          • Extending functionality via inheritance is impossible because the class is <code>final</code> (e.g., wrapping a third-party SDK class that implements an interface).<br>
+          • You want each feature isolated in its own small class (<strong>Single Responsibility</strong> + <strong>Open/Closed</strong>).
+        </p>
+      </div>
+
+      <div class="info-box warning">
+        <div class="box-title">⚠️ When NOT to Use &amp; Common Pitfalls</div>
+        <p>
+          • <strong>Order-Sensitive Chaos:</strong> If behavior depends heavily on wrapper order (e.g., <code>Compress(Encrypt(data))</code> produces totally different results from <code>Encrypt(Compress(data))</code>—encrypting first destroys compression ratio!), clients can easily misconfigure the stack.<br>
+          • <strong>Object Identity Breaks:</strong> A decorated object is <em>not</em> the same reference (<code>decorated != original</code>) and <code>instanceof ConcreteComponent</code> becomes <code>false</code>. Never rely on object identity or downcasting.<br>
+          • <strong>Hard to Remove a Specific Middle Layer:</strong> Adding layers to a stack is easy, but peeling off a decorator buried 4 layers deep is awkward.<br>
+          • <strong>Ugly Instantiation Code:</strong> Deeply nested <code>new A(new B(new C(new D())))</code> constructors look messy—pair Decorator with a <strong>Factory</strong> or <strong>Builder</strong> in production!
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 8: Common Interview Questions (Flashcards) -->
+    <section class="content-section">
+      <h2>8. Common Interview Questions (Self-Test Flashcards)</h2>
+      <p>Click any card below to reveal the interview-ready answer:</p>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q1: Why does the Decorator pattern use BOTH an "is-a" and a "has-a" relationship?</div>
+          <div class="answer">
+            <strong>"is-a" (Inheritance / Interface Implementation)</strong> ensures type compatibility—every decorator can stand in wherever the base Component is expected, and decorators can wrap other decorators.<br><br>
+            <strong>"has-a" (Aggregation)</strong> lets a decorator hold a reference to any Component instance at runtime, delegate work to it, and layer extra behavior before or after the delegation. Without "is-a" you couldn't substitute or stack; without "has-a" you couldn't dynamically wrap!
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q2: Decorator vs. Proxy — they look identical in UML! How do you tell them apart?</div>
+          <div class="answer">
+            Structurally both implement the Component interface and wrap a Component, but their <strong>intent</strong> differs:<br><br>
+            • <strong>Decorator</strong> adds <em>new behaviors/features</em> (e.g., milk + caramel, encryption + compression), is designed to be <strong>stacked recursively</strong> by the client, and receives the target via constructor injection.<br>
+            • <strong>Proxy</strong> <em>controls access</em> to the underlying object (lazy loading, auth check, caching, remote RPC), often creates or manages the real subject's lifecycle itself, and is typically a single transparent layer.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q3: What are two drawbacks of the Decorator pattern and how would you mitigate them in a real codebase?</div>
+          <div class="answer">
+            1. <strong>Verbose nested instantiation</strong> (<code>new A(new B(new C(base)))</code>) &amp; <strong>order-dependency bugs</strong> (e.g., compressing after encrypting). <em>Mitigation:</em> Encapsulate stack assembly behind a <strong>Builder</strong> or <strong>Factory</strong> that enforces safe ordering.<br><br>
+            2. <strong>Lots of small boilerplate classes &amp; harder debugging</strong> through deep wrapper call stacks. <em>Mitigation:</em> Only introduce decorators for genuinely composable cross-cutting/optional features, and log decorator names clearly.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 9: Quick Recap -->
+    <div class="recap-box">
+      <h3>🔑 Quick Recap</h3>
+      <ul>
+        <li><strong>Core Idea:</strong> Dynamically attach responsibilities to an object by wrapping it—an alternative to static subclassing.</li>
+        <li><strong>Signature Relationships:</strong> Decorator uses <strong>both "is-a"</strong> (implements Component) and <strong>"has-a"</strong> (aggregates a Component reference).</li>
+        <li><strong>SOLID Alignment:</strong> Upholds <strong>Open/Closed Principle</strong> (add new decorators without touching existing code) and <strong>Single Responsibility Principle</strong> (one concern per decorator).</li>
+        <li><strong>Classic Examples:</strong> <code>java.io</code> streams (<code>BufferedInputStream</code> wrapping <code>FileInputStream</code>), Coffee/Pizza toppings, HTTP resilience pipelines (Retry + Logging + Auth).</li>
+        <li><strong>Watch Out For:</strong> Wrapper order matters (Compress before Encrypt!), object identity breaks, and combine with <strong>Factory/Builder</strong> to hide ugly nested constructors.</li>
+      </ul>
+    </div>
+
+    <!-- Prev / Next Navigation -->
+    <nav class="detail-nav" aria-label="Topic navigation">
+      <a href="adapter.html" class="nav-btn prev">
+        <span class="nav-label">← Previous</span>
+        <span class="nav-title">Adapter Pattern</span>
+      </a>
+      <a href="bridge.html" class="nav-btn next">
+        <span class="nav-label">Next →</span>
+        <span class="nav-title">Bridge Pattern</span>
+      </a>
+    </nav>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>LLD Revision Hub — Built from your notes 📚 | Last updated: November 2026</p>
+  </footer>
+
+  <script src="../js/app.js"></script>
+  <script src="../js/audio-player.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>

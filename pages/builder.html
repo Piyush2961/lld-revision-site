@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Builder Design Pattern — LLD Revision Hub</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" type="image/png" href="../icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#e94560">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="LLD Hub">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-content">
+      <a href="../index.html" class="nav-logo">
+        <span class="logo-icon">⚙️</span>
+        <span>LLD Hub</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="../index.html#solid">SOLID</a></li>
+        <li><a href="../index.html#creational" class="active">Creational</a></li>
+        <li><a href="../index.html#structural">Structural</a></li>
+        <li><a href="../index.html#behavioural">Behavioural</a></li>
+        <li><a href="../index.html#uml">UML</a></li>
+      </ul>
+      <button class="mobile-toggle" aria-label="Toggle navigation">☰</button>
+    </div>
+  </nav>
+
+  <!-- Detail Page Content -->
+  <main class="detail-page">
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+      <a href="../index.html">Home</a>
+      <span class="separator">&gt;</span>
+      <a href="../index.html#creational">Creational Design Patterns</a>
+      <span class="separator">&gt;</span>
+      <span class="current">Builder Design Pattern</span>
+    </div>
+
+    <!-- Detail Hero -->
+    <header class="detail-hero">
+      <span class="category-badge" style="background: rgba(233, 69, 96, 0.15); color: var(--creational);">Creational Design Pattern</span>
+      <h1>Builder Design Pattern</h1>
+      <p class="subtitle">
+        Separate the step-by-step construction of a complex object from its final representation so that the <strong class="keyword">same construction process</strong> can create different configurations and representations — cleanly, readably, and immutably.
+      </p>
+    </header>
+
+    <!-- Section 1: What and Why -->
+    <section class="content-section">
+      <h2>1. What is the Builder Pattern &amp; Why Does It Exist?</h2>
+      <p>
+        The <strong>Builder Design Pattern</strong> is a creational pattern that lets you construct complex objects <strong>step by step</strong>. Instead of forcing a client to pass a giant list of parameters into a single constructor—or mutating a half-built object through dozens of setter calls—Builder extracts the construction logic into a separate <code>Builder</code> object.
+      </p>
+      <p>
+        In the classic Gang of Four (GoF) formulation, the pattern follows the flow <strong class="keyword">Director → Builder → Product</strong>: when the <em>construction process</em> (the sequence of steps) is the same, you can plug in different concrete builders to produce different representations of the final product. In modern Java, you will also frequently see the <strong>Fluent Inner Builder</strong> (popularized by Joshua Bloch's <em>Effective Java</em>), which solves complex object <strong>configuration</strong> and enforces <strong>immutability</strong>.
+      </p>
+
+      <h3>What Three Problems Does Builder Solve?</h3>
+      <ul>
+        <li>
+          <strong>1. The Telescoping Constructor Anti-Pattern:</strong> Suppose a <code>User</code> or <code>HttpRequest</code> class has 2 mandatory fields and 8 optional fields. Writing overloaded constructors for every combination leads to unreadable calls like <code>new HttpRequest("GET", url, null, null, 3000, true, false, 3)</code>. If two adjacent parameters have the same type (e.g., <code>int timeoutMs, int retryCount</code> or <code>boolean followRedirects, boolean useCache</code>), swapping them compiles without error and causes silent runtime bugs.
+        </li>
+        <li>
+          <strong>2. Broken Immutability &amp; Inconsistent State (JavaBeans Pattern):</strong> Creating an empty object with <code>new HttpRequest()</code> and calling <code>req.setUrl(...)</code>, <code>req.setTimeout(...)</code> solves readability, but introduces two major flaws:
+          <ul>
+            <li>The object exists in an <strong>invalid, partially constructed state</strong> between setter calls.</li>
+            <li>You <strong>cannot make fields <code>final</code></strong>, sacrificing immutability and thread safety.</li>
+          </ul>
+        </li>
+        <li>
+          <strong>3. Same Construction Process, Different Representations:</strong> Sometimes the algorithm for building an object stays identical (e.g., <em>Prepare Foundation → Build Walls → Install Roof → Add Interior</em>, or <em>Add CPU → Add RAM → Add Storage → Add GPU</em>), while the concrete parts vary drastically (e.g., Wooden Cabin vs. Glass Villa, or Gaming PC vs. Office Workstation).
+        </li>
+      </ul>
+
+      <div class="info-box note">
+        <div class="box-title">📝 Key Mental Anchor</div>
+        <p>
+          Think of ordering a custom Subway sandwich or assembling a PC: you don't yell 12 ingredients in one breath (Constructor), and you don't receive an empty plate and mutate it later. You walk down a counter <strong>step by step</strong> (Builder), customize optional toppings, and at the end say <em>"wrap it up"</em> (<code>build()</code>) to get an immutable, validated finished product!
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 2: How It Works -->
+    <section class="content-section">
+      <h2>2. How It Works: Two Architectural Flavors</h2>
+      <p>
+        In LLD interviews, you should know <strong>both</strong> variants of the Builder pattern and when to reach for each:
+      </p>
+      <ol>
+        <li><strong>Classic GoF Builder (Director → Builder → ConcreteBuilder → Product):</strong> Best when you have a fixed, repeatable construction sequence that builds multiple distinct representations.</li>
+        <li><strong>Fluent Static Inner Builder (Effective Java Style):</strong> Best when a single class has many optional configuration parameters and needs to be immutable and validated upon creation.</li>
+      </ol>
+
+      <h3>Flavor A: Classic GoF Builder (Director → Builder → Product)</h3>
+      <p>There are four participants in the classic GoF structure:</p>
+      <ul>
+        <li><strong>Product:</strong> The complex object being assembled (e.g., <code>Computer</code>, <code>House</code>, <code>Meal</code>).</li>
+        <li><strong>Builder (Interface / Abstract Class):</strong> Declares the step-by-step building methods (e.g., <code>buildCpu()</code>, <code>buildRam()</code>, <code>buildStorage()</code>) and <code>getResult()</code>.</li>
+        <li><strong>ConcreteBuilder:</strong> Implements the <code>Builder</code> steps for a specific representation (e.g., <code>GamingComputerBuilder</code>, <code>OfficeComputerBuilder</code>) and holds the assembled product until retrieval.</li>
+        <li><strong>Director:</strong> Knows <em>the recipe</em> (the exact order in which steps must run). It accepts a <code>Builder</code> interface and executes the construction sequence without knowing which concrete product is being built.</li>
+      </ul>
+
+      <div class="diagram-box">
+        <div class="diagram-content">+-----------+       uses       +------------------------+
+|  Client   | ---------------&gt; |        Director        |
++-----------+                  |------------------------|
+      |                        | - builder: Builder     |
+      | creates                | + construct(Builder)   |
+      v                        +------------------------+
++--------------------+                     |
+| ConcreteBuilderA   | &lt;--- implements ----+ &lt;&lt;interface&gt;&gt;
+| (e.g. GamingPC)    |                     |   Builder
++--------------------+                     | - buildCpu()
+      |                                    | - buildRam()
+      | builds                             | - buildStorage()
+      v                                    | - getResult()
++--------------------+                     ^
+|   Product (PC)     |                     | implements
++--------------------+         +--------------------+
+                               | ConcreteBuilderB   |
+                               | (e.g. OfficePC)    |
+                               +--------------------+</div>
+        <div class="diagram-label">Figure 1: Classic GoF Builder Architecture — Director orchestrates the same construction steps across different ConcreteBuilders</div>
+      </div>
+
+      <h3>Flavor B: Fluent Static Inner Builder (Effective Java Style)</h3>
+      <p>
+        When there is only one <code>Product</code> class with lots of configuration parameters (and no need for separate ConcreteBuilders), creating a separate <code>Director</code> adds unnecessary boilerplate. Instead, we place a <code>public static class Builder</code> inside the <code>Product</code> class itself:
+      </p>
+      <ul>
+        <li>Make the <code>Product</code> constructor <strong><code>private</code></strong> so clients can <em>only</em> instantiate it via the Builder.</li>
+        <li>Make all fields of <code>Product</code> <strong><code>private final</code></strong> for true immutability.</li>
+        <li>Require <strong>mandatory fields</strong> in the <code>Builder(...)</code> constructor so missing required fields are caught at <strong>compile time</strong>.</li>
+        <li>Provide fluent setter methods on <code>Builder</code> for <strong>optional fields</strong>, each returning <code>this</code> (method chaining).</li>
+        <li>Perform <strong>cross-field validation</strong> inside <code>build()</code> before calling <code>new Product(this)</code>.</li>
+      </ul>
+
+      <div class="diagram-box">
+        <div class="diagram-content">Client calls:
+  HttpRequest.builder("POST", "https://api.example.com/orders")
+      .header("Authorization", "Bearer xyz")   --&gt; returns Builder (this)
+      .body("{\"item\":\"book\"}")              --&gt; returns Builder (this)
+      .timeoutMs(5000)                         --&gt; returns Builder (this)
+      .build();                                --&gt; validates &amp; calls private
+                                                   new HttpRequest(this)
+                                                   --&gt; returns immutable Product!</div>
+        <div class="diagram-label">Figure 2: Fluent Static Inner Builder Flow — Chained configuration followed by atomic validation in build()</div>
+      </div>
+    </section>
+
+    <!-- Section 3: Bad vs Good Approach -->
+    <section class="content-section">
+      <h2>3. Bad vs. Good Approach</h2>
+      <p>
+        Let's compare how an object like an <code>HttpRequest</code> looks with telescoping constructors, mutable JavaBeans setters, and the Builder pattern.
+      </p>
+
+      <h3>❌ Bad Approach 1: Telescoping Constructors</h3>
+      <p>
+        Every new optional field forces new constructor overloads. Call sites become cryptic lists of positional literals and <code>null</code>s, and swapping two <code>int</code> or <code>boolean</code> arguments compiles silently.
+      </p>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Bad (Telescoping Constructors)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">public class</span> <span class="type">BadHttpRequest</span> {
+    <span class="kw">private final</span> <span class="type">String</span> method;
+    <span class="kw">private final</span> <span class="type">String</span> url;
+    <span class="kw">private final</span> <span class="type">String</span> body;
+    <span class="kw">private final</span> <span class="type">int</span> timeoutMs;
+    <span class="kw">private final</span> <span class="type">int</span> maxRetries;
+    <span class="kw">private final</span> <span class="type">boolean</span> followRedirects;
+    <span class="kw">private final</span> <span class="type">boolean</span> logPayload;
+
+    <span class="kw">public</span> <span class="fn">BadHttpRequest</span>(<span class="type">String</span> method, <span class="type">String</span> url) {
+        <span class="kw">this</span>(method, url, <span class="kw">null</span>, <span class="num">3000</span>, <span class="num">0</span>, <span class="kw">true</span>, <span class="kw">false</span>);
+    }
+
+    <span class="kw">public</span> <span class="fn">BadHttpRequest</span>(<span class="type">String</span> method, <span class="type">String</span> url, <span class="type">String</span> body,
+                          <span class="type">int</span> timeoutMs, <span class="type">int</span> maxRetries,
+                          <span class="type">boolean</span> followRedirects, <span class="type">boolean</span> logPayload) {
+        <span class="kw">this</span>.method = method;
+        <span class="kw">this</span>.url = url;
+        <span class="kw">this</span>.body = body;
+        <span class="kw">this</span>.timeoutMs = timeoutMs;
+        <span class="kw">this</span>.maxRetries = maxRetries;
+        <span class="kw">this</span>.followRedirects = followRedirects;
+        <span class="kw">this</span>.logPayload = logPayload;
+    }
+}
+
+<span class="comment">// Bug waiting to happen! Did I pass timeout=3 and retries=5000?</span>
+<span class="type">BadHttpRequest</span> req = <span class="kw">new</span> <span class="fn">BadHttpRequest</span>(<span class="str">"POST"</span>, <span class="str">"https://api.dev/pay"</span>, <span class="str">"{}"</span>, <span class="num">3</span>, <span class="num">5000</span>, <span class="kw">false</span>, <span class="kw">true</span>);</pre>
+      </div>
+
+      <h3>❌ Bad Approach 2: Mutable Setters (JavaBeans Pattern)</h3>
+      <p>
+        Setters improve readability, but the object is mutable, cannot enforce mandatory parameters at compile time, and can be read in a half-initialized state across threads.
+      </p>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Bad (Mutable Setters)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="type">MutableHttpRequest</span> req = <span class="kw">new</span> <span class="fn">MutableHttpRequest</span>();
+req.<span class="fn">setMethod</span>(<span class="str">"POST"</span>);
+<span class="comment">// Oops! Forgot setUrl()! Object is already created in an invalid state.</span>
+<span class="comment">// Also, another thread could call req.setTimeoutMs(100) while request is executing!</span>
+req.<span class="fn">setTimeoutMs</span>(<span class="num">5000</span>);</pre>
+      </div>
+
+      <h3>✅ Good Approach: Fluent Immutable Builder</h3>
+      <p>
+        With a static inner Builder, mandatory fields are enforced at compile time, optional fields are self-documenting, invalid states are rejected inside <code>build()</code> before the object ever exists, and the resulting <code>HttpRequest</code> is completely immutable.
+      </p>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Good (Fluent Immutable Builder)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="type">HttpRequest</span> req = <span class="type">HttpRequest</span>.<span class="fn">builder</span>(<span class="str">"POST"</span>, <span class="str">"https://api.dev/pay"</span>)
+    .<span class="fn">header</span>(<span class="str">"Content-Type"</span>, <span class="str">"application/json"</span>)
+    .<span class="fn">body</span>(<span class="str">"{\"amount\": 499}"</span>)
+    .<span class="fn">timeoutMs</span>(<span class="num">5000</span>)
+    .<span class="fn">maxRetries</span>(<span class="num">3</span>)
+    .<span class="fn">followRedirects</span>(<span class="kw">false</span>)
+    .<span class="fn">build</span>(); <span class="comment">// Validates everything and returns an immutable HttpRequest</span></pre>
+      </div>
+
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Dimension</th>
+            <th>Telescoping Constructors</th>
+            <th>JavaBeans (Setters)</th>
+            <th>Fluent Builder</th>
+            <th>GoF Director + Builder</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Readability</strong></td>
+            <td>Poor (positional args)</td>
+            <td>Good</td>
+            <td>Excellent (named fluent chain)</td>
+            <td>Excellent (encapsulated recipe)</td>
+          </tr>
+          <tr>
+            <td><strong>Immutability</strong></td>
+            <td>Yes (<code>final</code> fields)</td>
+            <td>No (mutable)</td>
+            <td>Yes (<code>final</code> fields)</td>
+            <td>Depends on Product design</td>
+          </tr>
+          <tr>
+            <td><strong>Compile-time Required Fields</strong></td>
+            <td>Yes</td>
+            <td>No</td>
+            <td>Yes (via Builder constructor)</td>
+            <td>Enforced by Director steps</td>
+          </tr>
+          <tr>
+            <td><strong>Cross-field Validation</strong></td>
+            <td>In constructor</td>
+            <td>Hard / fragmented</td>
+            <td>Atomic in <code>build()</code></td>
+            <td>In <code>getResult()</code> / Director</td>
+          </tr>
+          <tr>
+            <td><strong>Multiple Representations</strong></td>
+            <td>No</td>
+            <td>No</td>
+            <td>Limited (1 Product class)</td>
+            <td>Yes (multiple ConcreteBuilders)</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Section 4: Complete Java Code Examples -->
+    <section class="content-section">
+      <h2>4. Complete Interview-Ready Java Examples</h2>
+
+      <h3>Example A: Production-Grade Fluent Builder (<code>HttpRequest</code>)</h3>
+      <p>
+        Notice the interview-winning details in this implementation: <code>private final</code> fields on the product, mandatory parameters in <code>Builder</code> constructor, sensible defaults for optional fields, <strong>defensive copying</strong> of mutable collections (<code>Map</code>), and validation inside <code>build()</code>.
+      </p>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Fluent Static Inner Builder (HttpRequest.java)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">import</span> java.util.Collections;
+<span class="kw">import</span> java.util.HashMap;
+<span class="kw">import</span> java.util.Map;
+<span class="kw">import</span> java.util.Objects;
+
+<span class="kw">public final class</span> <span class="type">HttpRequest</span> {
+
+    <span class="comment">// All fields are private &amp; final -&gt; strictly immutable &amp; thread-safe</span>
+    <span class="kw">private final</span> <span class="type">String</span> method;
+    <span class="kw">private final</span> <span class="type">String</span> url;
+    <span class="kw">private final</span> <span class="type">Map</span>&lt;<span class="type">String</span>, <span class="type">String</span>&gt; headers;
+    <span class="kw">private final</span> <span class="type">String</span> body;
+    <span class="kw">private final int</span> timeoutMs;
+    <span class="kw">private final int</span> maxRetries;
+    <span class="kw">private final boolean</span> followRedirects;
+
+    <span class="comment">// Private constructor: only Builder can create HttpRequest</span>
+    <span class="kw">private</span> <span class="fn">HttpRequest</span>(<span class="type">Builder</span> builder) {
+        <span class="kw">this</span>.method = builder.method;
+        <span class="kw">this</span>.url = builder.url;
+        <span class="comment">// Defensive copy + unmodifiable wrapper prevents external mutation</span>
+        <span class="kw">this</span>.headers = Collections.<span class="fn">unmodifiableMap</span>(<span class="kw">new</span> <span class="type">HashMap</span>&lt;&gt;(builder.headers));
+        <span class="kw">this</span>.body = builder.body;
+        <span class="kw">this</span>.timeoutMs = builder.timeoutMs;
+        <span class="kw">this</span>.maxRetries = builder.maxRetries;
+        <span class="kw">this</span>.followRedirects = builder.followRedirects;
+    }
+
+    <span class="kw">public static</span> <span class="type">Builder</span> <span class="fn">builder</span>(<span class="type">String</span> method, <span class="type">String</span> url) {
+        <span class="kw">return new</span> <span class="type">Builder</span>(method, url);
+    }
+
+    <span class="comment">// Getters only (no setters!)</span>
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getMethod</span>() { <span class="kw">return</span> method; }
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getUrl</span>() { <span class="kw">return</span> url; }
+    <span class="kw">public</span> <span class="type">Map</span>&lt;<span class="type">String</span>, <span class="type">String</span>&gt; <span class="fn">getHeaders</span>() { <span class="kw">return</span> headers; }
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getBody</span>() { <span class="kw">return</span> body; }
+    <span class="kw">public int</span> <span class="fn">getTimeoutMs</span>() { <span class="kw">return</span> timeoutMs; }
+    <span class="kw">public int</span> <span class="fn">getMaxRetries</span>() { <span class="kw">return</span> maxRetries; }
+    <span class="kw">public boolean</span> <span class="fn">isFollowRedirects</span>() { <span class="kw">return</span> followRedirects; }
+
+    @<span class="type">Override</span>
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">toString</span>() {
+        <span class="kw">return</span> method + <span class="str">" "</span> + url + <span class="str">" [timeout="</span> + timeoutMs + <span class="str">"ms, retries="</span> + maxRetries + <span class="str">", headers="</span> + headers + <span class="str">"]"</span>;
+    }
+
+    <span class="comment">// Static Inner Builder</span>
+    <span class="kw">public static class</span> <span class="type">Builder</span> {
+        <span class="comment">// Mandatory parameters</span>
+        <span class="kw">private final</span> <span class="type">String</span> method;
+        <span class="kw">private final</span> <span class="type">String</span> url;
+
+        <span class="comment">// Optional parameters initialized to sensible defaults</span>
+        <span class="kw">private final</span> <span class="type">Map</span>&lt;<span class="type">String</span>, <span class="type">String</span>&gt; headers = <span class="kw">new</span> <span class="type">HashMap</span>&lt;&gt;();
+        <span class="kw">private</span> <span class="type">String</span> body = <span class="kw">null</span>;
+        <span class="kw">private int</span> timeoutMs = <span class="num">3000</span>;
+        <span class="kw">private int</span> maxRetries = <span class="num">0</span>;
+        <span class="kw">private boolean</span> followRedirects = <span class="kw">true</span>;
+
+        <span class="kw">public</span> <span class="fn">Builder</span>(<span class="type">String</span> method, <span class="type">String</span> url) {
+            <span class="kw">this</span>.method = Objects.<span class="fn">requireNonNull</span>(method, <span class="str">"HTTP method cannot be null"</span>).<span class="fn">toUpperCase</span>();
+            <span class="kw">this</span>.url = Objects.<span class="fn">requireNonNull</span>(url, <span class="str">"URL cannot be null"</span>);
+        }
+
+        <span class="kw">public</span> <span class="type">Builder</span> <span class="fn">header</span>(<span class="type">String</span> key, <span class="type">String</span> value) {
+            <span class="kw">this</span>.headers.<span class="fn">put</span>(Objects.<span class="fn">requireNonNull</span>(key), Objects.<span class="fn">requireNonNull</span>(value));
+            <span class="kw">return this</span>;
+        }
+
+        <span class="kw">public</span> <span class="type">Builder</span> <span class="fn">body</span>(<span class="type">String</span> body) {
+            <span class="kw">this</span>.body = body;
+            <span class="kw">return this</span>;
+        }
+
+        <span class="kw">public</span> <span class="type">Builder</span> <span class="fn">timeoutMs</span>(<span class="type">int</span> timeoutMs) {
+            <span class="kw">this</span>.timeoutMs = timeoutMs;
+            <span class="kw">return this</span>;
+        }
+
+        <span class="kw">public</span> <span class="type">Builder</span> <span class="fn">maxRetries</span>(<span class="type">int</span> maxRetries) {
+            <span class="kw">this</span>.maxRetries = maxRetries;
+            <span class="kw">return this</span>;
+        }
+
+        <span class="kw">public</span> <span class="type">Builder</span> <span class="fn">followRedirects</span>(<span class="kw">boolean</span> followRedirects) {
+            <span class="kw">this</span>.followRedirects = followRedirects;
+            <span class="kw">return this</span>;
+        }
+
+        <span class="comment">// Validate invariants before constructing the Product</span>
+        <span class="kw">public</span> <span class="type">HttpRequest</span> <span class="fn">build</span>() {
+            <span class="kw">if</span> (!url.<span class="fn">startsWith</span>(<span class="str">"http://"</span>) &amp;&amp; !url.<span class="fn">startsWith</span>(<span class="str">"https://"</span>)) {
+                <span class="kw">throw new</span> <span class="type">IllegalStateException</span>(<span class="str">"URL must start with http:// or https://"</span>);
+            }
+            <span class="kw">if</span> (timeoutMs &lt;= <span class="num">0</span>) {
+                <span class="kw">throw new</span> <span class="type">IllegalStateException</span>(<span class="str">"timeoutMs must be positive"</span>);
+            }
+            <span class="kw">if</span> (maxRetries &lt; <span class="num">0</span>) {
+                <span class="kw">throw new</span> <span class="type">IllegalStateException</span>(<span class="str">"maxRetries cannot be negative"</span>);
+            }
+            <span class="kw">if</span> (<span class="str">"GET"</span>.<span class="fn">equals</span>(method) &amp;&amp; body != <span class="kw">null</span>) {
+                <span class="kw">throw new</span> <span class="type">IllegalStateException</span>(<span class="str">"GET requests must not contain a body"</span>);
+            }
+            <span class="kw">return new</span> <span class="type">HttpRequest</span>(<span class="kw">this</span>);
+        }
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">HttpRequest</span> request = <span class="type">HttpRequest</span>.<span class="fn">builder</span>(<span class="str">"POST"</span>, <span class="str">"https://api.payments.io/v1/charge"</span>)
+            .<span class="fn">header</span>(<span class="str">"Authorization"</span>, <span class="str">"Bearer token_123"</span>)
+            .<span class="fn">header</span>(<span class="str">"Content-Type"</span>, <span class="str">"application/json"</span>)
+            .<span class="fn">body</span>(<span class="str">"{\"amount\": 2500, \"currency\": \"INR\"}"</span>)
+            .<span class="fn">timeoutMs</span>(<span class="num">5000</span>)
+            .<span class="fn">maxRetries</span>(<span class="num">2</span>)
+            .<span class="fn">build</span>();
+
+        <span class="type">System</span>.out.<span class="fn">println</span>(request);
+    }
+}</pre>
+      </div>
+
+      <h3>Example B: Classic GoF Builder (<code>Director → Builder → Product</code>)</h3>
+      <p>
+        When the <strong>construction process is identical</strong> (install CPU → install RAM → install Storage → install GPU), a <code>ComputerDirector</code> can drive different builders (<code>GamingComputerBuilder</code>, <code>OfficeComputerBuilder</code>) to produce completely different machines.
+      </p>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Classic GoF Builder with Director</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="comment">// 1. Product</span>
+<span class="kw">class</span> <span class="type">Computer</span> {
+    <span class="kw">private</span> <span class="type">String</span> cpu;
+    <span class="kw">private</span> <span class="type">String</span> ram;
+    <span class="kw">private</span> <span class="type">String</span> storage;
+    <span class="kw">private</span> <span class="type">String</span> gpu;
+
+    <span class="kw">public void</span> <span class="fn">setCpu</span>(<span class="type">String</span> cpu) { <span class="kw">this</span>.cpu = cpu; }
+    <span class="kw">public void</span> <span class="fn">setRam</span>(<span class="type">String</span> ram) { <span class="kw">this</span>.ram = ram; }
+    <span class="kw">public void</span> <span class="fn">setStorage</span>(<span class="type">String</span> storage) { <span class="kw">this</span>.storage = storage; }
+    <span class="kw">public void</span> <span class="fn">setGpu</span>(<span class="type">String</span> gpu) { <span class="kw">this</span>.gpu = gpu; }
+
+    @<span class="type">Override</span>
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">toString</span>() {
+        <span class="kw">return</span> <span class="str">"Computer{cpu='"</span> + cpu + <span class="str">"', ram='"</span> + ram +
+               <span class="str">"', storage='"</span> + storage + <span class="str">"', gpu='"</span> + gpu + <span class="str">"'}"</span>;
+    }
+}
+
+<span class="comment">// 2. Builder Interface</span>
+<span class="kw">interface</span> <span class="type">ComputerBuilder</span> {
+    <span class="kw">void</span> <span class="fn">reset</span>();
+    <span class="kw">void</span> <span class="fn">buildCpu</span>();
+    <span class="kw">void</span> <span class="fn">buildRam</span>();
+    <span class="kw">void</span> <span class="fn">buildStorage</span>();
+    <span class="kw">void</span> <span class="fn">buildGpu</span>();
+    <span class="type">Computer</span> <span class="fn">getResult</span>();
+}
+
+<span class="comment">// 3a. Concrete Builder — Gaming Rig</span>
+<span class="kw">class</span> <span class="type">GamingComputerBuilder</span> <span class="kw">implements</span> <span class="type">ComputerBuilder</span> {
+    <span class="kw">private</span> <span class="type">Computer</span> computer = <span class="kw">new</span> <span class="type">Computer</span>();
+
+    @<span class="type">Override</span> <span class="kw">public void</span> <span class="fn">reset</span>() { <span class="kw">this</span>.computer = <span class="kw">new</span> <span class="type">Computer</span>(); }
+    @<span class="type">Override</span> <span class="kw">public void</span> <span class="fn">buildCpu</span>() { computer.<span class="fn">setCpu</span>(<span class="str">"AMD Ryzen 9 7950X"</span>); }
+    @<span class="type">Override</span> <span class="kw">public void</span> <span class="fn">buildRam</span>() { computer.<span class="fn">setRam</span>(<span class="str">"64GB DDR5"</span>); }
+    @<span class="type">Override</span> <span class="kw">public void</span> <span class="fn">buildStorage</span>() { computer.<span class="fn">setStorage</span>(<span class="str">"2TB NVMe Gen4 SSD"</span>); }
+    @<span class="type">Override</span> <span class="kw">public void</span> <span class="fn">buildGpu</span>() { computer.<span class="fn">setGpu</span>(<span class="str">"NVIDIA RTX 4090"</span>); }
+    @<span class="type">Override</span> <span class="kw">public</span> <span class="type">Computer</span> <span class="fn">getResult</span>() { <span class="kw">return</span> computer; }
+}
+
+<span class="comment">// 3b. Concrete Builder — Office Workstation</span>
+<span class="kw">class</span> <span class="type">OfficeComputerBuilder</span> <span class="kw">implements</span> <span class="type">ComputerBuilder</span> {
+    <span class="kw">private</span> <span class="type">Computer</span> computer = <span class="kw">new</span> <span class="type">Computer</span>();
+
+    @<span class="type">Override</span> <span class="kw">public void</span> <span class="fn">reset</span>() { <span class="kw">this</span>.computer = <span class="kw">new</span> <span class="type">Computer</span>(); }
+    @<span class="type">Override</span> <span class="kw">public void</span> <span class="fn">buildCpu</span>() { computer.<span class="fn">setCpu</span>(<span class="str">"Intel Core i5-14400"</span>); }
+    @<span class="type">Override</span> <span class="kw">public void</span> <span class="fn">buildRam</span>() { computer.<span class="fn">setRam</span>(<span class="str">"16GB DDR4"</span>); }
+    @<span class="type">Override</span> <span class="fn">buildStorage</span>() { computer.<span class="fn">setStorage</span>(<span class="str">"512GB SSD"</span>); }
+    @<span class="type">Override</span> <span class="kw">public void</span> <span class="fn">buildGpu</span>() { computer.<span class="fn">setGpu</span>(<span class="str">"Integrated Intel UHD"</span>); }
+    @<span class="type">Override</span> <span class="kw">public</span> <span class="type">Computer</span> <span class="fn">getResult</span>() { <span class="kw">return</span> computer; }
+}
+
+<span class="comment">// 4. Director — Owns the construction sequence</span>
+<span class="kw">class</span> <span class="type">ComputerDirector</span> {
+    <span class="kw">public</span> <span class="type">Computer</span> <span class="fn">construct</span>(<span class="type">ComputerBuilder</span> builder) {
+        builder.<span class="fn">reset</span>();
+        builder.<span class="fn">buildCpu</span>();
+        builder.<span class="fn">buildRam</span>();
+        builder.<span class="fn">buildStorage</span>();
+        builder.<span class="fn">buildGpu</span>();
+        <span class="kw">return</span> builder.<span class="fn">getResult</span>();
+    }
+}
+
+<span class="kw">public class</span> <span class="type">DirectorDemo</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">ComputerDirector</span> director = <span class="kw">new</span> <span class="type">ComputerDirector</span>();
+
+        <span class="type">Computer</span> gamingPc = director.<span class="fn">construct</span>(<span class="kw">new</span> <span class="type">GamingComputerBuilder</span>());
+        <span class="type">Computer</span> officePc = director.<span class="fn">construct</span>(<span class="kw">new</span> <span class="type">OfficeComputerBuilder</span>());
+
+        <span class="type">System</span>.out.<span class="fn">println</span>(gamingPc);
+        <span class="type">System</span>.out.<span class="fn">println</span>(officePc);
+    }
+}</pre>
+      </div>
+
+      <h3>Example C: Famous Interview Queries — SQL Query Builder &amp; JSON Object Builder</h3>
+      <p>
+        Interviewers love asking: <em>"Design a fluent SQL Query Builder or JSON Object Builder."</em> These are classic Domain-Specific Language (DSL) applications of the Builder pattern because clauses like <code>WHERE</code>, <code>ORDER BY</code>, and <code>LIMIT</code> are optional, repeatable, and must be assembled in strict syntactic order regardless of the order the caller invokes them!
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — SQL Query Builder</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">import</span> java.util.ArrayList;
+<span class="kw">import</span> java.util.Arrays;
+<span class="kw">import</span> java.util.List;
+
+<span class="kw">public class</span> <span class="type">SqlQueryBuilder</span> {
+    <span class="kw">private final</span> <span class="type">List</span>&lt;<span class="type">String</span>&gt; selectColumns = <span class="kw">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+    <span class="kw">private</span> <span class="type">String</span> table;
+    <span class="kw">private final</span> <span class="type">List</span>&lt;<span class="type">String</span>&gt; whereClauses = <span class="kw">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+    <span class="kw">private</span> <span class="type">String</span> orderBy;
+    <span class="kw">private</span> <span class="type">Integer</span> limit;
+
+    <span class="kw">public</span> <span class="type">SqlQueryBuilder</span> <span class="fn">select</span>(<span class="type">String</span>... columns) {
+        selectColumns.<span class="fn">addAll</span>(Arrays.<span class="fn">asList</span>(columns));
+        <span class="kw">return this</span>;
+    }
+
+    <span class="kw">public</span> <span class="type">SqlQueryBuilder</span> <span class="fn">from</span>(<span class="type">String</span> table) {
+        <span class="kw">this</span>.table = table;
+        <span class="kw">return this</span>;
+    }
+
+    <span class="kw">public</span> <span class="type">SqlQueryBuilder</span> <span class="fn">where</span>(<span class="type">String</span> condition) {
+        whereClauses.<span class="fn">add</span>(condition);
+        <span class="kw">return this</span>;
+    }
+
+    <span class="kw">public</span> <span class="type">SqlQueryBuilder</span> <span class="fn">orderBy</span>(<span class="type">String</span> column, <span class="type">boolean</span> ascending) {
+        <span class="kw">this</span>.orderBy = column + (ascending ? <span class="str">" ASC"</span> : <span class="str">" DESC"</span>);
+        <span class="kw">return this</span>;
+    }
+
+    <span class="kw">public</span> <span class="type">SqlQueryBuilder</span> <span class="fn">limit</span>(<span class="type">int</span> limit) {
+        <span class="kw">if</span> (limit &lt;= <span class="num">0</span>) <span class="kw">throw new</span> <span class="type">IllegalArgumentException</span>(<span class="str">"LIMIT must be &gt; 0"</span>);
+        <span class="kw">this</span>.limit = limit;
+        <span class="kw">return this</span>;
+    }
+
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">build</span>() {
+        <span class="kw">if</span> (table == <span class="kw">null</span> || table.<span class="fn">isBlank</span>()) {
+            <span class="kw">throw new</span> <span class="type">IllegalStateException</span>(<span class="str">"FROM table is required"</span>);
+        }
+        <span class="type">StringBuilder</span> sql = <span class="kw">new</span> <span class="type">StringBuilder</span>(<span class="str">"SELECT "</span>);
+        sql.<span class="fn">append</span>(selectColumns.<span class="fn">isEmpty</span>() ? <span class="str">"*"</span> : <span class="type">String</span>.<span class="fn">join</span>(<span class="str">", "</span>, selectColumns));
+        sql.<span class="fn">append</span>(<span class="str">" FROM "</span>).<span class="fn">append</span>(table);
+
+        <span class="kw">if</span> (!whereClauses.<span class="fn">isEmpty</span>()) {
+            sql.<span class="fn">append</span>(<span class="str">" WHERE "</span>).<span class="fn">append</span>(<span class="type">String</span>.<span class="fn">join</span>(<span class="str">" AND "</span>, whereClauses));
+        }
+        <span class="kw">if</span> (orderBy != <span class="kw">null</span>) {
+            sql.<span class="fn">append</span>(<span class="str">" ORDER BY "</span>).<span class="fn">append</span>(orderBy);
+        }
+        <span class="kw">if</span> (limit != <span class="kw">null</span>) {
+            sql.<span class="fn">append</span>(<span class="str">" LIMIT "</span>).<span class="fn">append</span>(limit);
+        }
+        <span class="kw">return</span> sql.<span class="fn">append</span>(<span class="str">";"</span>).<span class="fn">toString</span>();
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">String</span> query = <span class="kw">new</span> <span class="type">SqlQueryBuilder</span>()
+            .<span class="fn">select</span>(<span class="str">"id"</span>, <span class="str">"name"</span>, <span class="str">"email"</span>)
+            .<span class="fn">from</span>(<span class="str">"users"</span>)
+            .<span class="fn">where</span>(<span class="str">"active = true"</span>)
+            .<span class="fn">where</span>(<span class="str">"role = 'ADMIN'"</span>)
+            .<span class="fn">orderBy</span>(<span class="str">"created_at"</span>, <span class="kw">false</span>)
+            .<span class="fn">limit</span>(<span class="num">20</span>)
+            .<span class="fn">build</span>();
+
+        <span class="type">System</span>.out.<span class="fn">println</span>(query);
+        <span class="comment">// Output: SELECT id, name, email FROM users WHERE active = true AND role = 'ADMIN' ORDER BY created_at DESC LIMIT 20;</span>
+    }
+}</pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — JSON Object Builder (Supports Nested Objects)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">import</span> java.util.LinkedHashMap;
+<span class="kw">import</span> java.util.Map;
+<span class="kw">import</span> java.util.stream.Collectors;
+
+<span class="kw">public class</span> <span class="type">JsonObjectBuilder</span> {
+    <span class="comment">// LinkedHashMap preserves insertion order of keys</span>
+    <span class="kw">private final</span> <span class="type">Map</span>&lt;<span class="type">String</span>, <span class="type">String</span>&gt; fields = <span class="kw">new</span> <span class="type">LinkedHashMap</span>&lt;&gt;();
+
+    <span class="kw">public</span> <span class="type">JsonObjectBuilder</span> <span class="fn">add</span>(<span class="type">String</span> key, <span class="type">String</span> value) {
+        fields.<span class="fn">put</span>(key, value == <span class="kw">null</span> ? <span class="str">"null"</span> : <span class="str">"\""</span> + <span class="fn">escape</span>(value) + <span class="str">"\""</span>);
+        <span class="kw">return this</span>;
+    }
+
+    <span class="kw">public</span> <span class="type">JsonObjectBuilder</span> <span class="fn">add</span>(<span class="type">String</span> key, <span class="type">Number</span> value) {
+        fields.<span class="fn">put</span>(key, value == <span class="kw">null</span> ? <span class="str">"null"</span> : value.<span class="fn">toString</span>());
+        <span class="kw">return this</span>;
+    }
+
+    <span class="kw">public</span> <span class="type">JsonObjectBuilder</span> <span class="fn">add</span>(<span class="type">String</span> key, <span class="type">boolean</span> value) {
+        fields.<span class="fn">put</span>(key, <span class="type">Boolean</span>.<span class="fn">toString</span>(value));
+        <span class="kw">return this</span>;
+    }
+
+    <span class="kw">public</span> <span class="type">JsonObjectBuilder</span> <span class="fn">add</span>(<span class="type">String</span> key, <span class="type">JsonObjectBuilder</span> nested) {
+        fields.<span class="fn">put</span>(key, nested == <span class="kw">null</span> ? <span class="str">"null"</span> : nested.<span class="fn">build</span>());
+        <span class="kw">return this</span>;
+    }
+
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">build</span>() {
+        <span class="type">String</span> entries = fields.<span class="fn">entrySet</span>().<span class="fn">stream</span>()
+            .<span class="fn">map</span>(e -&gt; <span class="str">"\""</span> + <span class="fn">escape</span>(e.<span class="fn">getKey</span>()) + <span class="str">"\":"</span> + e.<span class="fn">getValue</span>())
+            .<span class="fn">collect</span>(Collectors.<span class="fn">joining</span>(<span class="str">","</span>));
+        <span class="kw">return</span> <span class="str">"{"</span> + entries + <span class="str">"}"</span>;
+    }
+
+    <span class="kw">private</span> <span class="type">String</span> <span class="fn">escape</span>(<span class="type">String</span> s) {
+        <span class="kw">return</span> s.<span class="fn">replace</span>(<span class="str">"\\"</span>, <span class="str">"\\\\"</span>).<span class="fn">replace</span>(<span class="str">"\""</span>, <span class="str">"\\\""</span>);
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">String</span> json = <span class="kw">new</span> <span class="type">JsonObjectBuilder</span>()
+            .<span class="fn">add</span>(<span class="str">"orderId"</span>, <span class="num">1042</span>)
+            .<span class="fn">add</span>(<span class="str">"paid"</span>, <span class="kw">true</span>)
+            .<span class="fn">add</span>(<span class="str">"customer"</span>, <span class="kw">new</span> <span class="type">JsonObjectBuilder</span>()
+                .<span class="fn">add</span>(<span class="str">"name"</span>, <span class="str">"Ananya"</span>)
+                .<span class="fn">add</span>(<span class="str">"tier"</span>, <span class="str">"GOLD"</span>))
+            .<span class="fn">build</span>();
+
+        <span class="type">System</span>.out.<span class="fn">println</span>(json);
+        <span class="comment">// Output: {"orderId":1042,"paid":true,"customer":{"name":"Ananya","tier":"GOLD"}}</span>
+    }
+}</pre>
+      </div>
+    </section>
+
+    <!-- Section 5: Real-World Examples -->
+    <section class="content-section">
+      <h2>5. Real-World Examples in Java &amp; Frameworks</h2>
+      <ul>
+        <li>
+          <strong><code>java.net.http.HttpRequest.newBuilder()</code> (Java 11+ Standard Library) &amp; OkHttp:</strong> Configures URI, HTTP method, headers, timeout, and body via fluent chaining, returning an immutable <code>HttpRequest</code> on <code>.build()</code>.
+        </li>
+        <li>
+          <strong><code>java.lang.StringBuilder</code> / <code>StringBuffer</code>:</strong> Assembles a complex string incrementally via <code>append()</code> and <code>insert()</code> before finalizing with <code>toString()</code>—avoiding O(n²) intermediate string allocations.
+        </li>
+        <li>
+          <strong>SQL &amp; URI Builders (jOOQ, Hibernate <code>CriteriaBuilder</code>, Spring <code>UriComponentsBuilder</code>):</strong> Construct syntactically valid SQL queries or URLs with optional query params, path segments, and filters without messy string concatenation.
+        </li>
+        <li>
+          <strong>JSON Object Builders (Jakarta JSON-P <code>Json.createObjectBuilder()</code>) &amp; Lombok <code>@Builder</code>:</strong> Standard JSON APIs use builders to construct immutable JSON trees; Lombok generates the entire static inner <code>Builder</code> boilerplate at compile time with one annotation.
+        </li>
+        <li>
+          <strong>Document / Notification / Pizza / Car Configurators:</strong> Generating a report in PDF vs. HTML vs. Markdown using the exact same <code>ReportDirector</code> steps (<code>addTitle</code> → <code>addTable</code> → <code>addFooter</code>).
+        </li>
+      </ul>
+    </section>
+
+    <!-- Section 6: When to Use / When NOT to Use -->
+    <section class="content-section">
+      <h2>6. When to Use vs. When NOT to Use</h2>
+
+      <div class="info-box tip">
+        <div class="box-title">✅ When to Use Builder Pattern</div>
+        <p>
+          Use Builder when: (1) a class has <strong>4+ parameters</strong> (especially optional ones with defaults), (2) you want <strong>immutable objects</strong> with <strong>cross-field validation</strong> before instantiation, (3) the <strong>same construction steps</strong> must yield different product representations (GoF Director + Builder), or (4) you are building a readable <strong>DSL</strong> like a SQL query builder or JSON builder.
+        </p>
+      </div>
+
+      <div class="info-box warning">
+        <div class="box-title">⚠️ When NOT to Use Builder Pattern</div>
+        <p>
+          Avoid Builder when: (1) the class is simple with only <strong>2–3 required fields</strong> (a standard constructor or static factory method like <code>Point.of(x, y)</code> is cleaner and less verbose), (2) the object <em>must</em> remain mutable throughout its lifecycle anyway, or (3) you are in an ultra-low-latency hot path where allocating an extra Builder wrapper object per call creates unacceptable GC pressure.
+        </p>
+      </div>
+
+      <div class="info-box important">
+        <div class="box-title">🔥 Interview Trap: Builder vs. Factory Pattern</div>
+        <p>
+          <strong>Factory Pattern</strong> focuses on <em>what</em> concrete subtype to instantiate (polymorphism) and returns the object in a <strong>single call</strong> (e.g., <code>NotificationFactory.create("SMS")</code>).<br>
+          <strong>Builder Pattern</strong> focuses on <em>how</em> a complex object is configured and assembled <strong>step by step</strong> before returning the finished product on <code>build()</code>. You can even combine them: a Factory might return a pre-configured Builder!
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 7: Interview Flashcards -->
+    <section class="content-section">
+      <h2>7. Common Interview Questions (Click to Reveal)</h2>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q1. What is the difference between the Factory Pattern and the Builder Pattern?</div>
+          <div class="answer">
+            <strong>Factory</strong> encapsulates object creation in a single step and decides <em>which concrete class</em> to instantiate (e.g., returning <code>MySQLConnection</code> vs. <code>PostgresConnection</code> behind an interface). <strong>Builder</strong> constructs a <em>complex object step by step</em>, allowing fine-grained configuration of optional parts, validation before creation, or running the same construction recipe (via a Director) to build different representations.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q2. How do you guarantee immutability and thread-safety with the Builder pattern in Java?</div>
+          <div class="answer">
+            1) Make the Product class <code>final</code> with a <code>private</code> constructor taking the Builder.<br>
+            2) Declare all Product fields <code>private final</code> with no setter methods.<br>
+            3) Perform <strong>defensive copying</strong> on mutable fields (e.g., <code>Collections.unmodifiableList(new ArrayList&lt;&gt;(builder.items))</code>) so mutating the Builder or caller's collection after <code>build()</code> cannot corrupt the Product.<br>
+            4) Validate invariants in <code>build()</code> before returning. Note: the Builder instance itself is stateful and not meant to be shared across threads, while the built Product is 100% thread-safe.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q3. What is the role of the Director in the GoF Builder pattern, and when can you skip it?</div>
+          <div class="answer">
+            The <strong>Director</strong> encapsulates the reusable sequence of construction steps (the "recipe") so client code doesn't duplicate step ordering across the codebase—e.g., <code>Director.construct(builder)</code> calls <code>buildCpu()</code>, <code>buildRam()</code>, <code>buildStorage()</code> in order. You can <strong>skip the Director</strong> when using the Fluent Inner Builder for configuration objects (like <code>HttpRequest</code> or <code>SqlQueryBuilder</code>), where the client itself chooses which optional steps to invoke in any order.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q4. How do you enforce mandatory fields in a Fluent Builder without waiting for runtime errors?</div>
+          <div class="answer">
+            Pass all <strong>mandatory parameters</strong> directly into the <code>Builder(...)</code> constructor (or static <code>Product.builder(required1, required2)</code> factory method). That way, omitting a required parameter causes a <strong>compile-time error</strong>. Only optional fields get fluent setter methods. (Advanced bonus: for multi-step ordering at compile time, you can also use the <em>Step Builder</em> pattern where each method returns a distinct interface for the next required step!)
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Recap -->
+    <div class="recap-box">
+      <h3>🔑 Quick Recap — Builder Pattern Cheat Sheet</h3>
+      <ul>
+        <li><strong>Core Idea:</strong> Separate complex object construction from its representation; build step by step rather than via telescoping constructors or mutable setters.</li>
+        <li><strong>Classic GoF Flow:</strong> <code>Director → Builder → ConcreteBuilder → Product</code> — ideal when the <em>construction process is the same</em> across different product representations.</li>
+        <li><strong>Fluent Inner Builder (Effective Java):</strong> <code>private</code> constructor on Product + <code>private final</code> fields + mandatory params in <code>Builder</code> constructor + fluent optional methods + validation &amp; defensive copying in <code>build()</code>.</li>
+        <li><strong>Famous Interview DSLs:</strong> <code>SqlQueryBuilder</code>, <code>JsonObjectBuilder</code>, <code>HttpRequest.Builder</code>, and <code>StringBuilder</code>.</li>
+        <li><strong>Builder vs. Factory:</strong> Factory = one-shot polymorphic instantiation (<em>what</em> to create); Builder = multi-step configuration/assembly (<em>how</em> to build).</li>
+      </ul>
+    </div>
+
+    <!-- Prev / Next Navigation -->
+    <nav class="detail-nav">
+      <a href="factory.html" class="nav-btn prev">
+        <span class="nav-label">← Previous</span>
+        <span class="nav-title">Factory Pattern</span>
+      </a>
+      <a href="prototype.html" class="nav-btn next">
+        <span class="nav-label">Next →</span>
+        <span class="nav-title">Prototype Pattern</span>
+      </a>
+    </nav>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>LLD Revision Hub — Built from your notes 📚 | Last updated: November 2026</p>
+  </footer>
+
+  <script src="../js/app.js"></script>
+  <script src="../js/audio-player.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>

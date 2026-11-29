@@ -1,0 +1,94 @@
+{
+  "adapter": {
+    "bytes": 4673376,
+    "duration": 778.9
+  },
+  "bridge": {
+    "bytes": 4286736,
+    "duration": 714.5
+  },
+  "builder": {
+    "bytes": 5007312,
+    "duration": 834.6
+  },
+  "chain-of-responsibility": {
+    "bytes": 4663440,
+    "duration": 777.2
+  },
+  "command": {
+    "bytes": 4781232,
+    "duration": 796.9
+  },
+  "composite": {
+    "bytes": 4423248,
+    "duration": 737.2
+  },
+  "decorator": {
+    "bytes": 4295664,
+    "duration": 715.9
+  },
+  "dip": {
+    "bytes": 5062896,
+    "duration": 843.8
+  },
+  "facade": {
+    "bytes": 5499648,
+    "duration": 916.6
+  },
+  "factory": {
+    "bytes": 4273776,
+    "duration": 712.3
+  },
+  "isp": {
+    "bytes": 4826304,
+    "duration": 804.4
+  },
+  "iterator": {
+    "bytes": 5306976,
+    "duration": 884.5
+  },
+  "kiss-yagni-dry": {
+    "bytes": 4472640,
+    "duration": 745.4
+  },
+  "lsp": {
+    "bytes": 4189248,
+    "duration": 698.2
+  },
+  "observer": {
+    "bytes": 5201712,
+    "duration": 867.0
+  },
+  "ocp": {
+    "bytes": 5628240,
+    "duration": 938.0
+  },
+  "prototype": {
+    "bytes": 4445712,
+    "duration": 741.0
+  },
+  "proxy": {
+    "bytes": 5178816,
+    "duration": 863.1
+  },
+  "singleton": {
+    "bytes": 4775472,
+    "duration": 795.9
+  },
+  "srp": {
+    "bytes": 4671216,
+    "duration": 778.5
+  },
+  "strategy": {
+    "bytes": 4182192,
+    "duration": 697.0
+  },
+  "template": {
+    "bytes": 4185792,
+    "duration": 697.6
+  },
+  "uml": {
+    "bytes": 5578560,
+    "duration": 929.8
+  }
+}

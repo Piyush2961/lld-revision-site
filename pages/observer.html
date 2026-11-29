@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Observer Design Pattern — LLD Revision Hub</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" type="image/png" href="../icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#e94560">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="LLD Hub">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-content">
+      <a href="../index.html" class="nav-logo">
+        <span class="logo-icon">⚙️</span>
+        <span>LLD Hub</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="../index.html#solid">SOLID</a></li>
+        <li><a href="../index.html#creational">Creational</a></li>
+        <li><a href="../index.html#structural">Structural</a></li>
+        <li><a href="../index.html#behavioural" class="active">Behavioural</a></li>
+        <li><a href="../index.html#uml">UML</a></li>
+      </ul>
+      <button class="mobile-toggle" aria-label="Toggle navigation">☰</button>
+    </div>
+  </nav>
+
+  <!-- Detail Page Content -->
+  <main class="detail-page">
+
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../index.html">Home</a>
+      <span class="separator">&gt;</span>
+      <a href="../index.html#behavioural">Behavioural Design Patterns</a>
+      <span class="separator">&gt;</span>
+      <span class="current">Observer Design Pattern</span>
+    </nav>
+
+    <!-- Detail Hero -->
+    <header class="detail-hero">
+      <span class="category-badge" style="background: rgba(46, 204, 113, 0.15); color: var(--behavioural);">
+        Behavioural Design Pattern
+      </span>
+      <h1>Observer Design Pattern</h1>
+      <p class="subtitle">
+        Define a <strong>one-to-many dependency</strong> between objects so that when one object (the <strong>Subject</strong>) changes state, all of its dependents (<strong>Observers</strong>) are notified and updated automatically — with <strong>loose coupling</strong>.
+      </p>
+    </header>
+
+    <!-- Section 1: What & Why -->
+    <section class="content-section">
+      <h2>🎯 What is the Observer Pattern &amp; Why Does It Exist?</h2>
+      <p>
+        The <strong>Observer Pattern</strong> is a behavioural design pattern (also known as <em>Dependents</em> or closely associated with <em>Publish–Subscribe</em>) that solves a fundamental communication problem in object-oriented systems:
+        <strong>how does one object notify an unknown, dynamic number of other objects whenever its state changes, without hardcoding references to them?</strong>
+      </p>
+      <p>
+        Imagine a stock exchange engine, a weather sensor, or a traffic monitoring hub. Dozens of consumers—mobile apps, LED billboards, alert services, analytics loggers—need to react immediately when new data arrives. Without the Observer pattern, you only have two poor options:
+      </p>
+      <ul>
+        <li>
+          <strong>Option 1 — Tight Coupling (Hardcoded Calls):</strong> The data source directly calls <code>phoneApp.update()</code>, <code>dashboard.refresh()</code>, and <code>emailService.send()</code>. Every time a new consumer is added or removed, you must modify and recompile the core data source—violating the <strong>Open/Closed Principle (OCP)</strong> and <strong>Single Responsibility Principle (SRP)</strong>.
+        </li>
+        <li>
+          <strong>Option 2 — Polling (Busy Waiting):</strong> Every consumer repeatedly asks the data source: <em>"Did anything change? Did anything change?"</em> every 100 milliseconds. This wastes CPU cycles, network bandwidth, and database connections when nothing has changed, and introduces latency when updates happen between polls.
+        </li>
+      </ul>
+      <p>
+        The Observer pattern flips the model from <strong>polling (pull-by-guessing)</strong> to <strong>event-driven notification</strong>. The Subject maintains a dynamic list of abstract <code>Observer</code> references. Observers can subscribe (<code>attach</code>) or unsubscribe (<code>detach</code>) at runtime, and the Subject simply loops through its subscribers and calls <code>update()</code> whenever its state changes.
+      </p>
+
+      <div class="info-box note">
+        <div class="box-title">📝 From Your Revision Notes</div>
+        <p>
+          <strong>Observer:</strong> One-to-many dependency. Loose coupling between subject and observers. Pub/Sub style. Examples: Weather stations, Traffic alerts, Finance/Stock tickers.
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 2: How It Works & Architecture -->
+    <section class="content-section">
+      <h2>⚙️ How It Works: Core Components &amp; Mechanics</h2>
+      <p>
+        The pattern is built around four cleanly separated roles:
+      </p>
+      <ol>
+        <li>
+          <strong>Subject (Observable Interface):</strong> Declares methods to manage subscribers: <code>registerObserver(Observer)</code>, <code>removeObserver(Observer)</code>, and <code>notifyObservers()</code>.
+        </li>
+        <li>
+          <strong>ConcreteSubject:</strong> Holds the actual state of interest (e.g., current temperature, stock price, traffic congestion level). Stores the collection of registered observers and invokes <code>notifyObservers()</code> whenever its state mutates.
+        </li>
+        <li>
+          <strong>Observer (Subscriber Interface):</strong> Defines a single updating contract—typically <code>update(...)</code>—that all concrete observers must implement. This is the abstraction that enforces <strong>Dependency Inversion (DIP)</strong>.
+        </li>
+        <li>
+          <strong>ConcreteObserver:</strong> Implements the <code>Observer</code> interface. Each concrete observer reacts differently to the same notification (e.g., updating a UI widget, triggering an SMS alert, or writing to an audit log).
+        </li>
+      </ol>
+
+      <div class="diagram-box" style="overflow-x: auto;">
+        <div class="diagram-content">+-------------------------------+          +-------------------------------+
+|       &lt;&lt;interface&gt;&gt;           |          |        &lt;&lt;interface&gt;&gt;          |
+|           Subject             |  1    *  |           Observer            |
++-------------------------------+--------->+-------------------------------+
+| + registerObserver(o)         | notifies | + update(state / subject)     |
+| + removeObserver(o)           |          +-------------------------------+
+| + notifyObservers()           |                          ^
++-------------------------------+                          | implements
+                ^                                          |
+                | implements               +---------------+---------------+
+                |                          |                               |
++-------------------------------+   +---------------+             +---------------+
+|        ConcreteSubject        |   | ConcreteObs A |             | ConcreteObs B |
+|      (e.g., WeatherStation)   |   | (PhoneDisplay)|             | (AlertSystem) |
++-------------------------------+   +---------------+             +---------------+
+| - observers: List&lt;Observer&gt;   |   | + update(...) |             | + update(...) |
+| - temperature: double         |   +---------------+             +---------------+
++-------------------------------+
+| + setMeasurements(temp)       |
+|   -> notifyObservers()        |
++-------------------------------+</div>
+        <div class="diagram-label">Figure 1: UML Class Diagram of the Observer Pattern (One-to-Many Relationship)</div>
+      </div>
+
+      <h3>Step-by-Step Notification Flow</h3>
+      <div class="diagram-box" style="overflow-x: auto;">
+        <div class="diagram-content">Client               WeatherStation (Subject)       PhoneDisplay       AlertSystem
+  |                          |                            |                 |
+  |-- registerObserver() --->|                            |                 |
+  |-- registerObserver() --->|                            |                 |
+  |                          |                            |                 |
+  |-- setTemperature(42.5) ->|                            |                 |
+  |                          |-- [state changed]          |                 |
+  |                          |-- notifyObservers() ------>| update(42.5)    |
+  |                          |-- notifyObservers() ------------------------>| update(42.5)
+  |                          |                            |                 | [Send Heatwave SMS]
+  |                          |                            |                 |
+  |-- removeObserver(Phone)->|                            |                 |
+  |-- setTemperature(30.0) ->|                            |                 |
+  |                          |-- notifyObservers() ------------------------>| update(30.0)</div>
+        <div class="diagram-label">Figure 2: Runtime Sequence — Registration, State Change, Broadcast, and Unsubscription</div>
+      </div>
+
+      <h3>Push Model vs. Pull Model</h3>
+      <p>
+        In LLD interviews, candidates are often asked how data travels from Subject to Observer. There are two classic strategies:
+      </p>
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Aspect</th>
+            <th>Push Model</th>
+            <th>Pull Model</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>How it works</strong></td>
+            <td>Subject sends detailed data directly as arguments in <code>update(WeatherData data)</code>.</td>
+            <td>Subject sends minimal signal (or <code>this</code> reference); observer queries getters like <code>subject.getTemperature()</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>Coupling</strong></td>
+            <td>Observers depend on a fixed payload structure, even if they ignore half the fields.</td>
+            <td>Observers only fetch the exact fields they care about; Subject stays generic.</td>
+          </tr>
+          <tr>
+            <td><strong>Flexibility</strong></td>
+            <td>Adding a new field may require changing the <code>Observer.update()</code> signature (unless wrapped in an event DTO).</td>
+            <td>Easy for new observers to read additional attributes without altering the <code>update()</code> contract.</td>
+          </tr>
+          <tr>
+            <td><strong>Best Practice</strong></td>
+            <td>Use an immutable <strong>Event / DTO object</strong> (e.g., <code>StockTickEvent</code>) so signatures remain stable.</td>
+            <td>Great when different observers need vastly different subsets of a large Subject state.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Section 3: Bad vs Good Approach -->
+    <section class="content-section">
+      <h2>⚖️ Bad vs. Good Approach</h2>
+      <p>
+        Let's compare a naive tightly-coupled implementation of a Weather Station against a clean Observer-based design.
+      </p>
+
+      <h3>❌ The Bad Way: Hardcoded Concrete Dependencies</h3>
+      <p>
+        Here, <code>WeatherStation</code> directly owns and calls every display and alerting service. Notice how adding a new <code>SmartWatchDisplay</code> forces you to edit <code>WeatherStation</code>'s fields, constructor, and <code>setMeasurements()</code> method.
+      </p>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Bad Approach (Tight Coupling)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">public class</span> <span class="type">BadWeatherStation</span> {
+    <span class="kw">private double</span> temperature;
+    <span class="kw">private double</span> humidity;
+
+    <span class="comment">// Tightly coupled to concrete consumer classes!</span>
+    <span class="kw">private final</span> <span class="type">PhoneDisplay</span> phoneDisplay;
+    <span class="kw">private final</span> <span class="type">TvDisplay</span> tvDisplay;
+    <span class="kw">private final</span> <span class="type">HeatAlertService</span> heatAlert;
+
+    <span class="kw">public</span> <span class="fn">BadWeatherStation</span>(<span class="type">PhoneDisplay</span> phone, <span class="type">TvDisplay</span> tv, <span class="type">HeatAlertService</span> alert) {
+        <span class="kw">this</span>.phoneDisplay = phone;
+        <span class="kw">this</span>.tvDisplay = tv;
+        <span class="kw">this</span>.heatAlert = alert;
+    }
+
+    <span class="kw">public void</span> <span class="fn">setMeasurements</span>(<span class="kw">double</span> temperature, <span class="kw">double</span> humidity) {
+        <span class="kw">this</span>.temperature = temperature;
+        <span class="kw">this</span>.humidity = humidity;
+
+        <span class="comment">// Violation of OCP &amp; DIP: Must modify this class for every new subscriber</span>
+        <span class="comment">// Also impossible to subscribe/unsubscribe dynamically at runtime!</span>
+        phoneDisplay.<span class="fn">refreshPhoneUI</span>(temperature, humidity);
+        tvDisplay.<span class="fn">renderOnScreen</span>(temperature);
+        heatAlert.<span class="fn">checkThreshold</span>(temperature);
+    }
+}</pre>
+      </div>
+
+      <h3>✅ The Good Way: Program to an Interface (Observer Pattern)</h3>
+      <p>
+        By introducing an <code>Observer</code> abstraction, <code>WeatherStation</code> knows nothing about phones, TVs, or alert engines. It simply notifies a list of <code>Observer</code>s.
+      </p>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Good Approach (Decoupled via Observer)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">public interface</span> <span class="type">WeatherObserver</span> {
+    <span class="kw">void</span> <span class="fn">update</span>(<span class="type">WeatherData</span> data);
+}
+
+<span class="kw">public class</span> <span class="type">GoodWeatherStation</span> {
+    <span class="kw">private final</span> <span class="type">List</span>&lt;<span class="type">WeatherObserver</span>&gt; observers = <span class="kw">new</span> <span class="type">CopyOnWriteArrayList</span>&lt;&gt;();
+
+    <span class="kw">public void</span> <span class="fn">subscribe</span>(<span class="type">WeatherObserver</span> observer) {
+        observers.<span class="fn">add</span>(observer);
+    }
+
+    <span class="kw">public void</span> <span class="fn">unsubscribe</span>(<span class="type">WeatherObserver</span> observer) {
+        observers.<span class="fn">remove</span>(observer);
+    }
+
+    <span class="kw">public void</span> <span class="fn">setMeasurements</span>(<span class="kw">double</span> temperature, <span class="kw">double</span> humidity) {
+        <span class="type">WeatherData</span> snapshot = <span class="kw">new</span> <span class="type">WeatherData</span>(temperature, humidity);
+        <span class="kw">for</span> (<span class="type">WeatherObserver</span> observer : observers) {
+            observer.<span class="fn">update</span>(snapshot);
+        }
+    }
+}</pre>
+      </div>
+
+      <div class="info-box tip">
+        <div class="box-title">💡 Interview Pro Tip — Thread Safety During Iteration</div>
+        <p>
+          Notice the use of <code>CopyOnWriteArrayList</code> in the good example above! If an observer calls <code>unsubscribe()</code> inside its own <code>update()</code> method while the Subject is looping over a regular <code>ArrayList</code>, Java throws a <code>ConcurrentModificationException</code>. Using <code>CopyOnWriteArrayList</code> (or iterating over a defensive snapshot copy) prevents this classic bug cleanly.
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 4: Complete Production-Ready Java Examples -->
+    <section class="content-section">
+      <h2>💻 Complete Java Code Example (Interview-Ready)</h2>
+      <p>
+        Below is a complete, runnable Java implementation of a <strong>Stock Market Price Tracker (Finance)</strong> that demonstrates both <strong>generic/event-driven Observer design</strong>, duplicate-registration protection, defensive error isolation (one failing observer doesn't crash notifications for others), and dynamic subscription.
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Complete Finance / Stock Ticker Observer System</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">import</span> java.time.Instant;
+<span class="kw">import</span> java.util.Objects;
+<span class="kw">import</span> java.util.Set;
+<span class="kw">import</span> java.util.concurrent.CopyOnWriteArraySet;
+
+<span class="comment">// 1. Immutable Event Payload (Prevents observers from mutating shared state)</span>
+<span class="kw">final class</span> <span class="type">StockEvent</span> {
+    <span class="kw">private final</span> <span class="type">String</span> symbol;
+    <span class="kw">private final double</span> oldPrice;
+    <span class="kw">private final double</span> newPrice;
+    <span class="kw">private final</span> <span class="type">Instant</span> timestamp;
+
+    <span class="kw">public</span> <span class="fn">StockEvent</span>(<span class="type">String</span> symbol, <span class="kw">double</span> oldPrice, <span class="kw">double</span> newPrice) {
+        <span class="kw">this</span>.symbol = symbol;
+        <span class="kw">this</span>.oldPrice = oldPrice;
+        <span class="kw">this</span>.newPrice = newPrice;
+        <span class="kw">this</span>.timestamp = <span class="type">Instant</span>.<span class="fn">now</span>();
+    }
+
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getSymbol</span>() { <span class="kw">return</span> symbol; }
+    <span class="kw">public double</span> <span class="fn">getOldPrice</span>() { <span class="kw">return</span> oldPrice; }
+    <span class="kw">public double</span> <span class="fn">getNewPrice</span>() { <span class="kw">return</span> newPrice; }
+    <span class="kw">public</span> <span class="type">Instant</span> <span class="fn">getTimestamp</span>() { <span class="kw">return</span> timestamp; }
+
+    <span class="kw">public double</span> <span class="fn">getChangePercent</span>() {
+        <span class="kw">if</span> (oldPrice == <span class="num">0</span>) <span class="kw">return</span> <span class="num">0</span>;
+        <span class="kw">return</span> ((newPrice - oldPrice) / oldPrice) * <span class="num">100.0</span>;
+    }
+}
+
+<span class="comment">// 2. Observer Interface</span>
+<span class="kw">interface</span> <span class="type">StockObserver</span> {
+    <span class="kw">void</span> <span class="fn">onPriceChanged</span>(<span class="type">StockEvent</span> event);
+}
+
+<span class="comment">// 3. Subject Interface</span>
+<span class="kw">interface</span> <span class="type">StockSubject</span> {
+    <span class="kw">void</span> <span class="fn">attach</span>(<span class="type">StockObserver</span> observer);
+    <span class="kw">void</span> <span class="fn">detach</span>(<span class="type">StockObserver</span> observer);
+    <span class="kw">void</span> <span class="fn">notifyObservers</span>(<span class="type">StockEvent</span> event);
+}
+
+<span class="comment">// 4. Concrete Subject</span>
+<span class="kw">class</span> <span class="type">StockTicker</span> <span class="kw">implements</span> <span class="type">StockSubject</span> {
+    <span class="kw">private final</span> <span class="type">String</span> symbol;
+    <span class="kw">private double</span> currentPrice;
+    <span class="comment">// CopyOnWriteArraySet prevents duplicates AND ConcurrentModificationException</span>
+    <span class="kw">private final</span> <span class="type">Set</span>&lt;<span class="type">StockObserver</span>&gt; observers = <span class="kw">new</span> <span class="type">CopyOnWriteArraySet</span>&lt;&gt;();
+
+    <span class="kw">public</span> <span class="fn">StockTicker</span>(<span class="type">String</span> symbol, <span class="kw">double</span> initialPrice) {
+        <span class="kw">this</span>.symbol = <span class="type">Objects</span>.<span class="fn">requireNonNull</span>(symbol);
+        <span class="kw">this</span>.currentPrice = initialPrice;
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">attach</span>(<span class="type">StockObserver</span> observer) {
+        <span class="type">Objects</span>.<span class="fn">requireNonNull</span>(observer, <span class="str">"Observer cannot be null"</span>);
+        observers.<span class="fn">add</span>(observer);
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">detach</span>(<span class="type">StockObserver</span> observer) {
+        observers.<span class="fn">remove</span>(observer);
+    }
+
+    <span class="kw">public synchronized void</span> <span class="fn">updatePrice</span>(<span class="kw">double</span> newPrice) {
+        <span class="kw">if</span> (<span class="type">Double</span>.<span class="fn">compare</span>(<span class="kw">this</span>.currentPrice, newPrice) == <span class="num">0</span>) {
+            <span class="kw">return</span>; <span class="comment">// Ignore no-op updates to avoid noisy notifications</span>
+        }
+        <span class="kw">double</span> oldPrice = <span class="kw">this</span>.currentPrice;
+        <span class="kw">this</span>.currentPrice = newPrice;
+        <span class="fn">notifyObservers</span>(<span class="kw">new</span> <span class="type">StockEvent</span>(symbol, oldPrice, newPrice));
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">notifyObservers</span>(<span class="type">StockEvent</span> event) {
+        <span class="kw">for</span> (<span class="type">StockObserver</span> observer : observers) {
+            <span class="kw">try</span> {
+                observer.<span class="fn">onPriceChanged</span>(event);
+            } <span class="kw">catch</span> (<span class="type">Exception</span> ex) {
+                <span class="comment">// Fault isolation: one misbehaving observer must not block others</span>
+                <span class="type">System</span>.err.<span class="fn">println</span>(<span class="str">"Failed notifying observer: "</span> + ex.<span class="fn">getMessage</span>());
+            }
+        }
+    }
+}
+
+<span class="comment">// 5. Concrete Observers</span>
+<span class="kw">class</span> <span class="type">MobileAppDisplay</span> <span class="kw">implements</span> <span class="type">StockObserver</span> {
+    <span class="kw">private final</span> <span class="type">String</span> userId;
+
+    <span class="kw">public</span> <span class="fn">MobileAppDisplay</span>(<span class="type">String</span> userId) {
+        <span class="kw">this</span>.userId = userId;
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">onPriceChanged</span>(<span class="type">StockEvent</span> event) {
+        <span class="type">System</span>.out.<span class="fn">printf</span>(<span class="str">"[App - %s] %s: $%.2f -&gt; $%.2f (%.2f%%)%n"</span>,
+                userId, event.<span class="fn">getSymbol</span>(), event.<span class="fn">getOldPrice</span>(),
+                event.<span class="fn">getNewPrice</span>(), event.<span class="fn">getChangePercent</span>());
+    }
+}
+
+<span class="kw">class</span> <span class="type">AutoTradingBot</span> <span class="kw">implements</span> <span class="type">StockObserver</span> {
+    <span class="kw">private final double</span> buyThreshold;
+
+    <span class="kw">public</span> <span class="fn">AutoTradingBot</span>(<span class="kw">double</span> buyThreshold) {
+        <span class="kw">this</span>.buyThreshold = buyThreshold;
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">onPriceChanged</span>(<span class="type">StockEvent</span> event) {
+        <span class="kw">if</span> (event.<span class="fn">getNewPrice</span>() &lt;= buyThreshold) {
+            <span class="type">System</span>.out.<span class="fn">printf</span>(<span class="str">"[TradingBot] BUY triggered for %s at $%.2f!%n"</span>,
+                    event.<span class="fn">getSymbol</span>(), event.<span class="fn">getNewPrice</span>());
+        }
+    }
+}
+
+<span class="kw">class</span> <span class="type">AuditLogger</span> <span class="kw">implements</span> <span class="type">StockObserver</span> {
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">onPriceChanged</span>(<span class="type">StockEvent</span> event) {
+        <span class="type">System</span>.out.<span class="fn">printf</span>(<span class="str">"[Audit @ %s] Recorded %s = $%.2f%n"</span>,
+                event.<span class="fn">getTimestamp</span>(), event.<span class="fn">getSymbol</span>(), event.<span class="fn">getNewPrice</span>());
+    }
+}
+
+<span class="comment">// 6. Client / Driver</span>
+<span class="kw">public class</span> <span class="type">ObserverPatternDemo</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">StockTicker</span> appleStock = <span class="kw">new</span> <span class="type">StockTicker</span>(<span class="str">"AAPL"</span>, <span class="num">180.00</span>);
+
+        <span class="type">StockObserver</span> aliceApp = <span class="kw">new</span> <span class="type">MobileAppDisplay</span>(<span class="str">"Alice"</span>);
+        <span class="type">StockObserver</span> bot = <span class="kw">new</span> <span class="type">AutoTradingBot</span>(<span class="num">175.00</span>);
+        <span class="type">StockObserver</span> logger = <span class="kw">new</span> <span class="type">AuditLogger</span>();
+
+        appleStock.<span class="fn">attach</span>(aliceApp);
+        appleStock.<span class="fn">attach</span>(bot);
+        appleStock.<span class="fn">attach</span>(logger);
+
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"--- Market Update 1 ---"</span>);
+        appleStock.<span class="fn">updatePrice</span>(<span class="num">178.50</span>);
+
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"--- Market Update 2 (Triggers Bot) ---"</span>);
+        appleStock.<span class="fn">updatePrice</span>(<span class="num">174.20</span>);
+
+        <span class="comment">// Alice closes her app -&gt; dynamically unsubscribe</span>
+        appleStock.<span class="fn">detach</span>(aliceApp);
+
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"--- Market Update 3 (Alice unsubscribed) ---"</span>);
+        appleStock.<span class="fn">updatePrice</span>(<span class="num">179.00</span>);
+    }
+}</pre>
+      </div>
+
+      <h3>Topic-Based / Filtered Observer (Mini Event Bus)</h3>
+      <p>
+        In LLD machine-coding rounds (like designing a Notification System or News Feed), a common follow-up is: <em>"What if observers only want notifications for specific event types (e.g., <code>PRICE_DROP</code> vs <code>BACK_IN_STOCK</code>)?"</em> You can extend the Subject to store a <code>Map&lt;EventType, Set&lt;Observer&gt;&gt;</code>:
+      </p>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Event-Filtered Subject Extension</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">enum</span> <span class="type">AlertType</span> { <span class="type">WEATHER_SEVERE</span>, <span class="type">TRAFFIC_JAM</span>, <span class="type">PRICE_ALERT</span> }
+
+<span class="kw">class</span> <span class="type">EventManager</span> {
+    <span class="kw">private final</span> <span class="type">Map</span>&lt;<span class="type">AlertType</span>, <span class="type">Set</span>&lt;<span class="type">AlertListener</span>&gt;&gt; listeners = <span class="kw">new</span> <span class="type">ConcurrentHashMap</span>&lt;&gt;();
+
+    <span class="kw">public</span> <span class="fn">EventManager</span>() {
+        <span class="kw">for</span> (<span class="type">AlertType</span> type : <span class="type">AlertType</span>.<span class="fn">values</span>()) {
+            listeners.<span class="fn">put</span>(type, <span class="kw">new</span> <span class="type">CopyOnWriteArraySet</span>&lt;&gt;());
+        }
+    }
+
+    <span class="kw">public void</span> <span class="fn">subscribe</span>(<span class="type">AlertType</span> type, <span class="type">AlertListener</span> listener) {
+        listeners.<span class="fn">get</span>(type).<span class="fn">add</span>(listener);
+    }
+
+    <span class="kw">public void</span> <span class="fn">unsubscribe</span>(<span class="type">AlertType</span> type, <span class="type">AlertListener</span> listener) {
+        listeners.<span class="fn">get</span>(type).<span class="fn">remove</span>(listener);
+    }
+
+    <span class="kw">public void</span> <span class="fn">publish</span>(<span class="type">AlertType</span> type, <span class="type">String</span> message) {
+        <span class="kw">for</span> (<span class="type">AlertListener</span> listener : listeners.<span class="fn">get</span>(type)) {
+            listener.<span class="fn">onAlert</span>(type, message);
+        }
+    }
+}</pre>
+      </div>
+    </section>
+
+    <!-- Section 5: Observer vs Pub/Sub -->
+    <section class="content-section">
+      <h2>🔀 Observer Pattern vs. Publish–Subscribe (Pub/Sub)</h2>
+      <p>
+        Even though the Observer pattern is often colloquially called "Pub/Sub", interviewers love testing whether you understand the architectural distinction between the two:
+      </p>
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Dimension</th>
+            <th>Observer Pattern</th>
+            <th>Publish–Subscribe (Pub/Sub)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Coupling</strong></td>
+            <td><strong>Loosely coupled</strong>: Subject holds direct references to the <code>Observer</code> interface.</td>
+            <td><strong>Completely decoupled</strong>: Publishers &amp; Subscribers don't know each other exist; they talk via a <strong>Broker / Event Bus</strong>.</td>
+          </tr>
+          <tr>
+            <td><strong>Communication</strong></td>
+            <td>Typically <strong>synchronous</strong> (in-process method calls on the same thread unless dispatched to an executor).</td>
+            <td>Usually <strong>asynchronous</strong> (message queues, Kafka topics, RabbitMQ, Redis Pub/Sub).</td>
+          </tr>
+          <tr>
+            <td><strong>Filtering</strong></td>
+            <td>Usually broadcasts to all registered observers (or simple event-type map).</td>
+            <td>Supports topic routing, message filtering, partitions, and consumer groups.</td>
+          </tr>
+          <tr>
+            <td><strong>Scope</strong></td>
+            <td>Intra-process (inside a single application/JVM).</td>
+            <td>Cross-process / Distributed microservices architecture.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Section 6: Real-World Examples -->
+    <section class="content-section">
+      <h2>🌍 Real-World Examples</h2>
+      <p>
+        Here is how the Observer pattern powers everyday software systems (including the core domains from your notes):
+      </p>
+      <ul>
+        <li>
+          <strong>1. Weather Monitoring Systems:</strong> Meteorological sensors act as the <code>Subject</code>. When temperature, humidity, or barometric pressure changes, registered displays—current conditions UI, forecast widget, statistical tracker, and severe storm siren—automatically refresh without polling.
+        </li>
+        <li>
+          <strong>2. Traffic &amp; Navigation Systems:</strong> A central Traffic Incident Service publishes road closures, accidents, or congestion spikes. Navigation apps (rerouting drivers), highway digital signboards, and emergency dispatch consoles observe the feed and update independently.
+        </li>
+        <li>
+          <strong>3. Finance &amp; Stock Exchanges:</strong> A market data feed tracks live tick prices. Portfolio dashboards, stop-loss trading bots, candlestick chart renderers, and compliance audit loggers subscribe to specific ticker symbols.
+        </li>
+        <li>
+          <strong>4. E-Commerce "Notify Me" &amp; Order Tracking:</strong> When an out-of-stock item is restocked (Amazon/Flipkart "Notify Me"), the inventory item notifies all waiting customers via Email, SMS, or Push Notification observers.
+        </li>
+        <li>
+          <strong>5. Frameworks &amp; Standard Libraries:</strong>
+          <ul>
+            <li><strong>Spring Framework:</strong> <code>ApplicationEventPublisher</code> and <code>@EventListener</code>.</li>
+            <li><strong>UI &amp; Frontend:</strong> DOM <code>addEventListener</code>, Swing <code>ActionListener</code>, RxJava <code>Observable</code> / React state subscriptions.</li>
+            <li><strong>Java History Note:</strong> <code>java.util.Observable</code> and <code>Observer</code> were deprecated in <strong>Java 9</strong> because <code>Observable</code> was a class (preventing subclassing another class) and lacked type safety—proving why defining your own clean interface is the right interview approach!</li>
+          </ul>
+        </li>
+      </ul>
+    </section>
+
+    <!-- Section 7: When to Use & When NOT to Use -->
+    <section class="content-section">
+      <h2>🧭 When to Use &amp; When NOT to Use</h2>
+
+      <div class="info-box tip">
+        <div class="box-title">✅ When to Use Observer Pattern</div>
+        <p>
+          • When a change in one object requires updating an unknown or dynamic set of other objects.<br>
+          • When subscribers need to join or leave at runtime (e.g., users subscribing to notifications or opening/closing dashboard tabs).<br>
+          • When you want to decouple core business state from side effects (e.g., separating <code>OrderService</code> from Email, Analytics, and Loyalty Points).<br>
+          • When building event-driven UIs, reactive pipelines, or MVC/MVVM architectures where Views observe Models.
+        </p>
+      </div>
+
+      <div class="info-box warning">
+        <div class="box-title">⚠️ When NOT to Use (and Common Pitfalls)</div>
+        <p>
+          • <strong>Memory Leaks (The Lapsed Listener Problem):</strong> If an observer finishes its lifecycle (e.g., a closed UI window) but forgets to call <code>detach()</code>, the Subject still holds a strong reference, preventing Garbage Collection. Fix this with explicit cleanup or <code>WeakReference</code>.<br>
+          • <strong>Unexpected Cascading Updates:</strong> If Observer A updates Subject B, which notifies Observer C, which updates Subject A, you risk infinite loops or hard-to-debug dependency chains.<br>
+          • <strong>Notification Order Dependency:</strong> You should never rely on the order in which observers are notified. If strict ordering is required, consider the <strong>Chain of Responsibility</strong> or explicit orchestration.<br>
+          • <strong>Slow Synchronous Observers:</strong> A slow observer (e.g., blocking HTTP call) inside a synchronous <code>notifyObservers()</code> loop blocks the Subject and all subsequent observers. Offload heavy work to an <code>ExecutorService</code> / thread pool.
+        </p>
+      </div>
+
+      <div class="info-box important">
+        <div class="box-title">🚨 Why java.util.Observable Was Deprecated in Java 9</div>
+        <p>
+          Interviewers occasionally ask this! <code>java.util.Observable</code> was a concrete <em>class</em> rather than an interface, forcing your Subject to extend it and burning Java's single inheritance slot. Its <code>setChanged()</code> method was <code>protected</code> (impossible to compose cleanly), and <code>update(Observable, Object)</code> was untyped. Always build a clean custom <code>Subject</code>/<code>Observer</code> interface pair or use <code>PropertyChangeListener</code> / reactive streams.
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 8: Interview Flashcards -->
+    <section class="content-section">
+      <h2>🧠 Common Interview Questions (Click to Reveal)</h2>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">1. How do you prevent memory leaks (the Lapsed Listener Problem) in the Observer pattern?</div>
+          <div class="answer">
+            Because the Subject holds strong references to all registered Observers, failing to call <code>removeObserver()</code> keeps dead observers alive in memory. You can prevent this by: (1) explicitly unregistering in a lifecycle cleanup hook (e.g., <code>close()</code> / <code>AutoCloseable</code>), or (2) storing observers wrapped in <code>java.lang.ref.WeakReference</code> so the Garbage Collector can reclaim unreferenced observers and the Subject can purge cleared entries during notification.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">2. What happens if an Observer unsubscribes itself during notifyObservers(), or multiple threads attach/detach concurrently?</div>
+          <div class="answer">
+            If the Subject uses a standard <code>ArrayList</code>, modifying the list while iterating over it throws a <code>ConcurrentModificationException</code>. To solve this in Java: use a thread-safe snapshot collection like <code>CopyOnWriteArrayList</code> / <code>CopyOnWriteArraySet</code> (ideal when notifications are far more frequent than registrations), or acquire a lock to copy the list before iterating outside the lock.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">3. What is the difference between the Push and Pull models in Observer, and which one is preferred?</div>
+          <div class="answer">
+            In the <strong>Push model</strong>, the Subject pushes state changes via parameters in <code>update(event)</code>. In the <strong>Pull model</strong>, the Subject simply signals <code>update(Subject s)</code> and each Observer calls getters on the Subject to pull only what it needs. In practice, pushing an <strong>immutable Event DTO</strong> (e.g., <code>StockEvent</code>) is often preferred because it avoids exposing the Subject's full API while keeping thread-safe snapshots of state at the exact moment of change.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Recap -->
+    <div class="recap-box">
+      <h3>🔑 Quick Recap — Observer Design Pattern</h3>
+      <ul>
+        <li><strong>Intent:</strong> One-to-many dependency so state changes in a Subject automatically notify all dependent Observers.</li>
+        <li><strong>Core Principle:</strong> Loose coupling via interfaces—Subject only knows the <code>Observer</code> contract, obeying OCP and DIP.</li>
+        <li><strong>Push vs. Pull:</strong> Push sends an event payload directly; Pull passes the Subject reference so Observers fetch what they need.</li>
+        <li><strong>Production Must-Haves:</strong> Use <code>CopyOnWriteArraySet</code> for thread-safe iteration, isolate exceptions per observer, avoid relying on notification order, and detach observers to prevent memory leaks.</li>
+        <li><strong>Classic Examples:</strong> Weather stations, stock price tickers (Finance), traffic alert feeds, "Notify Me" restock alerts, and UI event listeners.</li>
+      </ul>
+    </div>
+
+    <!-- Navigation Buttons -->
+    <nav class="detail-nav" aria-label="Topic navigation">
+      <a href="singleton.html" class="nav-btn prev">
+        <span class="nav-label">← Previous</span>
+        <span class="nav-title">Singleton Pattern</span>
+      </a>
+      <a href="command.html" class="nav-btn next">
+        <span class="nav-label">Next →</span>
+        <span class="nav-title">Command Pattern</span>
+      </a>
+    </nav>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>LLD Revision Hub — Built from your notes 📚 | Last updated: November 2026</p>
+  </footer>
+
+  <script src="../js/app.js"></script>
+  <script src="../js/audio-player.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Open/Closed Principle (OCP) — LLD Revision Hub</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" type="image/png" href="../icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#e94560">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="LLD Hub">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-content">
+      <a href="../index.html" class="nav-logo">
+        <span class="logo-icon">⚙️</span>
+        <span>LLD Hub</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="../index.html#solid" class="active">SOLID</a></li>
+        <li><a href="../index.html#principles">Principles</a></li>
+        <li><a href="../index.html#creational">Creational</a></li>
+        <li><a href="../index.html#structural">Structural</a></li>
+        <li><a href="../index.html#behavioural">Behavioural</a></li>
+        <li><a href="../index.html#uml">UML</a></li>
+      </ul>
+      <button class="mobile-toggle" aria-label="Toggle navigation menu">☰</button>
+    </div>
+  </nav>
+
+  <!-- Detail Page Content -->
+  <main class="detail-page">
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+      <a href="../index.html">Home</a>
+      <span class="separator">&gt;</span>
+      <a href="../index.html#solid">SOLID Principles</a>
+      <span class="separator">&gt;</span>
+      <span class="current">Open/Closed Principle (OCP)</span>
+    </div>
+
+    <!-- Detail Hero -->
+    <header class="detail-hero">
+      <span class="category-badge solid" style="background: rgba(243, 156, 18, 0.15); color: var(--solid);">SOLID Principles</span>
+      <h1>O — Open/Closed Principle (OCP)</h1>
+      <p class="subtitle">
+        <strong>"Software entities (classes, modules, functions, etc.) should be open for extension, but closed for modification."</strong>
+        Learn how to add brand-new features to a production codebase by writing <em>new</em> code rather than hacking already-tested existing code.
+      </p>
+    </header>
+
+    <!-- Section 1: What and Why -->
+    <section class="content-section">
+      <h2>1. What is the Open/Closed Principle &amp; Why Does It Exist?</h2>
+      <p>
+        The <strong>Open/Closed Principle (OCP)</strong> is the <strong>"O"</strong> in <strong>SOLID</strong>. Coined by Bertrand Meyer in 1988 (in <em>Object-Oriented Software Construction</em>) and later popularized as a polymorphic design rule by Robert C. Martin (Uncle Bob), OCP states two seemingly contradictory rules that work together:
+      </p>
+      <ul>
+        <li><span class="keyword">Open for extension:</span> When requirements change or new features are requested, you must be able to extend the behavior of a module to handle the new scenarios.</li>
+        <li><span class="keyword-green">Closed for modification:</span> Extending that behavior must <strong>not</strong> require editing the source code of existing, stable, already-tested, and already-deployed modules.</li>
+      </ul>
+
+      <h3>What Problem Does OCP Solve?</h3>
+      <p>
+        In real-world software, requirements <em>never</em> stop changing. If every new feature forces you to open up core business classes and add another <code>else if</code> branch or <code>switch</code> case, your codebase develops a classic architectural disease called <strong>Rigidity &amp; Fragility</strong>:
+      </p>
+      <ul>
+        <li><strong>Regression Risk:</strong> Editing a 500-line working class to add a new payment method or discount rule risks breaking all existing cases that were already verified in production.</li>
+        <li><strong>Re-testing &amp; Redeployment Blast Radius:</strong> Even a tiny change in a central class invalidates unit tests for unrelated features and forces full regression suites across the module.</li>
+        <li><strong>Merge Conflicts &amp; Bottlenecks:</strong> When 5 engineers work on 5 new notification channels and all 5 have to edit the same <code>NotificationService.java</code> file, Git becomes a warzone.</li>
+        <li><strong>Violation of Single Responsibility (SRP):</strong> A class that grows a new <code>if-else</code> branch for every new variant ends up knowing the internal details of every variant in the system.</li>
+      </ul>
+
+      <div class="info-box note">
+        <div class="box-title">📝 Origin Note: Meyer vs. Polymorphic OCP</div>
+        <p>
+          Originally, Bertrand Meyer proposed achieving OCP via <strong>implementation inheritance</strong> (subclassing a base class and overriding methods). In modern Java &amp; LLD interviews, we follow Robert C. Martin's <strong>Polymorphic OCP</strong>: depend on <strong>abstract interfaces</strong> and <strong>composition</strong> rather than concrete inheritance hierarchies, because interfaces decouple callers from implementation details far more cleanly.
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 2: How It Works -->
+    <section class="content-section">
+      <h2>2. How OCP Works: Step-by-Step Mechanics</h2>
+      <p>
+        How can a module do something <em>new</em> if you aren't allowed to edit its code? The secret is <strong>Abstraction + Polymorphism + Dependency Inversion</strong>. Instead of hardcoding every concrete behavior inside a central orchestrator, the orchestrator delegates work to an <strong>abstraction (interface)</strong>.
+      </p>
+      <ol>
+        <li><strong>Identify the Axis of Change:</strong> Ask: <em>"What part of this requirement is likely to grow or vary over time?"</em> (e.g., payment gateways, discount rules, tax calculators, report exporters, notification channels).</li>
+        <li><strong>Define a Stable Abstraction:</strong> Extract an interface (or abstract class) representing the capability—for example, <code>DiscountPolicy</code> with <code>applyDiscount(Order)</code>.</li>
+        <li><strong>Make the Core Module Depend Only on the Abstraction:</strong> The core service (e.g., <code>CheckoutService</code>) accepts the interface via constructor/method injection and calls its contract without knowing which concrete class implements it.</li>
+        <li><strong>Implement Concrete Extensions in Separate Classes:</strong> Each variant (<code>SeasonalDiscount</code>, <code>VipDiscount</code>, <code>CouponDiscount</code>) lives in its own isolated class implementing the interface.</li>
+        <li><strong>Extend by Adding, Not Editing:</strong> When business asks for a <code>BlackFridayDiscount</code> next quarter, you create a single new class implementing <code>DiscountPolicy</code>. <code>CheckoutService</code> doesn't change by a single character!</li>
+      </ol>
+
+      <div class="diagram-box">
+        <div class="diagram-content">WITHOUT OCP (Modification Required Every Time)
+======================================================================
+  +--------------------+
+  |  CheckoutService   |  &lt;-- Must EDIT this file for every new rule!
+  +--------------------+
+  | if (type == VIP)   | ----&gt; hardcoded VIP logic
+  | else if (SEASONAL) | ----&gt; hardcoded Seasonal logic
+  | else if (COUPON)   | ----&gt; hardcoded Coupon logic
+  | else if (NEW_RULE) | ----&gt; Risk breaking VIP/Seasonal/Coupon!
+  +--------------------+
+
+
+WITH OCP (Extension via Abstraction &amp; Polymorphism)
+======================================================================
+  +--------------------+       depends on       +---------------------+
+  |  CheckoutService   | ---------------------&gt; |   &lt;&lt;interface&gt;&gt;     |
+  | (CLOSED for mods)  |                        |   DiscountPolicy    |
+  +--------------------+                        +---------------------+
+                                                | + apply(amount)     |
+                                                +---------------------+
+                                                           ^
+                         implements / extends              |
+             +-------------------+-------------------------+-------------------+
+             |                   |                                             |
+   +-------------------+ +-------------------+                       +-------------------+
+   |   VipDiscount     | | SeasonalDiscount  |                       | BlackFridayRule   |
+   +-------------------+ +-------------------+                       | (NEW EXTENSION!)  |
+                                                                     +-------------------+
+   Existing tested code untouched. New features = new isolated classes.</div>
+        <div class="diagram-label">Figure: Contrasting rigid branching (left/top) against polymorphic OCP extension (bottom)</div>
+      </div>
+    </section>
+
+    <!-- Section 3: Bad vs Good Approach -->
+    <section class="content-section">
+      <h2>3. Bad vs. Good Approach (Before &amp; After Refactoring)</h2>
+      <p>
+        Let's examine a classic LLD interview scenario: a <strong>Notification System</strong> (or Invoice/Payment Calculator). Watch what happens when a developer writes the "naive" version versus the OCP-compliant version.
+      </p>
+
+      <h3>❌ The Bad Way: Type-Checking &amp; Branching Inside Core Service</h3>
+      <p>
+        Here, <code>NotificationService</code> uses an enum and an <code>if-else</code> (or <code>switch</code>) chain to dispatch notifications. Every time the product team adds Push Notifications, WhatsApp, or Slack, we must modify <code>NotificationService</code>, add a new enum value, and add a new dependency inside it.
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Bad (Violates OCP)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">enum</span> <span class="type">ChannelType</span> {
+    EMAIL, SMS
+    <span class="comment">// Adding PUSH or SLACK forces editing this enum AND the service below!</span>
+}
+
+<span class="kw">class</span> <span class="type">NotificationServiceBad</span> {
+
+    <span class="kw">public void</span> <span class="fn">send</span>(<span class="type">ChannelType</span> type, <span class="type">String</span> recipient, <span class="type">String</span> message) {
+        <span class="kw">if</span> (type == <span class="type">ChannelType</span>.EMAIL) {
+            <span class="comment">// SMTP connection, MIME headers, retry logic...</span>
+            <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"Sending EMAIL to "</span> + recipient + <span class="str">": "</span> + message);
+        } <span class="kw">else if</span> (type == <span class="type">ChannelType</span>.SMS) {
+            <span class="comment">// Twilio API call, character limit validation...</span>
+            <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"Sending SMS to "</span> + recipient + <span class="str">": "</span> + message);
+        }
+        <span class="comment">// ❌ To support WhatsApp or Push, we MUST modify this tested method!</span>
+        <span class="comment">// Also violates SRP: one class knows SMTP, Twilio, Push, Slack SDKs.</span>
+    }
+}</pre>
+      </div>
+
+      <h3>✅ The Good Way: Program to an Interface, Extend via New Implementations</h3>
+      <p>
+        By introducing a <code>NotificationChannel</code> interface, <code>NotificationService</code> becomes completely unaware of how emails, SMS, or push alerts are delivered. It is now <strong>closed for modification</strong> and <strong>open for extension</strong>.
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Good (Follows OCP)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="comment">// 1. Stable Abstraction</span>
+<span class="kw">interface</span> <span class="type">NotificationChannel</span> {
+    <span class="type">String</span> <span class="fn">getChannelName</span>();
+    <span class="kw">void</span> <span class="fn">send</span>(<span class="type">String</span> recipient, <span class="type">String</span> message);
+}
+
+<span class="comment">// 2. Existing Tested Implementations</span>
+<span class="kw">class</span> <span class="type">EmailChannel</span> <span class="kw">implements</span> <span class="type">NotificationChannel</span> {
+    <span class="kw">@Override</span>
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getChannelName</span>() { <span class="kw">return</span> <span class="str">"EMAIL"</span>; }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">send</span>(<span class="type">String</span> recipient, <span class="type">String</span> message) {
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"[EMAIL] To: "</span> + recipient + <span class="str">" | Body: "</span> + message);
+    }
+}
+
+<span class="kw">class</span> <span class="type">SmsChannel</span> <span class="kw">implements</span> <span class="type">NotificationChannel</span> {
+    <span class="kw">@Override</span>
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getChannelName</span>() { <span class="kw">return</span> <span class="str">"SMS"</span>; }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">send</span>(<span class="type">String</span> recipient, <span class="type">String</span> message) {
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"[SMS] To: "</span> + recipient + <span class="str">" | Text: "</span> + message);
+    }
+}
+
+<span class="comment">// 3. New Requirement? Just ADD a new class — zero edits to existing code!</span>
+<span class="kw">class</span> <span class="type">SlackChannel</span> <span class="kw">implements</span> <span class="type">NotificationChannel</span> {
+    <span class="kw">@Override</span>
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getChannelName</span>() { <span class="kw">return</span> <span class="str">"SLACK"</span>; }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">send</span>(<span class="type">String</span> recipient, <span class="type">String</span> message) {
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"[SLACK] Channel: #"</span> + recipient + <span class="str">" | Msg: "</span> + message);
+    }
+}
+
+<span class="comment">// 4. Core Service: CLOSED for modification, OPEN for extension</span>
+<span class="kw">class</span> <span class="type">NotificationService</span> {
+    <span class="kw">public void</span> <span class="fn">notifyUser</span>(<span class="type">NotificationChannel</span> channel, <span class="type">String</span> recipient, <span class="type">String</span> message) {
+        <span class="kw">if</span> (recipient == <span class="kw">null</span> || recipient.<span class="fn">isBlank</span>()) {
+            <span class="kw">throw new</span> <span class="type">IllegalArgumentException</span>(<span class="str">"Recipient cannot be blank"</span>);
+        }
+        channel.<span class="fn">send</span>(recipient, message);
+    }
+}</pre>
+      </div>
+
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Dimension</th>
+            <th>Without OCP (If-Else / Switch)</th>
+            <th>With OCP (Polymorphic Abstraction)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Adding a New Feature</strong></td>
+            <td>Modify core service + add enum/constant + risk regressions</td>
+            <td>Create 1 new class implementing the interface; core code untouched</td>
+          </tr>
+          <tr>
+            <td><strong>Unit Testing</strong></td>
+            <td>Must re-test the entire giant method every time anything is added</td>
+            <td>Core service tested once with mocks; new class tested in isolation</td>
+          </tr>
+          <tr>
+            <td><strong>Team Scalability</strong></td>
+            <td>Frequent merge conflicts on central branching files</td>
+            <td>Multiple developers build independent extensions in parallel</td>
+          </tr>
+          <tr>
+            <td><strong>Coupling</strong></td>
+            <td>High coupling — orchestrator imports every concrete SDK/class</td>
+            <td>Loose coupling — orchestrator only knows the interface</td>
+          </tr>
+          <tr>
+            <td><strong>Runtime Flexibility</strong></td>
+            <td>Hardcoded compile-time branches</td>
+            <td>Plugins/strategies can be swapped, composed, or registered dynamically</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Section 4: Complete Interview-Ready Java Code Example -->
+    <section class="content-section">
+      <h2>4. Complete Working Java Example: Extensible E-Commerce Pricing &amp; Payment Engine</h2>
+      <p>
+        In LLD interviews, interviewers often test whether you can combine <strong>OCP</strong> with real-world complexity—such as <strong>stacking multiple discount rules</strong> or <strong>dynamically registering payment methods without an <code>if-else</code> factory</strong>.
+      </p>
+      <p>
+        Notice a subtle trap candidates fall into: they remove <code>if-else</code> from <code>CheckoutService</code>, only to put a giant <code>switch</code> inside a <code>PaymentFactory</code>! Below is a complete, runnable Java program showing how to keep <em>both</em> the checkout engine and the registry 100% open for extension.
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Complete Runnable OCP Checkout System</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">import</span> java.util.ArrayList;
+<span class="kw">import</span> java.util.HashMap;
+<span class="kw">import</span> java.util.List;
+<span class="kw">import</span> java.util.Map;
+<span class="kw">import</span> java.util.Objects;
+
+<span class="comment">// ==================== DOMAIN MODEL ====================</span>
+<span class="kw">class</span> <span class="type">Order</span> {
+    <span class="kw">private final</span> <span class="type">String</span> orderId;
+    <span class="kw">private final</span> <span class="type">double</span> baseAmount;
+    <span class="kw">private final</span> <span class="type">boolean</span> vipCustomer;
+    <span class="kw">private final</span> <span class="type">int</span> itemCount;
+
+    <span class="kw">public</span> <span class="fn">Order</span>(<span class="type">String</span> orderId, <span class="type">double</span> baseAmount, <span class="type">boolean</span> vipCustomer, <span class="type">int</span> itemCount) {
+        <span class="kw">this</span>.orderId = orderId;
+        <span class="kw">this</span>.baseAmount = baseAmount;
+        <span class="kw">this</span>.vipCustomer = vipCustomer;
+        <span class="kw">this</span>.itemCount = itemCount;
+    }
+
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getOrderId</span>() { <span class="kw">return</span> orderId; }
+    <span class="kw">public double</span> <span class="fn">getBaseAmount</span>() { <span class="kw">return</span> baseAmount; }
+    <span class="kw">public boolean</span> <span class="fn">isVipCustomer</span>() { <span class="kw">return</span> vipCustomer; }
+    <span class="kw">public int</span> <span class="fn">getItemCount</span>() { <span class="kw">return</span> itemCount; }
+}
+
+<span class="comment">// ==================== ABSTRACTION 1: DISCOUNT POLICY ====================</span>
+<span class="kw">interface</span> <span class="type">DiscountRule</span> {
+    <span class="type">String</span> <span class="fn">getName</span>();
+    <span class="kw">boolean</span> <span class="fn">isApplicable</span>(<span class="type">Order</span> order);
+    <span class="kw">double</span> <span class="fn">calculateDiscount</span>(<span class="type">Order</span> order, <span class="kw">double</span> currentAmount);
+}
+
+<span class="kw">class</span> <span class="type">VipDiscountRule</span> <span class="kw">implements</span> <span class="type">DiscountRule</span> {
+    <span class="kw">@Override</span>
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getName</span>() { <span class="kw">return</span> <span class="str">"VIP 10% Off"</span>; }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public boolean</span> <span class="fn">isApplicable</span>(<span class="type">Order</span> order) {
+        <span class="kw">return</span> order.<span class="fn">isVipCustomer</span>();
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public double</span> <span class="fn">calculateDiscount</span>(<span class="type">Order</span> order, <span class="kw">double</span> currentAmount) {
+        <span class="kw">return</span> currentAmount * <span class="num">0.10</span>;
+    }
+}
+
+<span class="kw">class</span> <span class="type">BulkOrderDiscountRule</span> <span class="kw">implements</span> <span class="type">DiscountRule</span> {
+    <span class="kw">private static final int</span> MIN_ITEMS = <span class="num">5</span>;
+
+    <span class="kw">@Override</span>
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getName</span>() { <span class="kw">return</span> <span class="str">"Bulk Order $20 Off"</span>; }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public boolean</span> <span class="fn">isApplicable</span>(<span class="type">Order</span> order) {
+        <span class="kw">return</span> order.<span class="fn">getItemCount</span>() &gt;= MIN_ITEMS;
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public double</span> <span class="fn">calculateDiscount</span>(<span class="type">Order</span> order, <span class="kw">double</span> currentAmount) {
+        <span class="kw">return</span> <span class="type">Math</span>.<span class="fn">min</span>(<span class="num">20.0</span>, currentAmount);
+    }
+}
+
+<span class="comment">// ==================== ABSTRACTION 2: PAYMENT PROCESSOR ====================</span>
+<span class="kw">interface</span> <span class="type">PaymentProcessor</span> {
+    <span class="type">String</span> <span class="fn">getMethodId</span>();
+    <span class="kw">void</span> <span class="fn">charge</span>(<span class="type">String</span> orderId, <span class="kw">double</span> amount);
+}
+
+<span class="kw">class</span> <span class="type">CreditCardProcessor</span> <span class="kw">implements</span> <span class="type">PaymentProcessor</span> {
+    <span class="kw">@Override</span>
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getMethodId</span>() { <span class="kw">return</span> <span class="str">"CARD"</span>; }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">charge</span>(<span class="type">String</span> orderId, <span class="kw">double</span> amount) {
+        <span class="type">System</span>.out.<span class="fn">printf</span>(<span class="str">"Charged $%.2f via Credit Card for Order %s%n"</span>, amount, orderId);
+    }
+}
+
+<span class="kw">class</span> <span class="type">UpiProcessor</span> <span class="kw">implements</span> <span class="type">PaymentProcessor</span> {
+    <span class="kw">@Override</span>
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getMethodId</span>() { <span class="kw">return</span> <span class="str">"UPI"</span>; }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">charge</span>(<span class="type">String</span> orderId, <span class="kw">double</span> amount) {
+        <span class="type">System</span>.out.<span class="fn">printf</span>(<span class="str">"Charged $%.2f via UPI Instant Pay for Order %s%n"</span>, amount, orderId);
+    }
+}
+
+<span class="comment">// ==================== OCP-COMPLIANT REGISTRY (NO SWITCH!) ====================</span>
+<span class="kw">class</span> <span class="type">PaymentRegistry</span> {
+    <span class="kw">private final</span> <span class="type">Map</span>&lt;<span class="type">String</span>, <span class="type">PaymentProcessor</span>&gt; processors = <span class="kw">new</span> <span class="type">HashMap</span>&lt;&gt;();
+
+    <span class="kw">public void</span> <span class="fn">register</span>(<span class="type">PaymentProcessor</span> processor) {
+        <span class="type">Objects</span>.<span class="fn">requireNonNull</span>(processor, <span class="str">"Processor cannot be null"</span>);
+        processors.<span class="fn">put</span>(processor.<span class="fn">getMethodId</span>().<span class="fn">toUpperCase</span>(), processor);
+    }
+
+    <span class="kw">public</span> <span class="type">PaymentProcessor</span> <span class="fn">getProcessor</span>(<span class="type">String</span> methodId) {
+        <span class="type">PaymentProcessor</span> processor = processors.<span class="fn">get</span>(methodId.<span class="fn">toUpperCase</span>());
+        <span class="kw">if</span> (processor == <span class="kw">null</span>) {
+            <span class="kw">throw new</span> <span class="type">IllegalArgumentException</span>(<span class="str">"Unsupported payment method: "</span> + methodId);
+        }
+        <span class="kw">return</span> processor;
+    }
+}
+
+<span class="comment">// ==================== CORE ENGINE (CLOSED FOR MODIFICATION) ====================</span>
+<span class="kw">class</span> <span class="type">CheckoutService</span> {
+    <span class="kw">private final</span> <span class="type">List</span>&lt;<span class="type">DiscountRule</span>&gt; discountRules;
+    <span class="kw">private final</span> <span class="type">PaymentRegistry</span> paymentRegistry;
+
+    <span class="kw">public</span> <span class="fn">CheckoutService</span>(<span class="type">List</span>&lt;<span class="type">DiscountRule</span>&gt; discountRules, <span class="type">PaymentRegistry</span> paymentRegistry) {
+        <span class="kw">this</span>.discountRules = <span class="kw">new</span> <span class="type">ArrayList</span>&lt;&gt;(discountRules);
+        <span class="kw">this</span>.paymentRegistry = paymentRegistry;
+    }
+
+    <span class="kw">public double</span> <span class="fn">checkout</span>(<span class="type">Order</span> order, <span class="type">String</span> paymentMethodId) {
+        <span class="kw">double</span> payable = order.<span class="fn">getBaseAmount</span>();
+
+        <span class="kw">for</span> (<span class="type">DiscountRule</span> rule : discountRules) {
+            <span class="kw">if</span> (rule.<span class="fn">isApplicable</span>(order)) {
+                <span class="kw">double</span> discount = rule.<span class="fn">calculateDiscount</span>(order, payable);
+                payable -= discount;
+                <span class="type">System</span>.out.<span class="fn">printf</span>(<span class="str">"Applied [%s]: -$%.2f%n"</span>, rule.<span class="fn">getName</span>(), discount);
+            }
+        }
+
+        payable = <span class="type">Math</span>.<span class="fn">max</span>(<span class="num">0.0</span>, payable);
+        <span class="type">PaymentProcessor</span> processor = paymentRegistry.<span class="fn">getProcessor</span>(paymentMethodId);
+        processor.<span class="fn">charge</span>(order.<span class="fn">getOrderId</span>(), payable);
+        <span class="kw">return</span> payable;
+    }
+}
+
+<span class="comment">// ==================== EXTENDING LATER WITHOUT TOUCHING EXISTING CODE ====================</span>
+<span class="kw">class</span> <span class="type">FestiveFlatDiscountRule</span> <span class="kw">implements</span> <span class="type">DiscountRule</span> {
+    <span class="kw">@Override</span>
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getName</span>() { <span class="kw">return</span> <span class="str">"Festive 5% Off"</span>; }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public boolean</span> <span class="fn">isApplicable</span>(<span class="type">Order</span> order) { <span class="kw">return</span> order.<span class="fn">getBaseAmount</span>() &gt; <span class="num">100.0</span>; }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public double</span> <span class="fn">calculateDiscount</span>(<span class="type">Order</span> order, <span class="kw">double</span> currentAmount) {
+        <span class="kw">return</span> currentAmount * <span class="num">0.05</span>;
+    }
+}
+
+<span class="kw">class</span> <span class="type">CryptoProcessor</span> <span class="kw">implements</span> <span class="type">PaymentProcessor</span> {
+    <span class="kw">@Override</span>
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getMethodId</span>() { <span class="kw">return</span> <span class="str">"CRYPTO"</span>; }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">charge</span>(<span class="type">String</span> orderId, <span class="kw">double</span> amount) {
+        <span class="type">System</span>.out.<span class="fn">printf</span>(<span class="str">"Charged $%.2f via USDC Wallet for Order %s%n"</span>, amount, orderId);
+    }
+}
+
+<span class="comment">// ==================== RUNNER ====================</span>
+<span class="kw">public class</span> <span class="type">OcpDemo</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">PaymentRegistry</span> registry = <span class="kw">new</span> <span class="type">PaymentRegistry</span>();
+        registry.<span class="fn">register</span>(<span class="kw">new</span> <span class="type">CreditCardProcessor</span>());
+        registry.<span class="fn">register</span>(<span class="kw">new</span> <span class="type">UpiProcessor</span>());
+        registry.<span class="fn">register</span>(<span class="kw">new</span> <span class="type">CryptoProcessor</span>()); <span class="comment">// New extension plugged in cleanly!</span>
+
+        <span class="type">List</span>&lt;<span class="type">DiscountRule</span>&gt; rules = <span class="type">List</span>.<span class="fn">of</span>(
+            <span class="kw">new</span> <span class="type">VipDiscountRule</span>(),
+            <span class="kw">new</span> <span class="type">BulkOrderDiscountRule</span>(),
+            <span class="kw">new</span> <span class="type">FestiveFlatDiscountRule</span>() <span class="comment">// New discount rule plugged in cleanly!</span>
+        );
+
+        <span class="type">CheckoutService</span> checkout = <span class="kw">new</span> <span class="type">CheckoutService</span>(rules, registry);
+        <span class="type">Order</span> order = <span class="kw">new</span> <span class="type">Order</span>(<span class="str">"ORD-9042"</span>, <span class="num">250.00</span>, <span class="kw">true</span>, <span class="num">6</span>);
+
+        <span class="kw">double</span> finalTotal = checkout.<span class="fn">checkout</span>(order, <span class="str">"CRYPTO"</span>);
+        <span class="type">System</span>.out.<span class="fn">printf</span>(<span class="str">"Final Paid: $%.2f%n"</span>, finalTotal);
+    }
+}</pre>
+      </div>
+
+      <div class="info-box tip">
+        <div class="box-title">💡 Interview Gold: The Map-Based Registry Trick</div>
+        <p>
+          In Spring Boot or pure Java interviews, replacing a Factory's <code>switch (type)</code> with a <code>Map&lt;String, Strategy&gt;</code> (or injecting <code>List&lt;PaymentProcessor&gt;</code> via Spring DI) makes even your lookup layer OCP-compliant. Adding a new bean/class automatically registers it without editing a single central factory file!
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 5: Real-World Examples & Design Patterns -->
+    <section class="content-section">
+      <h2>5. Real-World Examples &amp; Related Design Patterns</h2>
+      <p>
+        OCP isn't just theoretical—it is the backbone of almost every extensible library, framework, and plugin architecture you use daily:
+      </p>
+      <ul>
+        <li>
+          <strong>1. Java's <code>Collections.sort(List&lt;T&gt;, Comparator&lt;T&gt;)</code>:</strong>
+          The JDK team closed <code>Collections.sort()</code> for modification decades ago. Yet you can sort custom objects (by price, rating, name, or multi-field order) endlessly by passing new implementations of the <code>Comparator&lt;T&gt;</code> interface.
+        </li>
+        <li>
+          <strong>2. Web Middleware &amp; Servlet Filter Chains (Spring Security / Express.js):</strong>
+          The HTTP request pipeline iterates over a list of <code>Filter</code> interfaces. Need rate-limiting, JWT auth, or request logging? You add a new <code>OncePerRequestFilter</code> without touching the servlet container or existing filters.
+        </li>
+        <li>
+          <strong>3. Logging Frameworks (SLF4J / Logback Appenders):</strong>
+          Your application logs via a stable <code>Logger</code> abstraction. Writing logs to Console, Rolling File, Elasticsearch, or Datadog is extended purely via new <code>Appender</code> implementations configured externally.
+        </li>
+        <li>
+          <strong>4. IDE &amp; Browser Extensions (VS Code / Chrome):</strong>
+          VS Code's core editor is closed for modification by third parties, yet exposes extension points (Language Server Protocol, themes, linters) so thousands of plugins extend its behavior safely.
+        </li>
+      </ul>
+
+      <h3>Design Patterns Powered by OCP</h3>
+      <p>
+        When an interviewer asks <em>"How do you actually achieve OCP in practice?"</em>, naming these GoF patterns shows deep architectural maturity:
+      </p>
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Pattern</th>
+            <th>How It Enforces OCP</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Strategy Pattern</strong></td>
+            <td>Encapsulates interchangeable algorithms (pricing, routing, sorting) behind an interface so new algorithms can be plugged in without modifying the context.</td>
+          </tr>
+          <tr>
+            <td><strong>Decorator Pattern</strong></td>
+            <td>Adds new responsibilities (caching, compression, encryption, logging) dynamically around an object by wrapping it, without altering the original class.</td>
+          </tr>
+          <tr>
+            <td><strong>Template Method</strong></td>
+            <td>Locks down the invariant skeleton of an algorithm in a base class (closed for modification) while letting subclasses override hook steps (open for extension).</td>
+          </tr>
+          <tr>
+            <td><strong>Observer Pattern</strong></td>
+            <td>Publishers emit events to an <code>Observer</code> interface; new subscribers can react to events without ever modifying the publisher.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Section 6: When to Use & When NOT to Use -->
+    <section class="content-section">
+      <h2>6. When to Use vs. When NOT to Use OCP</h2>
+      <p>
+        Just like every SOLID principle, applying OCP blindly everywhere creates <strong>over-engineering</strong> (interface explosion where every 10-line helper class gets an <code>IFoo</code> and <code>FooImpl</code>). Knowing <em>when to hold back</em> separates senior engineers from textbook memorizers.
+      </p>
+
+      <div class="info-box tip">
+        <div class="box-title">✅ When to Apply OCP</div>
+        <p>
+          • You see a clear, recurring <strong>axis of variation</strong> (multiple payment providers, file formats, tax rules, notification channels, validation rules).<br>
+          • You already have <strong>2–3 variants</strong> or know from domain requirements that partners/plugins will add more.<br>
+          • Multiple teams need to ship independent features without touching shared core orchestration code.<br>
+          • The core logic is critical, heavily tested, or shared across services where regression risk is unacceptable.
+        </p>
+      </div>
+
+      <div class="info-box warning">
+        <div class="box-title">⚠️ When NOT to Over-Apply OCP (Watch Out for YAGNI!)</div>
+        <p>
+          • <strong>Speculative Generality:</strong> Don't create abstractions for "what if we switch databases or add 10 algorithms someday" when there is only 1 concrete requirement and no sign of change. Follow the <strong>Rule of Three</strong>: write it simple the first time, note duplication the second, abstract on the third.<br>
+          • <strong>Stable Enums / Closed Sets:</strong> Concepts that genuinely never change (like <code>Gender</code>, <code>HttpMethod</code>, or <code>Boolean</code> states) don't need polymorphic class hierarchies—a clean <code>switch</code> is simpler and faster to read.<br>
+          • <strong>Bug Fixes &amp; Requirement Corrections:</strong> "Closed for modification" does <em>not</em> mean "never edit code to fix a bug." If a class has a defect or its single core responsibility fundamentally changed, fix the class directly!
+        </p>
+      </div>
+
+      <div class="info-box important">
+        <div class="box-title">🚨 The Hidden Catch: OCP Requires Predictive Abstraction (and LSP!)</div>
+        <p>
+          A module can never be closed against <em>every</em> possible change—only against the specific <strong>axes of change</strong> you designed the abstraction around. Furthermore, if a new subclass violates the contract of the abstraction (e.g., throws <code>UnsupportedOperationException</code>), it breaks <strong>Liskov Substitution (LSP)</strong> and forces callers to add <code>instanceof</code> checks—which immediately breaks OCP!
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 7: Common Interview Questions (Flashcards) -->
+    <section class="content-section">
+      <h2>7. Common LLD Interview Questions (Test Yourself)</h2>
+      <p>Click any card below to reveal an interview-ready answer.</p>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q1: "Wait—when I wire up a new class in Main or Spring config, aren't I still modifying code somewhere? Does 100% zero-modification even exist?"</div>
+          <div class="answer">
+            Great catch! At <em>some</em> composition root (like <code>main()</code>, a DI container, or a config file), the new extension must be instantiated and registered. OCP does <strong>not</strong> mean zero edits anywhere in the repository; it means your <strong>core business logic and high-level modules</strong> remain untouched. By isolating instantiation to the composition root (or using classpath scanning/DI in frameworks like Spring), 99% of your tested codebase stays closed for modification.
+          </div>
+          <div class="hint">Click to reveal</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q2: "How do you balance the Open/Closed Principle (OCP) with YAGNI (You Aren't Gonna Need It)?"</div>
+          <div class="answer">
+            Apply <strong>Fool Me Once (Agile/Evolutionary OCP)</strong>: don't build complex plugin architectures upfront for hypothetical changes. Start with simple, clean code (YAGNI). The <em>first</em> time a real requirement forces you to add a branch or modify behavior along a new axis, refactor that specific axis behind an abstraction so all <em>subsequent</em> extensions follow OCP. That way you only pay the complexity cost for changes that actually happen in your domain.
+          </div>
+          <div class="hint">Click to reveal</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q3: "How does OCP connect to the other SOLID principles (SRP, LSP, and DIP)?"</div>
+          <div class="answer">
+            SOLID principles form a tightly connected system:<br>
+            • <strong>SRP</strong> separates concerns so each extension has one cohesive job.<br>
+            • <strong>DIP</strong> provides the mechanism for OCP: high-level modules depend on interfaces rather than concrete classes.<br>
+            • <strong>LSP</strong> protects OCP: if a subclass breaks the parent interface's behavioral contract, callers must add <code>if (x instanceof Sub)</code> workarounds—destroying OCP!
+          </div>
+          <div class="hint">Click to reveal</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Recap -->
+    <div class="recap-box">
+      <h3>🔑 Quick Recap</h3>
+      <ul>
+        <li><strong>Core Rule:</strong> Software entities should be <strong>open for extension</strong>, but <strong>closed for modification</strong>.</li>
+        <li><strong>The Smell:</strong> Growing <code>if-else</code> or <code>switch</code> chains on type enums inside core business services are the #1 sign of an OCP violation.</li>
+        <li><strong>The Mechanism:</strong> Identify the axis of change → extract an <strong>interface/abstraction</strong> → inject implementations (Strategy, Decorator, Template Method, Map Registry).</li>
+        <li><strong>The Guardrails:</strong> Don't over-abstract prematurely (respect <strong>YAGNI</strong>), and ensure every new extension honors <strong>LSP</strong> so callers never need <code>instanceof</code> checks.</li>
+        <li><strong>Interview One-Liner:</strong> <em>"OCP lets us ship new features by adding new code rather than editing stable, already-tested code—dramatically reducing regression risk and merge conflicts."</em></li>
+      </ul>
+    </div>
+
+    <!-- Navigation Buttons -->
+    <nav class="detail-nav">
+      <a href="srp.html" class="nav-btn prev">
+        <span class="nav-label">← Previous</span>
+        <span class="nav-title">Single Responsibility Principle (SRP)</span>
+      </a>
+      <a href="lsp.html" class="nav-btn next">
+        <span class="nav-label">Next →</span>
+        <span class="nav-title">Liskov Substitution Principle (LSP)</span>
+      </a>
+    </nav>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>LLD Revision Hub — Built from your notes 📚 | Last updated: November 2026</p>
+  </footer>
+
+  <script src="../js/app.js"></script>
+  <script src="../js/audio-player.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>

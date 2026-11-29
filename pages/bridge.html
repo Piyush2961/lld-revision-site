@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bridge Design Pattern — LLD Revision Hub</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" type="image/png" href="../icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#e94560">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="LLD Hub">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-content">
+      <a href="../index.html" class="nav-logo">
+        <span class="logo-icon">⚙️</span>
+        <span>LLD Hub</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="../index.html">← All Topics</a></li>
+        <li><a href="../index.html#solid">SOLID</a></li>
+        <li><a href="../index.html#creational">Creational</a></li>
+        <li><a href="../index.html#structural" class="active">Structural</a></li>
+        <li><a href="../index.html#behavioural">Behavioural</a></li>
+        <li><a href="../index.html#uml">UML</a></li>
+      </ul>
+      <button class="mobile-toggle">☰</button>
+    </div>
+  </nav>
+
+  <!-- Main Detail Content -->
+  <div class="detail-page">
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+      <a href="../index.html">Home</a>
+      <span class="separator">&gt;</span>
+      <a href="../index.html#structural">Structural Design Patterns</a>
+      <span class="separator">&gt;</span>
+      <span class="current">Bridge Design Pattern</span>
+    </div>
+
+    <!-- Detail Hero -->
+    <div class="detail-hero">
+      <span class="category-badge" style="background: rgba(52, 152, 219, 0.15); color: var(--structural);">Structural Design Pattern</span>
+      <h1>Bridge Design Pattern</h1>
+      <p class="subtitle">
+        Decouple an abstraction from its implementation so that the two can vary independently. Replace rigid <code>M × N</code> inheritance hierarchies with clean <code>M + N</code> composition.
+      </p>
+    </div>
+
+    <!-- Section 1: What & Why -->
+    <div class="content-section">
+      <h2>🌉 1. What Is the Bridge Pattern &amp; Why Does It Exist?</h2>
+      <p>
+        The <strong>Bridge Pattern</strong> is a structural design pattern that splits a large class—or a set of closely related classes—into two separate hierarchies: <span class="keyword-blue">Abstraction</span> (what the high-level feature or domain workflow does) and <span class="keyword-green">Implementation</span> (the low-level engine or platform that executes the work). Instead of binding them together via inheritance, the Abstraction holds a reference (composition) to an Implementation object and delegates low-level work to it.
+      </p>
+      <p>
+        Think about the classic scenario from your notes: <strong>Uber</strong> has multiple business verticals like <strong>Uber Rides</strong> and <strong>Uber Eats</strong>. Both verticals depend on a <strong>Navigation System</strong> to compute routes, calculate ETAs, and track live movement—and that navigation system could be powered by <strong>Google Maps</strong> or <strong>Apple Maps</strong> (or Mapbox in the future).
+      </p>
+
+      <div class="info-box note">
+        <div class="box-title">📝 Key Idea in One Line</div>
+        <p>
+          <strong>"Decouple Abstraction from Implementation so both can evolve independently."</strong><br>
+          In the Uber example, the Uber product vertical (<code>UberRides</code>, <code>UberEats</code>) is the <em>Abstraction</em>, and the map provider (<code>GoogleMaps</code>, <code>AppleMaps</code>) is the <em>Implementation</em>. The <strong>bridge</strong> is the composition reference connecting the two hierarchies.
+        </p>
+      </div>
+
+      <h3>The Problem It Solves: Cartesian Product Class Explosion</h3>
+      <p>
+        Whenever a class varies along <strong>two (or more) independent dimensions</strong>, using plain inheritance forces you to create a subclass for every single combination. If you have <code>M</code> abstractions and <code>N</code> implementations, inheritance produces <code>M × N</code> classes:
+      </p>
+      <ul>
+        <li>2 Uber products (Rides, Eats) × 2 Map providers (Google Maps, Apple Maps) = <strong>4 subclasses</strong>.</li>
+        <li>Add <em>Uber Freight</em> and <em>Uber Package</em>, plus <em>Mapbox</em> and <em>Here Maps</em> → 4 × 4 = <strong>16 subclasses</strong>!</li>
+        <li>Need to fix a bug in how ETAs are displayed for Rides? You have to touch <code>UberRidesGoogleMaps</code>, <code>UberRidesAppleMaps</code>, <code>UberRidesMapbox</code>, and so on.</li>
+        <li>Even worse, once an object is instantiated as <code>UberRidesGoogleMaps</code>, you <strong>cannot switch</strong> its navigation provider to Apple Maps at runtime without creating a completely different object.</li>
+      </ul>
+      <p>
+        The Bridge pattern eliminates this explosion by turning <code>M × N</code> subclasses into <code>M + N</code> clean, focused classes connected via an interface.
+      </p>
+    </div>
+
+    <!-- Section 2: How It Works -->
+    <div class="content-section">
+      <h2>⚙️ 2. How It Works: Structure &amp; Mechanics</h2>
+      <p>
+        The Bridge pattern introduces four clear participants that separate the high-level control layer from the low-level platform/provider layer:
+      </p>
+      <ol>
+        <li>
+          <strong>Implementor (<code>NavigationProvider</code>):</strong> An interface (or abstract class) that defines the low-level operations. It does <em>not</em> need to match the Abstraction's interface—in fact, it usually exposes primitive, provider-focused capabilities like <code>calculateRoute()</code>, <code>getEstimatedMinutes()</code>, and <code>renderTurnByTurn()</code>.
+        </li>
+        <li>
+          <strong>ConcreteImplementors (<code>GoogleMapsNavigator</code>, <code>AppleMapsNavigator</code>):</strong> Platform- or vendor-specific implementations of the <code>Implementor</code> interface. Each encapsulates its own SDK/API details.
+        </li>
+        <li>
+          <strong>Abstraction (<code>UberNavigationService</code>):</strong> The high-level control layer. It holds a <code>protected</code> reference to an <code>Implementor</code> (this reference <em>is</em> the bridge) and exposes domain-meaningful operations by delegating primitive work to the implementor.
+        </li>
+        <li>
+          <strong>RefinedAbstractions (<code>UberRidesNavigation</code>, <code>UberEatsNavigation</code>):</strong> Specialized variations of the Abstraction that add domain-specific behavior (e.g., passenger pickup &amp; surge-route optimization vs. restaurant prep-time sync &amp; doorstep drop-off) while reusing whatever <code>NavigationProvider</code> is injected.
+        </li>
+      </ol>
+
+      <div class="diagram-box">
+        <div class="diagram-content" style="text-align: left; display: inline-block; max-width: 100%; overflow-x: auto;">+---------------------------------------+          +-----------------------------------+
+|         &lt;&lt;abstract&gt;&gt;                  |          |         &lt;&lt;interface&gt;&gt;             |
+|        UberNavigationService          |   has-a  |        NavigationProvider         |
+|           (Abstraction)               |◇--------&gt;|          (Implementor)            |
++---------------------------------------+  BRIDGE  +-----------------------------------+
+| # navigator: NavigationProvider       |          | + calculateRoute(src, dest): Route|
++---------------------------------------+          | + getEtaMinutes(src, dest): int   |
+| + setProvider(p: NavigationProvider)  |          | + startLiveGuidance(route): void  |
+| + navigateOrder(src, dest)*           |          +-----------------------------------+
++---------------------------------------+                            △
+                   △                                                 |
+       +-----------+-----------+                         +-----------+-----------+
+       |                       |                         |                       |
++--------------------+ +--------------------+   +--------------------+ +--------------------+
+| UberRidesNavigation| | UberEatsNavigation |   | GoogleMapsNavigator| | AppleMapsNavigator |
+| (RefinedAbstract.) | | (RefinedAbstract.) |   | (ConcreteImpl. A)  | | (ConcreteImpl. B)  |
++--------------------+ +--------------------+   +--------------------+ +--------------------+
+| + navigateOrder()  | | + navigateOrder()  |   | + calculateRoute() | | + calculateRoute() |
+|   (pickup -&gt; drop) | |   (rest. -&gt; door)  |   | + getEtaMinutes()  | | + getEtaMinutes()  |
++--------------------+ +--------------------+   +--------------------+ +--------------------+</div>
+        <div class="diagram-label">Figure: Bridge Pattern UML — Uber Product Verticals (Abstraction) bridged to Map Providers (Implementation)</div>
+      </div>
+
+      <h3>Step-by-Step Execution Flow</h3>
+      <ol>
+        <li>The client decides which product vertical it needs (e.g., <code>UberEatsNavigation</code>) and which map provider should power it (e.g., <code>new GoogleMapsNavigator()</code>).</li>
+        <li>The client passes the <code>NavigationProvider</code> into the <code>UberNavigationService</code> constructor (Dependency Injection).</li>
+        <li>When the client calls <code>uberApp.startTrip("Spice Garden", "Apartment 4B")</code>, the RefinedAbstraction orchestrates the business workflow (e.g., factoring in restaurant prep time or rider pickup buffer) and delegates map computation to <code>navigator.calculateRoute(...)</code> and <code>navigator.getEtaMinutes(...)</code>.</li>
+        <li>If the user switches from an Android device to an iOS device (or Google Maps experiences an outage), the service can call <code>uberApp.setProvider(new AppleMapsNavigator())</code> <strong>at runtime</strong> without changing the <code>UberEatsNavigation</code> logic at all.</li>
+      </ol>
+    </div>
+
+    <!-- Section 3: Bad vs Good Approach -->
+    <div class="content-section">
+      <h2>⚖️ 3. Bad Approach vs. Good Approach</h2>
+      <p>
+        Let's see why naive inheritance quickly collapses and how the Bridge pattern cleanly fixes it.
+      </p>
+
+      <h3>❌ The Bad Way: Tight Coupling via Inheritance Explosion</h3>
+      <p>
+        Without Bridge, you combine "what Uber service it is" and "which map engine it uses" in a single inheritance tree. Every new service or map provider forces you to write a matrix of subclasses:
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Bad Approach (M × N Class Explosion)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+<pre><span class="comment">// ❌ Base class tries to own both product logic and navigation</span>
+<span class="kw">abstract class</span> <span class="type">UberTrip</span> {
+    <span class="kw">public abstract void</span> <span class="fn">navigate</span>(<span class="type">String</span> source, <span class="type">String</span> destination);
+}
+
+<span class="comment">// ❌ Combination 1: Rides + Google Maps</span>
+<span class="kw">class</span> <span class="type">UberRidesGoogleMaps</span> <span class="kw">extends</span> <span class="type">UberTrip</span> {
+    <span class="kw">public void</span> <span class="fn">navigate</span>(<span class="type">String</span> src, <span class="type">String</span> dest) {
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"[Uber Rides] Pickup workflow using Google Maps API: "</span> + src + <span class="str">" -&gt; "</span> + dest);
+    }
+}
+
+<span class="comment">// ❌ Combination 2: Rides + Apple Maps (duplicates Rides logic!)</span>
+<span class="kw">class</span> <span class="type">UberRidesAppleMaps</span> <span class="kw">extends</span> <span class="type">UberTrip</span> {
+    <span class="kw">public void</span> <span class="fn">navigate</span>(<span class="type">String</span> src, <span class="type">String</span> dest) {
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"[Uber Rides] Pickup workflow using Apple MapsKit: "</span> + src + <span class="str">" -&gt; "</span> + dest);
+    }
+}
+
+<span class="comment">// ❌ Combination 3: Eats + Google Maps</span>
+<span class="kw">class</span> <span class="type">UberEatsGoogleMaps</span> <span class="kw">extends</span> <span class="type">UberTrip</span> {
+    <span class="kw">public void</span> <span class="fn">navigate</span>(<span class="type">String</span> src, <span class="type">String</span> dest) {
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"[Uber Eats] Delivery workflow using Google Maps API: "</span> + src + <span class="str">" -&gt; "</span> + dest);
+    }
+}
+
+<span class="comment">// ❌ Combination 4: Eats + Apple Maps (duplicates Eats logic + Apple Maps logic!)</span>
+<span class="kw">class</span> <span class="type">UberEatsAppleMaps</span> <span class="kw">extends</span> <span class="type">UberTrip</span> {
+    <span class="kw">public void</span> <span class="fn">navigate</span>(<span class="type">String</span> src, <span class="type">String</span> dest) {
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"[Uber Eats] Delivery workflow using Apple MapsKit: "</span> + src + <span class="str">" -&gt; "</span> + dest);
+    }
+}</pre>
+      </div>
+
+      <div class="info-box warning">
+        <div class="box-title">⚠️ Why This Fails in Production &amp; Interviews</div>
+        <p>
+          1. <strong>Violates Open/Closed Principle (OCP):</strong> Adding 1 new map provider (e.g., Mapbox) requires creating <em>N</em> new classes (one per Uber vertical).<br>
+          2. <strong>Violates DRY (Don't Repeat Yourself):</strong> Rides business rules are copy-pasted across every map subclass, and Google Maps API code is copy-pasted across every Uber vertical.<br>
+          3. <strong>Zero Runtime Flexibility:</strong> You cannot swap Google Maps for Apple Maps mid-session when the provider degrades or user preferences change.
+        </p>
+      </div>
+
+      <h3>✅ The Good Way: Decouple via Bridge (Composition over Inheritance)</h3>
+      <p>
+        With the Bridge pattern, we split the two axes of change. Adding a new Uber service takes <strong>1 class</strong>; adding a new map provider takes <strong>1 class</strong>.
+      </p>
+
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Dimension / Metric</th>
+            <th>Without Bridge (Inheritance)</th>
+            <th>With Bridge (Composition)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Classes for 3 Services × 3 Maps</strong></td>
+            <td>3 × 3 = <strong>9 subclasses</strong> (exponential growth)</td>
+            <td>3 + 3 = <strong>6 classes</strong> + 1 interface (linear growth)</td>
+          </tr>
+          <tr>
+            <td><strong>Adding a 4th Map Provider</strong></td>
+            <td>Must write 3 new classes (1 per service)</td>
+            <td>Write <strong>1 class</strong> implementing <code>NavigationProvider</code></td>
+          </tr>
+          <tr>
+            <td><strong>Adding a 4th Uber Vertical</strong></td>
+            <td>Must write 4 new classes (1 per map provider)</td>
+            <td>Write <strong>1 class</strong> extending <code>UberNavigationService</code></td>
+          </tr>
+          <tr>
+            <td><strong>Runtime Provider Switching</strong></td>
+            <td>Impossible without reconstructing a new type</td>
+            <td>Trivial via <code>setProvider(newProvider)</code></td>
+          </tr>
+          <tr>
+            <td><strong>SOLID Alignment</strong></td>
+            <td>Violates SRP &amp; OCP; fragile base class risk</td>
+            <td>Follows SRP, OCP, and Dependency Inversion (DIP)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Section 4: Complete Java Code Example -->
+    <div class="content-section">
+      <h2>💻 4. Complete Working Java Example (Uber Rides &amp; Eats + Maps)</h2>
+      <p>
+        Below is a complete, interview-ready Java implementation of the Bridge pattern modeled around Uber's navigation architecture. Notice how <code>UberNavigationService</code> only depends on the <code>NavigationProvider</code> interface, and both sides carry rich, realistic logic rather than trivial print statements.
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Complete Bridge Pattern Implementation</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+<pre><span class="kw">import</span> java.util.List;
+
+<span class="comment">// ============================================================</span>
+<span class="comment">// 1. DOMAIN VALUE OBJECT (Shared DTO returned by Implementor)</span>
+<span class="comment">// ============================================================</span>
+<span class="kw">class</span> <span class="type">Route</span> {
+    <span class="kw">private final</span> <span class="type">String</span> providerName;
+    <span class="kw">private final double</span> distanceKm;
+    <span class="kw">private final int</span> travelMinutes;
+    <span class="kw">private final</span> <span class="type">List</span>&lt;<span class="type">String</span>&gt; waypoints;
+
+    <span class="kw">public</span> <span class="fn">Route</span>(<span class="type">String</span> providerName, <span class="kw">double</span> distanceKm, <span class="kw">int</span> travelMinutes, <span class="type">List</span>&lt;<span class="type">String</span>&gt; waypoints) {
+        <span class="kw">this</span>.providerName = providerName;
+        <span class="kw">this</span>.distanceKm = distanceKm;
+        <span class="kw">this</span>.travelMinutes = travelMinutes;
+        <span class="kw">this</span>.waypoints = waypoints;
+    }
+
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getProviderName</span>() { <span class="kw">return</span> providerName; }
+    <span class="kw">public double</span> <span class="fn">getDistanceKm</span>() { <span class="kw">return</span> distanceKm; }
+    <span class="kw">public int</span> <span class="fn">getTravelMinutes</span>() { <span class="kw">return</span> travelMinutes; }
+    <span class="kw">public</span> <span class="type">List</span>&lt;<span class="type">String</span>&gt; <span class="fn">getWaypoints</span>() { <span class="kw">return</span> waypoints; }
+}
+
+<span class="comment">// ============================================================</span>
+<span class="comment">// 2. IMPLEMENTOR INTERFACE (Low-Level Navigation Engine)</span>
+<span class="comment">// ============================================================</span>
+<span class="kw">interface</span> <span class="type">NavigationProvider</span> {
+    <span class="type">Route</span> <span class="fn">computeRoute</span>(<span class="type">String</span> origin, <span class="type">String</span> destination, <span class="kw">boolean</span> avoidTolls);
+    <span class="kw">void</span> <span class="fn">streamTurnByTurn</span>(<span class="type">Route</span> route);
+    <span class="type">String</span> <span class="fn">getProviderName</span>();
+}
+
+<span class="comment">// ============================================================</span>
+<span class="comment">// 3. CONCRETE IMPLEMENTORS (Google Maps &amp; Apple Maps)</span>
+<span class="comment">// ============================================================</span>
+<span class="kw">class</span> <span class="type">GoogleMapsNavigator</span> <span class="kw">implements</span> <span class="type">NavigationProvider</span> {
+    @<span class="type">Override</span>
+    <span class="kw">public</span> <span class="type">Route</span> <span class="fn">computeRoute</span>(<span class="type">String</span> origin, <span class="type">String</span> destination, <span class="kw">boolean</span> avoidTolls) {
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"[GoogleMaps SDK] Querying real-time traffic &amp; Directions API (avoidTolls="</span> + avoidTolls + <span class="str">")"</span>);
+        <span class="kw">double</span> distance = avoidTolls ? <span class="num">8.4</span> : <span class="num">7.1</span>;
+        <span class="kw">int</span> eta = avoidTolls ? <span class="num">22</span> : <span class="num">17</span>;
+        <span class="kw">return new</span> <span class="type">Route</span>(<span class="str">"Google Maps"</span>, distance, eta,
+                <span class="type">List</span>.<span class="fn">of</span>(origin, <span class="str">"MG Road Junction"</span>, <span class="str">"Inner Ring Road"</span>, destination));
+    }
+
+    @<span class="type">Override</span>
+    <span class="kw">public void</span> <span class="fn">streamTurnByTurn</span>(<span class="type">Route</span> route) {
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"[GoogleMaps SDK] Live voice guidance active across waypoints: "</span> + route.<span class="fn">getWaypoints</span>());
+    }
+
+    @<span class="type">Override</span>
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getProviderName</span>() {
+        <span class="kw">return</span> <span class="str">"Google Maps"</span>;
+    }
+}
+
+<span class="kw">class</span> <span class="type">AppleMapsNavigator</span> <span class="kw">implements</span> <span class="type">NavigationProvider</span> {
+    @<span class="type">Override</span>
+    <span class="kw">public</span> <span class="type">Route</span> <span class="fn">computeRoute</span>(<span class="type">String</span> origin, <span class="type">String</span> destination, <span class="kw">boolean</span> avoidTolls) {
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"[Apple MapKit] Computing privacy-preserving route (avoidTolls="</span> + avoidTolls + <span class="str">")"</span>);
+        <span class="kw">double</span> distance = avoidTolls ? <span class="num">8.1</span> : <span class="num">7.3</span>;
+        <span class="kw">int</span> eta = avoidTolls ? <span class="num">21</span> : <span class="num">18</span>;
+        <span class="kw">return new</span> <span class="type">Route</span>(<span class="str">"Apple Maps"</span>, distance, eta,
+                <span class="type">List</span>.<span class="fn">of</span>(origin, <span class="str">"Central Ave"</span>, <span class="str">"Oak Blvd"</span>, destination));
+    }
+
+    @<span class="type">Override</span>
+    <span class="kw">public void</span> <span class="fn">streamTurnByTurn</span>(<span class="type">Route</span> route) {
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"[Apple MapKit] CarPlay &amp; Siri turn-by-turn started: "</span> + route.<span class="fn">getWaypoints</span>());
+    }
+
+    @<span class="type">Override</span>
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getProviderName</span>() {
+        <span class="kw">return</span> <span class="str">"Apple Maps"</span>;
+    }
+}
+
+<span class="comment">// ============================================================</span>
+<span class="comment">// 4. ABSTRACTION (Holds the "Bridge" reference to Implementor)</span>
+<span class="comment">// ============================================================</span>
+<span class="kw">abstract class</span> <span class="type">UberNavigationService</span> {
+    <span class="comment">// THE BRIDGE: Composition instead of inheritance</span>
+    <span class="kw">protected</span> <span class="type">NavigationProvider</span> navigationProvider;
+
+    <span class="kw">protected</span> <span class="fn">UberNavigationService</span>(<span class="type">NavigationProvider</span> navigationProvider) {
+        <span class="kw">if</span> (navigationProvider == <span class="kw">null</span>) {
+            <span class="kw">throw new</span> <span class="type">IllegalArgumentException</span>(<span class="str">"NavigationProvider cannot be null"</span>);
+        }
+        <span class="kw">this</span>.navigationProvider = navigationProvider;
+    }
+
+    <span class="comment">// Allows swapping the map provider dynamically at runtime!</span>
+    <span class="kw">public void</span> <span class="fn">switchNavigationProvider</span>(<span class="type">NavigationProvider</span> newProvider) {
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"&gt;&gt; Switching navigation engine from "</span>
+                + <span class="kw">this</span>.navigationProvider.<span class="fn">getProviderName</span>()
+                + <span class="str">" to "</span> + newProvider.<span class="fn">getProviderName</span>());
+        <span class="kw">this</span>.navigationProvider = newProvider;
+    }
+
+    <span class="comment">// High-level domain operation implemented by RefinedAbstractions</span>
+    <span class="kw">public abstract void</span> <span class="fn">startNavigation</span>(<span class="type">String</span> origin, <span class="type">String</span> destination);
+}
+
+<span class="comment">// ============================================================</span>
+<span class="comment">// 5. REFINED ABSTRACTIONS (Uber Rides &amp; Uber Eats)</span>
+<span class="comment">// ============================================================</span>
+<span class="kw">class</span> <span class="type">UberRidesNavigation</span> <span class="kw">extends</span> <span class="type">UberNavigationService</span> {
+    <span class="kw">private final boolean</span> isUberPool;
+
+    <span class="kw">public</span> <span class="fn">UberRidesNavigation</span>(<span class="type">NavigationProvider</span> provider, <span class="kw">boolean</span> isUberPool) {
+        <span class="kw">super</span>(provider);
+        <span class="kw">this</span>.isUberPool = isUberPool;
+    }
+
+    @<span class="type">Override</span>
+    <span class="kw">public void</span> <span class="fn">startNavigation</span>(<span class="type">String</span> pickupPoint, <span class="type">String</span> dropOffPoint) {
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"\n=== UBER RIDES TRIP ("</span> + (isUberPool ? <span class="str">"Pool"</span> : <span class="str">"Premier"</span>) + <span class="str">") ==="</span>);
+        <span class="comment">// Rides prioritizes speed (allow tolls for Premier, avoid tolls for Pool)</span>
+        <span class="kw">boolean</span> avoidTolls = isUberPool;
+        <span class="type">Route</span> route = navigationProvider.<span class="fn">computeRoute</span>(pickupPoint, dropOffPoint, avoidTolls);
+
+        <span class="kw">int</span> pickupBufferMins = isUberPool ? <span class="num">4</span> : <span class="num">2</span>;
+        <span class="kw">int</span> totalRiderEta = route.<span class="fn">getTravelMinutes</span>() + pickupBufferMins;
+
+        <span class="type">System</span>.out.<span class="fn">printf</span>(<span class="str">"[UberRides] Provider: %s | Distance: %.1f km | Rider ETA: %d mins%n"</span>,
+                route.<span class="fn">getProviderName</span>(), route.<span class="fn">getDistanceKm</span>(), totalRiderEta);
+
+        navigationProvider.<span class="fn">streamTurnByTurn</span>(route);
+    }
+}
+
+<span class="kw">class</span> <span class="type">UberEatsNavigation</span> <span class="kw">extends</span> <span class="type">UberNavigationService</span> {
+    <span class="kw">private final int</span> restaurantPrepMinutes;
+
+    <span class="kw">public</span> <span class="fn">UberEatsNavigation</span>(<span class="type">NavigationProvider</span> provider, <span class="kw">int</span> restaurantPrepMinutes) {
+        <span class="kw">super</span>(provider);
+        <span class="kw">this</span>.restaurantPrepMinutes = restaurantPrepMinutes;
+    }
+
+    @<span class="type">Override</span>
+    <span class="kw">public void</span> <span class="fn">startNavigation</span>(<span class="type">String</span> restaurant, <span class="type">String</span> customerAddress) {
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"\n=== UBER EATS DELIVERY ==="</span>);
+        <span class="comment">// Couriers on bikes/scooters avoid toll highways</span>
+        <span class="type">Route</span> route = navigationProvider.<span class="fn">computeRoute</span>(restaurant, customerAddress, <span class="kw">true</span>);
+
+        <span class="kw">int</span> foodDeliveryEta = restaurantPrepMinutes + route.<span class="fn">getTravelMinutes</span>();
+
+        <span class="type">System</span>.out.<span class="fn">printf</span>(<span class="str">"[UberEats] Provider: %s | Distance: %.1f km | Food Arrival ETA: %d mins (includes %d min prep)%n"</span>,
+                route.<span class="fn">getProviderName</span>(), route.<span class="fn">getDistanceKm</span>(), foodDeliveryEta, restaurantPrepMinutes);
+
+        navigationProvider.<span class="fn">streamTurnByTurn</span>(route);
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"[UberEats] Enabling doorstep photo proof &amp; delivery pin verification."</span>);
+    }
+}
+
+<span class="comment">// ============================================================</span>
+<span class="comment">// 6. CLIENT / DRIVER CODE</span>
+<span class="comment">// ============================================================</span>
+<span class="kw">public class</span> <span class="type">BridgePatternDemo</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">NavigationProvider</span> googleMaps = <span class="kw">new</span> <span class="type">GoogleMapsNavigator</span>();
+        <span class="type">NavigationProvider</span> appleMaps = <span class="kw">new</span> <span class="type">AppleMapsNavigator</span>();
+
+        <span class="comment">// 1. Uber Rides powered by Google Maps</span>
+        <span class="type">UberNavigationService</span> ridesApp = <span class="kw">new</span> <span class="type">UberRidesNavigation</span>(googleMaps, <span class="kw">false</span>);
+        ridesApp.<span class="fn">startNavigation</span>(<span class="str">"Indiranagar Metro"</span>, <span class="str">"Kempegowda Airport"</span>);
+
+        <span class="comment">// 2. Runtime switch: User opens Uber Rides on CarPlay with Apple Maps</span>
+        ridesApp.<span class="fn">switchNavigationProvider</span>(appleMaps);
+        ridesApp.<span class="fn">startNavigation</span>(<span class="str">"Indiranagar Metro"</span>, <span class="str">"Kempegowda Airport"</span>);
+
+        <span class="comment">// 3. Uber Eats powered by Apple Maps (or Google Maps)</span>
+        <span class="type">UberNavigationService</span> eatsApp = <span class="kw">new</span> <span class="type">UberEatsNavigation</span>(googleMaps, <span class="num">12</span>);
+        eatsApp.<span class="fn">startNavigation</span>(<span class="str">"Truffles Koramangala"</span>, <span class="str">"HSR Layout Sector 2"</span>);
+    }
+}</pre>
+      </div>
+
+      <div class="info-box tip">
+        <div class="box-title">💡 Interview Pro Tip: Look at the Interface Signatures</div>
+        <p>
+          In an interview, explicitly point out that <code>UberNavigationService</code> and <code>NavigationProvider</code> do <strong>not</strong> share the same interface. <code>UberNavigationService</code> exposes high-level business methods (<code>startNavigation</code> with UberPool / restaurant prep logic), while <code>NavigationProvider</code> exposes low-level routing primitives (<code>computeRoute</code>, <code>streamTurnByTurn</code>). That separation is the signature trait of the Bridge pattern!
+        </p>
+      </div>
+    </div>
+
+    <!-- Section 5: Real-World Examples -->
+    <div class="content-section">
+      <h2>🌍 5. Real-World Use Cases</h2>
+      <p>
+        Beyond Uber's product verticals and map providers, the Bridge pattern shows up everywhere in frameworks, SDKs, and backend architectures:
+      </p>
+
+      <ul>
+        <li>
+          <strong>1. Java JDBC (Database Drivers):</strong> <code>java.sql.Connection</code>, <code>Statement</code>, and <code>DriverManager</code> form the Abstraction used by your application, while vendor drivers (MySQL Connector/J, PostgreSQL JDBC, Oracle Driver) are the ConcreteImplementors. Your business queries stay unchanged regardless of the underlying database engine.
+        </li>
+        <li>
+          <strong>2. Cross-Platform GUI Frameworks (Windowing Systems):</strong> High-level UI abstractions like <code>Window</code> (refined into <code>DialogWindow</code>, <code>AlertWindow</code>, <code>MainWindow</code>) delegate low-level rendering primitives (<code>drawRect()</code>, <code>drawText()</code>) to a <code>PlatformRenderer</code> implementor (<code>MacOSMetalRenderer</code>, <code>WindowsDirectXRenderer</code>, <code>LinuxX11Renderer</code>).
+        </li>
+        <li>
+          <strong>3. Multi-Channel Notification Systems:</strong> Alert urgency/formatting abstractions (<code>CriticalAlert</code>, <code>MarketingDigest</code>, <code>SecurityOTP</code>) are bridged to delivery channels (<code>EmailSender</code>, <code>SmsSender</code>, <code>PushNotificationSender</code>, <code>SlackSender</code>). Any alert type can be sent over any channel without creating <code>SecurityOtpEmail</code>, <code>SecurityOtpSms</code>, etc.
+        </li>
+        <li>
+          <strong>4. Remote Controls &amp; Smart Devices (Classic GoF Example):</strong> A <code>RemoteControl</code> abstraction (refined into <code>BasicRemote</code>, <code>VoiceRemote</code> with mute/voice commands) holds a reference to a <code>Device</code> implementor (<code>SonyTV</code>, <code>LGTV</code>, <code>SonosSpeaker</code>).
+        </li>
+      </ul>
+    </div>
+
+    <!-- Section 6: Bridge vs Strategy vs Adapter -->
+    <div class="content-section">
+      <h2>🔍 6. Interview Favorite: Bridge vs. Adapter vs. Strategy</h2>
+      <p>
+        Because Bridge, Adapter, and Strategy all rely on composition and delegation, interviewers frequently ask you to distinguish them. Here is the exact breakdown:
+      </p>
+
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Aspect</th>
+            <th>Bridge (Structural)</th>
+            <th>Adapter (Structural)</th>
+            <th>Strategy (Behavioural)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Primary Intent</strong></td>
+            <td>Decouple two independent hierarchies (Abstraction &amp; Implementation) so both can grow separately.</td>
+            <td>Make two <em>already existing, incompatible</em> interfaces work together.</td>
+            <td>Make an <em>algorithm or behavior</em> interchangeable inside a single context class.</td>
+          </tr>
+          <tr>
+            <td><strong>When Applied</strong></td>
+            <td><strong>Upfront</strong> during initial system design when you foresee two dimensions of change.</td>
+            <td><strong>After the fact</strong> (retroactively) when integrating legacy code or 3rd-party SDKs.</td>
+            <td>When one class needs different ways to perform a single task (e.g., sorting, pricing, compression).</td>
+          </tr>
+          <tr>
+            <td><strong>Hierarchies Involved</strong></td>
+            <td><strong>Two</strong> independent class hierarchies (<code>Abstraction</code> subclasses + <code>Implementor</code> subclasses).</td>
+            <td>Target interface + Wrapper (Adapter) + Adaptee.</td>
+            <td>A single Context class + a family of interchangeable Strategy algorithms.</td>
+          </tr>
+          <tr>
+            <td><strong>Example</strong></td>
+            <td><code>UberRides</code> / <code>UberEats</code> bridged to <code>GoogleMaps</code> / <code>AppleMaps</code>.</td>
+            <td>Wrapping a legacy XML-based <code>MapV1</code> SDK to fit a new JSON <code>NavigationProvider</code> interface.</td>
+            <td>Selecting <code>SurgePricing</code> vs. <code>FlatPricing</code> inside <code>FareCalculator</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="info-box important">
+        <div class="box-title">🎯 Can Bridge and Adapter Work Together?</div>
+        <p>
+          <strong>Yes!</strong> In real systems like Uber, you design the <strong>Bridge</strong> upfront (<code>UberNavigationService</code> → <code>NavigationProvider</code>). When integrating the actual third-party Google Maps SDK or Apple MapKit SDK whose method names don't match <code>NavigationProvider</code>, your <code>GoogleMapsNavigator</code> class acts as an <strong>Adapter</strong> inside the Bridge's ConcreteImplementor slot!
+        </p>
+      </div>
+    </div>
+
+    <!-- Section 7: When to Use / When NOT to Use -->
+    <div class="content-section">
+      <h2>🧭 7. When to Use &amp; When NOT to Use</h2>
+
+      <div class="info-box tip">
+        <div class="box-title">✅ When to Use the Bridge Pattern</div>
+        <p>
+          • You have a monolithic class (or hierarchy) that varies along <strong>two or more orthogonal dimensions</strong> (e.g., Product Type × Map Provider, UI Component × OS Platform, Report Type × Export Format).<br>
+          • You want to avoid a permanent compile-time binding between an abstraction and its implementation so implementations can be <strong>switched at runtime</strong>.<br>
+          • You want changes in the low-level implementation (e.g., upgrading Map SDKs) to have <strong>zero impact</strong> on high-level client/business code.<br>
+          • Different teams own the two sides (e.g., Product team builds Uber Eats features while Core Platform team maintains Map integrations).
+        </p>
+      </div>
+
+      <div class="info-box warning">
+        <div class="box-title">🚫 When NOT to Use the Bridge Pattern</div>
+        <p>
+          • There is only <strong>one dimension of variation</strong> (just use a simple interface + Strategy or regular inheritance).<br>
+          • The abstraction and implementation are tightly bound by nature and will never vary independently (Bridge adds unnecessary extra interfaces and indirection).<br>
+          • Performance is ultra-critical in a tight inner loop where virtual method dispatch across layers is unacceptable (rare in typical enterprise LLD, but worth noting).<br>
+          • You are trying to retrofit an incompatible third-party library into an existing single class—use <strong>Adapter</strong> instead.
+        </p>
+      </div>
+    </div>
+
+    <!-- Section 8: Interview Flashcards -->
+    <div class="content-section">
+      <h2>🧠 8. Common Interview Questions (Click to Reveal)</h2>
+      <p>Test your understanding before your LLD round. Click each card to reveal the interview-ready answer.</p>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q1: How does the Bridge pattern reduce class count from M × N to M + N?</div>
+          <div class="answer">
+            With inheritance, <strong>M</strong> product variations (e.g., Uber Rides, Uber Eats, Uber Freight) and <strong>N</strong> map implementations (Google Maps, Apple Maps, Mapbox) force you to create a subclass for every pair: <code>M × N = 9</code> classes. With Bridge, the M abstractions live in one hierarchy and the N implementations live in another, connected by a single composition reference. Total classes = <code>M + N = 6</code> (plus 1 implementor interface).
+          </div>
+          <div class="hint">Click to reveal</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q2: Bridge and Strategy have almost identical UML diagrams (Context/Abstraction holding an interface). How do you tell them apart in an interview?</div>
+          <div class="answer">
+            Focus on <strong>intent and hierarchy depth</strong>:<br>
+            1) <strong>Strategy</strong> usually has <em>one</em> Context class that delegates a single interchangeable algorithm (e.g., <code>PaymentContext</code> → <code>PaymentStrategy</code>).<br>
+            2) <strong>Bridge</strong> explicitly supports <em>two</em> independent, extensible hierarchies: multiple <code>RefinedAbstractions</code> (e.g., <code>UberRides</code>, <code>UberEats</code>) AND multiple <code>ConcreteImplementors</code> (e.g., <code>GoogleMaps</code>, <code>AppleMaps</code>), decoupling domain structure from platform/implementation details.
+          </div>
+          <div class="hint">Click to reveal</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q3: Which SOLID principles does the Bridge pattern directly uphold?</div>
+          <div class="answer">
+            • <strong>Single Responsibility Principle (SRP):</strong> High-level business workflow lives in Abstraction; low-level platform/API logic lives in Implementor.<br>
+            • <strong>Open/Closed Principle (OCP):</strong> You can introduce new RefinedAbstractions or new ConcreteImplementors without modifying existing code.<br>
+            • <strong>Dependency Inversion Principle (DIP):</strong> High-level Abstraction depends on the <code>Implementor</code> interface, not concrete classes like <code>GoogleMapsNavigator</code>.
+          </div>
+          <div class="hint">Click to reveal</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Recap -->
+    <div class="recap-box">
+      <h3>🔑 Quick Recap</h3>
+      <ul>
+        <li><strong>Core Intent:</strong> Decouple an <em>Abstraction</em> from its <em>Implementation</em> so both hierarchies can vary independently.</li>
+        <li><strong>Uber Mental Model:</strong> <code>UberNavigationService</code> (<code>UberRides</code>, <code>UberEats</code>) holds a reference to <code>NavigationProvider</code> (<code>GoogleMaps</code>, <code>AppleMaps</code>).</li>
+        <li><strong>Key Benefit:</strong> Eliminates <code>M × N</code> Cartesian class explosion and turns it into <code>M + N</code> classes using <em>Composition over Inheritance</em>.</li>
+        <li><strong>Runtime Power:</strong> Allows swapping the underlying implementation (e.g., Google Maps → Apple Maps) dynamically at runtime.</li>
+        <li><strong>Design Timing:</strong> Bridge is planned <em>upfront</em> for two independent axes of change; Adapter is applied <em>retroactively</em> to fix incompatible interfaces.</li>
+      </ul>
+    </div>
+
+    <!-- Navigation Buttons -->
+    <div class="detail-nav">
+      <a href="decorator.html" class="nav-btn prev">
+        <span class="nav-label">← Previous</span>
+        <span class="nav-title">Decorator Pattern</span>
+      </a>
+      <a href="composite.html" class="nav-btn next">
+        <span class="nav-label">Next →</span>
+        <span class="nav-title">Composite Pattern</span>
+      </a>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <p>LLD Revision Hub — Built from your notes 📚 | Last updated: November 2026</p>
+  </div>
+
+  <script src="../js/app.js"></script>
+  <script src="../js/audio-player.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>

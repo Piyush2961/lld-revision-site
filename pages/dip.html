@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dependency Inversion Principle (DIP) — LLD Revision Hub</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" type="image/png" href="../icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#e94560">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="LLD Hub">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-content">
+      <a href="../index.html" class="nav-logo">
+        <span class="logo-icon">⚙️</span>
+        <span>LLD Hub</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="../index.html#solid" class="active">SOLID</a></li>
+        <li><a href="../index.html#creational">Creational</a></li>
+        <li><a href="../index.html#structural">Structural</a></li>
+        <li><a href="../index.html#behavioural">Behavioural</a></li>
+        <li><a href="../index.html#uml">UML</a></li>
+      </ul>
+      <button class="mobile-toggle">☰</button>
+    </div>
+  </nav>
+
+  <!-- Main Detail Content -->
+  <div class="detail-page">
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+      <a href="../index.html">Home</a>
+      <span class="separator">&gt;</span>
+      <a href="../index.html#solid">SOLID Principles</a>
+      <span class="separator">&gt;</span>
+      <span class="current">Dependency Inversion Principle (DIP)</span>
+    </div>
+
+    <!-- Detail Hero -->
+    <div class="detail-hero">
+      <span class="category-badge solid" style="background: rgba(243, 156, 18, 0.15); color: var(--solid);">SOLID Principles</span>
+      <h1>D — Dependency Inversion Principle (DIP)</h1>
+      <p class="subtitle">
+        Achieve <strong>loose coupling</strong> by ensuring high-level business logic does not depend directly on low-level implementation details — introduce an <strong>abstract layer (interface)</strong> in between so both depend on abstractions.
+      </p>
+    </div>
+
+    <!-- Section 1: What & Why -->
+    <div class="content-section">
+      <h2>📌 1. What is the Dependency Inversion Principle &amp; Why Does It Exist?</h2>
+      <p>
+        The <strong>Dependency Inversion Principle (DIP)</strong> is the <strong>"D"</strong> in SOLID, introduced by Robert C. Martin (Uncle Bob). It directly addresses how modules in a software system should depend on one another so that changes in infrastructure or low-level details don't break core business logic.
+      </p>
+
+      <div class="info-box note">
+        <div class="box-title">📖 Formal Two-Part Definition (Robert C. Martin)</div>
+        <p>
+          <strong>1.</strong> High-level modules should not import anything from low-level modules. <strong>Both should depend on abstractions</strong> (e.g., interfaces or abstract classes).<br>
+          <strong>2.</strong> Abstractions should not depend on details. <strong>Details (concrete implementations) should depend on abstractions.</strong>
+        </p>
+      </div>
+
+      <h3>Understanding "High-Level" vs "Low-Level" Modules</h3>
+      <ul>
+        <li><strong>High-Level Modules (Policy / Business Logic):</strong> Contain the core rules, workflows, and identity of your application — e.g., <code>OrderCheckoutService</code>, <code>PayrollCalculator</code>, <code>NotificationManager</code>. They define <em>what</em> the system does.</li>
+        <li><strong>Low-Level Modules (Details / Infrastructure):</strong> Contain concrete, replaceable mechanisms that execute specific tasks — e.g., <code>MySQLOrderRepository</code>, <code>StripePaymentClient</code>, <code>SmtpEmailSender</code>, <code>RedisCache</code>. They define <em>how</em> a task is carried out.</li>
+      </ul>
+
+      <h3>What Problem Does DIP Solve?</h3>
+      <p>
+        In traditional procedural or naive OOP design, high-level modules directly instantiate and call low-level concrete classes (e.g., <code>new MySQLDatabase()</code> inside <code>OrderService</code>). This creates four severe architectural problems:
+      </p>
+      <ul>
+        <li><strong>Tight Coupling &amp; Ripple Effects:</strong> If you switch from MySQL to PostgreSQL, or from SendGrid to AWS SES, you are forced to modify and recompile your core business service.</li>
+        <li><strong>Impossible Unit Testing:</strong> You cannot test <code>OrderService</code> in isolation without spinning up a real MySQL database or sending real emails/charges.</li>
+        <li><strong>Inverted Risk Profile:</strong> Volatile, frequently changing infrastructure details dictate changes in your stable, high-value business logic.</li>
+        <li><strong>Blocked Parallel Development:</strong> Backend teams working on business rules are blocked until low-level APIs or database drivers are finished.</li>
+      </ul>
+
+      <div class="info-box important">
+        <div class="box-title">⚠️ Crucial Clarification: Why "Inversion"?</div>
+        <p>
+          In classic layered architecture, dependencies flow <strong>top-down</strong>: Business Layer &rarr; Data Access Layer &rarr; Database Driver. With DIP, we <strong>invert the source-code dependency arrow</strong>: the low-level implementation now points <em>upward</em> to implement an interface defined for (and owned by) the high-level module. Runtime control still flows top-down, but compile-time dependency points inward toward the abstraction!
+        </p>
+      </div>
+    </div>
+
+    <!-- Section 2: How It Works -->
+    <div class="content-section">
+      <h2>⚙️ 2. How It Works: Step-by-Step Mechanics</h2>
+      <p>
+        Applying DIP is a clean, repeatable 4-step architectural transformation:
+      </p>
+      <ol>
+        <li><strong>Identify the Policy &amp; the Detail:</strong> Separate what the module orchestrates (high-level policy) from how external I/O or mechanics work (low-level detail).</li>
+        <li><strong>Define an Abstraction Layer (Interface):</strong> Create a clean interface representing the capability the high-level module needs (e.g., <code>PaymentGateway</code>, <code>OrderRepository</code>). Crucially, this interface is shaped by the <em>high-level module's needs</em>, not the low-level library's quirks.</li>
+        <li><strong>Make Both Sides Depend on the Interface:</strong>
+          <ul>
+            <li>The high-level module holds a reference to the interface (not the concrete class) and never calls <code>new ConcreteImpl()</code> internally.</li>
+            <li>The low-level module implements that interface (<code>class StripeGateway implements PaymentGateway</code>).</li>
+          </ul>
+        </li>
+        <li><strong>Wire Dependencies Externally (Composition Root):</strong> Pass the concrete implementation into the high-level module at startup or construction time using <strong>Dependency Injection</strong> (typically constructor injection).</li>
+      </ol>
+
+      <div class="diagram-box">
+        <div class="diagram-content" style="display: inline-block; text-align: left; max-width: 100%; overflow-x: auto;">
+WITHOUT DIP (Traditional Tight Coupling)
+==========================================================================
+
+  +------------------------+          depends on           +--------------------------+
+  |   OrderService         | ----------------------------&gt; |   MySQLOrderRepository   |
+  |  (High-Level Policy)   |                               |   (Low-Level Detail)     |
+  +------------------------+                               +--------------------------+
+             |                                                           |
+             |  "new MySQLOrderRepository()"                             v
+             |  High-level code breaks if DB changes!              [ MySQL DB ]
+
+
+WITH DIP (Dependency Inversion via Abstract Layer)
+==========================================================================
+
+  +------------------------+     depends on      +------------------------------+
+  |   OrderService         | ------------------&gt; |  &lt;&lt;interface&gt;&gt;               |
+  |  (High-Level Policy)   |                     |  OrderRepository             |
+  +------------------------+                     +------------------------------+
+                                                               ^
+                                                               | implements
+                                        +----------------------+----------------------+
+                                        |                                             |
+                         +------------------------------+              +------------------------------+
+                         |   MySQLOrderRepository       |              |   InMemoryOrderRepository    |
+                         |   (Low-Level Detail)         |              |   (Low-Level Test Double)    |
+                         +------------------------------+              +------------------------------+
+
+  Compile-time Dependency Arrow:  OrderService  ---&gt;  OrderRepository  &lt;---  MySQLOrderRepository
+  Runtime Execution Flow:         OrderService  ===&gt;  calls methods on  ===&gt;  MySQLOrderRepository
+        </div>
+        <div class="diagram-label">Figure 1: Notice how the dependency arrow from the low-level module is INVERTED to point toward the abstraction.</div>
+      </div>
+
+      <div class="diagram-box">
+        <div class="diagram-content" style="display: inline-block; text-align: left; max-width: 100%; overflow-x: auto;">
+PACKAGE / ARCHITECTURAL BOUNDARY VIEW
+==========================================================================
+
+  [ Core Domain / Business Package ]         |   [ Infrastructure Package ]
+                                             |
+  +-------------------+                      |
+  | CheckoutService   |                      |
+  +-------------------+                      |
+           |                                 |
+           v                                 |
+  +-------------------+    &lt;--- Boundary --- |   +------------------------+
+  | &lt;&lt;interface&gt;&gt;     | &lt;======================= | StripePaymentGateway   |
+  | PaymentGateway    |      implements      |   +------------------------+
+  +-------------------+                      |   +------------------------+
+  | &lt;&lt;interface&gt;&gt;     | &lt;======================= | SendGridNotifier       |
+  | Notifier          |      implements      |   +------------------------+
+  +-------------------+                      |
+
+  Rule of Thumb: No arrow is allowed to cross the boundary pointing RIGHT (to details).
+  Every arrow crossing the boundary must point LEFT (toward domain abstractions).
+        </div>
+        <div class="diagram-label">Figure 2: Architectural boundary in Clean / Hexagonal Architecture — details plug into core domain interfaces.</div>
+      </div>
+    </div>
+
+    <!-- Section 3: Bad vs Good Approach -->
+    <div class="content-section">
+      <h2>⚖️ 3. Bad vs. Good Approach</h2>
+      <p>
+        Let's examine a classic LLD interview scenario: a <strong>Notification Service</strong> that sends alerts when an order is placed. Notice how a tiny design choice determines whether your system scales cleanly or turns rigid.
+      </p>
+
+      <h3>❌ The Bad Way: Tight Coupling to Concrete Low-Level Classes</h3>
+      <p>
+        Here, <code>NotificationService</code> directly creates and depends on <code>EmailClient</code> and <code>SmsClient</code>. Adding Push Notifications or WhatsApp alerts forces you to edit <code>NotificationService</code> (violating both <strong>DIP</strong> and <strong>OCP</strong>), and unit tests will accidentally trigger real emails!
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Bad (Violates DIP)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="comment">// Low-level concrete classes</span>
+<span class="kw">class</span> <span class="type">EmailClient</span> {
+    <span class="kw">public void</span> <span class="fn">sendEmail</span>(<span class="type">String</span> to, <span class="type">String</span> body) {
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"Connecting to SMTP... Email to "</span> + to + <span class="str">": "</span> + body);
+    }
+}
+
+<span class="kw">class</span> <span class="type">SmsClient</span> {
+    <span class="kw">public void</span> <span class="fn">sendSms</span>(<span class="type">String</span> phone, <span class="type">String</span> text) {
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"Calling Twilio API... SMS to "</span> + phone + <span class="str">": "</span> + text);
+    }
+}
+
+<span class="comment">// High-level module tightly coupled to concrete implementations!</span>
+<span class="kw">class</span> <span class="type">BadNotificationService</span> {
+    <span class="kw">private final</span> <span class="type">EmailClient</span> emailClient = <span class="kw">new</span> <span class="type">EmailClient</span>(); <span class="comment">// Hardcoded!</span>
+    <span class="kw">private final</span> <span class="type">SmsClient</span> smsClient = <span class="kw">new</span> <span class="type">SmsClient</span>();       <span class="comment">// Hardcoded!</span>
+
+    <span class="kw">public void</span> <span class="fn">notifyUser</span>(<span class="type">String</span> recipient, <span class="type">String</span> message, <span class="type">String</span> channel) {
+        <span class="kw">if</span> (<span class="str">"EMAIL"</span>.<span class="fn">equals</span>(channel)) {
+            emailClient.<span class="fn">sendEmail</span>(recipient, message);
+        } <span class="kw">else if</span> (<span class="str">"SMS"</span>.<span class="fn">equals</span>(channel)) {
+            smsClient.<span class="fn">sendSms</span>(recipient, message);
+        }
+        <span class="comment">// Want to add Slack or Push? Must modify this class!</span>
+        <span class="comment">// Want to unit test without SMTP/Twilio? Impossible!</span>
+    }
+}</pre>
+      </div>
+
+      <h3>✅ The Good Way: Abstract Layer in Between (DIP Compliant)</h3>
+      <p>
+        Now we introduce a <code>MessageChannel</code> interface. <code>NotificationService</code> depends <strong>only</strong> on <code>MessageChannel</code>. Concrete senders (<code>EmailChannel</code>, <code>SmsChannel</code>, <code>SlackChannel</code>) depend on the same interface and are injected from outside.
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Good (Follows DIP)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="comment">// 1. Abstract layer owned by the high-level domain</span>
+<span class="kw">interface</span> <span class="type">MessageChannel</span> {
+    <span class="kw">void</span> <span class="fn">send</span>(<span class="type">String</span> recipient, <span class="type">String</span> message);
+}
+
+<span class="comment">// 2. Low-level details depend on the abstraction</span>
+<span class="kw">class</span> <span class="type">EmailChannel</span> <span class="kw">implements</span> <span class="type">MessageChannel</span> {
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">send</span>(<span class="type">String</span> recipient, <span class="type">String</span> message) {
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"[SMTP Email] To: "</span> + recipient + <span class="str">" | "</span> + message);
+    }
+}
+
+<span class="kw">class</span> <span class="type">SmsChannel</span> <span class="kw">implements</span> <span class="type">MessageChannel</span> {
+    <span class="kw">@Override</span>
+    <span class="fn">public void</span> <span class="fn">send</span>(<span class="type">String</span> recipient, <span class="type">String</span> message) {
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"[Twilio SMS] To: "</span> + recipient + <span class="str">" | "</span> + message);
+    }
+}
+
+<span class="kw">class</span> <span class="type">PushChannel</span> <span class="kw">implements</span> <span class="type">MessageChannel</span> {
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">send</span>(<span class="type">String</span> recipient, <span class="type">String</span> message) {
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"[FCM Push] To: "</span> + recipient + <span class="str">" | "</span> + message);
+    }
+}
+
+<span class="comment">// 3. High-level module depends ONLY on the interface</span>
+<span class="kw">class</span> <span class="type">NotificationService</span> {
+    <span class="kw">private final</span> <span class="type">MessageChannel</span> channel;
+
+    <span class="comment">// Dependency injected via constructor</span>
+    <span class="kw">public</span> <span class="fn">NotificationService</span>(<span class="type">MessageChannel</span> channel) {
+        <span class="kw">this</span>.channel = channel;
+    }
+
+    <span class="kw">public void</span> <span class="fn">notifyUser</span>(<span class="type">String</span> recipient, <span class="type">String</span> message) {
+        <span class="comment">// Business rules: validation, formatting, auditing...</span>
+        <span class="kw">if</span> (message == <span class="kw">null</span> || message.<span class="fn">isBlank</span>()) {
+            <span class="kw">throw new</span> <span class="type">IllegalArgumentException</span>(<span class="str">"Message cannot be empty"</span>);
+        }
+        channel.<span class="fn">send</span>(recipient, message);
+    }
+}</pre>
+      </div>
+
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Dimension</th>
+            <th>Without DIP (Tight Coupling)</th>
+            <th>With DIP (Loose Coupling)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Dependency Direction</strong></td>
+            <td>High-level &rarr; Low-level concrete class</td>
+            <td>High-level &rarr; Interface &larr; Low-level concrete class</td>
+          </tr>
+          <tr>
+            <td><strong>Object Creation</strong></td>
+            <td>Instantiated inside high-level class via <code>new</code></td>
+            <td>Injected from outside (Constructor / DI Container)</td>
+          </tr>
+          <tr>
+            <td><strong>Adding New Provider</strong></td>
+            <td>Modify high-level class &amp; add <code>if/else</code> branches</td>
+            <td>Create new class implementing interface; zero changes to core</td>
+          </tr>
+          <tr>
+            <td><strong>Unit Testing</strong></td>
+            <td>Slow, brittle; hits real DB/network/API</td>
+            <td>Fast, deterministic; pass fake/mock implementation</td>
+          </tr>
+          <tr>
+            <td><strong>Compile-Time Coupling</strong></td>
+            <td>Core module must import low-level vendor SDKs</td>
+            <td>Core module only imports its own domain interfaces</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Section 4: Complete Working Interview-Ready Java Example -->
+    <div class="content-section">
+      <h2>💻 4. Complete Working Java Example: E-Commerce Order Checkout</h2>
+      <p>
+        In an LLD interview, you'll often design systems like an E-Commerce Checkout, Ride-Hailing App, or Parking Lot. Below is a complete, runnable Java implementation of an <strong>Order Checkout Pipeline</strong> demonstrating DIP across <strong>two</strong> boundaries: payment processing (<code>PaymentGateway</code>) and persistence (<code>OrderRepository</code>).
+      </p>
+      <p>
+        Notice how <code>CheckoutService</code> contains rich business logic (order validation, pricing, status transitions) without knowing whether payments go through Stripe or Razorpay, or whether orders are saved in PostgreSQL or an in-memory map during tests.
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Complete Runnable DIP Example</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">import</span> java.util.ArrayList;
+<span class="kw">import</span> java.util.HashMap;
+<span class="kw">import</span> java.util.List;
+<span class="kw">import</span> java.util.Map;
+<span class="kw">import</span> java.util.Objects;
+<span class="kw">import</span> java.util.Optional;
+<span class="kw">import</span> java.util.UUID;
+
+<span class="comment">// ============================================================================</span>
+<span class="comment">// 1. DOMAIN MODELS (Core Business Entities)</span>
+<span class="comment">// ============================================================================</span>
+<span class="kw">enum</span> <span class="type">OrderStatus</span> { PENDING, PAID, FAILED }
+
+<span class="kw">class</span> <span class="type">OrderItem</span> {
+    <span class="kw">private final</span> <span class="type">String</span> productName;
+    <span class="kw">private final int</span> quantity;
+    <span class="kw">private final double</span> unitPrice;
+
+    <span class="kw">public</span> <span class="fn">OrderItem</span>(<span class="type">String</span> productName, <span class="kw">int</span> quantity, <span class="kw">double</span> unitPrice) {
+        <span class="kw">this</span>.productName = productName;
+        <span class="kw">this</span>.quantity = quantity;
+        <span class="kw">this</span>.unitPrice = unitPrice;
+    }
+
+    <span class="kw">public double</span> <span class="fn">subtotal</span>() { <span class="kw">return</span> quantity * unitPrice; }
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getProductName</span>() { <span class="kw">return</span> productName; }
+}
+
+<span class="kw">class</span> <span class="type">Order</span> {
+    <span class="kw">private final</span> <span class="type">String</span> id;
+    <span class="kw">private final</span> <span class="type">String</span> customerId;
+    <span class="kw">private final</span> <span class="type">List</span>&lt;<span class="type">OrderItem</span>&gt; items;
+    <span class="kw">private</span> <span class="type">OrderStatus</span> status;
+
+    <span class="kw">public</span> <span class="fn">Order</span>(<span class="type">String</span> customerId, <span class="type">List</span>&lt;<span class="type">OrderItem</span>&gt; items) {
+        <span class="kw">this</span>.id = <span class="type">UUID</span>.<span class="fn">randomUUID</span>().<span class="fn">toString</span>().<span class="fn">substring</span>(<span class="num">0</span>, <span class="num">8</span>);
+        <span class="kw">this</span>.customerId = customerId;
+        <span class="kw">this</span>.items = <span class="kw">new</span> <span class="type">ArrayList</span>&lt;&gt;(items);
+        <span class="kw">this</span>.status = <span class="type">OrderStatus</span>.PENDING;
+    }
+
+    <span class="kw">public double</span> <span class="fn">calculateTotal</span>() {
+        <span class="kw">return</span> items.<span class="fn">stream</span>().<span class="fn">mapToDouble</span>(<span class="type">OrderItem</span>::subtotal).<span class="fn">sum</span>();
+    }
+
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getId</span>() { <span class="kw">return</span> id; }
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getCustomerId</span>() { <span class="kw">return</span> customerId; }
+    <span class="kw">public</span> <span class="type">OrderStatus</span> <span class="fn">getStatus</span>() { <span class="kw">return</span> status; }
+    <span class="kw">public void</span> <span class="fn">markPaid</span>() { <span class="kw">this</span>.status = <span class="type">OrderStatus</span>.PAID; }
+    <span class="kw">public void</span> <span class="fn">markFailed</span>() { <span class="kw">this</span>.status = <span class="type">OrderStatus</span>.FAILED; }
+}
+
+<span class="comment">// ============================================================================</span>
+<span class="comment">// 2. ABSTRACTIONS (Owned by the High-Level Business Layer!)</span>
+<span class="comment">// ============================================================================</span>
+<span class="kw">interface</span> <span class="type">PaymentGateway</span> {
+    <span class="kw">boolean</span> <span class="fn">charge</span>(<span class="type">String</span> customerId, <span class="kw">double</span> amount);
+}
+
+<span class="kw">interface</span> <span class="type">OrderRepository</span> {
+    <span class="kw">void</span> <span class="fn">save</span>(<span class="type">Order</span> order);
+    <span class="type">Optional</span>&lt;<span class="type">Order</span>&gt; <span class="fn">findById</span>(<span class="type">String</span> orderId);
+}
+
+<span class="comment">// ============================================================================</span>
+<span class="comment">// 3. HIGH-LEVEL MODULE (Zero dependency on Stripe, Razorpay, or Postgres)</span>
+<span class="comment">// ============================================================================</span>
+<span class="kw">class</span> <span class="type">CheckoutService</span> {
+    <span class="kw">private final</span> <span class="type">PaymentGateway</span> paymentGateway;
+    <span class="kw">private final</span> <span class="type">OrderRepository</span> orderRepository;
+
+    <span class="comment">// Constructor Injection guarantees CheckoutService always has valid dependencies</span>
+    <span class="kw">public</span> <span class="fn">CheckoutService</span>(<span class="type">PaymentGateway</span> paymentGateway, <span class="type">OrderRepository</span> orderRepository) {
+        <span class="kw">this</span>.paymentGateway = <span class="type">Objects</span>.<span class="fn">requireNonNull</span>(paymentGateway);
+        <span class="kw">this</span>.orderRepository = <span class="type">Objects</span>.<span class="fn">requireNonNull</span>(orderRepository);
+    }
+
+    <span class="kw">public</span> <span class="type">Order</span> <span class="fn">checkout</span>(<span class="type">String</span> customerId, <span class="type">List</span>&lt;<span class="type">OrderItem</span>&gt; items) {
+        <span class="kw">if</span> (items == <span class="kw">null</span> || items.<span class="fn">isEmpty</span>()) {
+            <span class="kw">throw new</span> <span class="type">IllegalArgumentException</span>(<span class="str">"Cannot checkout an empty cart."</span>);
+        }
+
+        <span class="type">Order</span> order = <span class="kw">new</span> <span class="type">Order</span>(customerId, items);
+        <span class="kw">double</span> total = order.<span class="fn">calculateTotal</span>();
+
+        <span class="kw">boolean</span> paymentSucceeded = paymentGateway.<span class="fn">charge</span>(customerId, total);
+        <span class="kw">if</span> (paymentSucceeded) {
+            order.<span class="fn">markPaid</span>();
+        } <span class="kw">else</span> {
+            order.<span class="fn">markFailed</span>();
+        }
+
+        orderRepository.<span class="fn">save</span>(order);
+        <span class="kw">return</span> order;
+    }
+}
+
+<span class="comment">// ============================================================================</span>
+<span class="comment">// 4. LOW-LEVEL MODULES (Details depend on Abstractions)</span>
+<span class="comment">// ============================================================================</span>
+<span class="kw">class</span> <span class="type">StripePaymentGateway</span> <span class="kw">implements</span> <span class="type">PaymentGateway</span> {
+    <span class="kw">@Override</span>
+    <span class="kw">public boolean</span> <span class="fn">charge</span>(<span class="type">String</span> customerId, <span class="kw">double</span> amount) {
+        <span class="type">System</span>.out.<span class="fn">printf</span>(<span class="str">"[Stripe] Charging customer %s amount $%.2f%n"</span>, customerId, amount);
+        <span class="kw">return true</span>; <span class="comment">// Simulated Stripe API success</span>
+    }
+}
+
+<span class="kw">class</span> <span class="type">RazorpayPaymentGateway</span> <span class="kw">implements</span> <span class="type">PaymentGateway</span> {
+    <span class="kw">@Override</span>
+    <span class="kw">public boolean</span> <span class="fn">charge</span>(<span class="type">String</span> customerId, <span class="kw">double</span> amount) {
+        <span class="type">System</span>.out.<span class="fn">printf</span>(<span class="str">"[Razorpay] Processing UPI/Card for %s: $%.2f%n"</span>, customerId, amount);
+        <span class="kw">return true</span>;
+    }
+}
+
+<span class="kw">class</span> <span class="type">PostgresOrderRepository</span> <span class="kw">implements</span> <span class="type">OrderRepository</span> {
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">save</span>(<span class="type">Order</span> order) {
+        <span class="type">System</span>.out.<span class="fn">printf</span>(<span class="str">"[Postgres] INSERT INTO orders (id=%s, status=%s)%n"</span>,
+                order.<span class="fn">getId</span>(), order.<span class="fn">getStatus</span>());
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public</span> <span class="type">Optional</span>&lt;<span class="type">Order</span>&gt; <span class="fn">findById</span>(<span class="type">String</span> orderId) {
+        <span class="type">System</span>.out.<span class="fn">printf</span>(<span class="str">"[Postgres] SELECT * FROM orders WHERE id=%s%n"</span>, orderId);
+        <span class="kw">return</span> <span class="type">Optional</span>.<span class="fn">empty</span>();
+    }
+}
+
+<span class="comment">// Fast in-memory test double — zero database setup needed!</span>
+<span class="kw">class</span> <span class="type">InMemoryOrderRepository</span> <span class="kw">implements</span> <span class="type">OrderRepository</span> {
+    <span class="kw">private final</span> <span class="type">Map</span>&lt;<span class="type">String</span>, <span class="type">Order</span>&gt; store = <span class="kw">new</span> <span class="type">HashMap</span>&lt;&gt;();
+
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">save</span>(<span class="type">Order</span> order) {
+        store.<span class="fn">put</span>(order.<span class="fn">getId</span>(), order);
+        <span class="type">System</span>.out.<span class="fn">printf</span>(<span class="str">"[InMemory] Saved order %s (%s)%n"</span>, order.<span class="fn">getId</span>(), order.<span class="fn">getStatus</span>());
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public</span> <span class="type">Optional</span>&lt;<span class="type">Order</span>&gt; <span class="fn">findById</span>(<span class="type">String</span> orderId) {
+        <span class="kw">return</span> <span class="type">Optional</span>.<span class="fn">ofNullable</span>(store.<span class="fn">get</span>(orderId));
+    }
+}
+
+<span class="comment">// ============================================================================</span>
+<span class="comment">// 5. COMPOSITION ROOT (Wires concrete implementations at application edge)</span>
+<span class="comment">// ============================================================================</span>
+<span class="kw">public class</span> <span class="type">DipDemo</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">List</span>&lt;<span class="type">OrderItem</span>&gt; cart = <span class="type">List</span>.<span class="fn">of</span>(
+            <span class="kw">new</span> <span class="type">OrderItem</span>(<span class="str">"Mechanical Keyboard"</span>, <span class="num">1</span>, <span class="num">120.00</span>),
+            <span class="kw">new</span> <span class="type">OrderItem</span>(<span class="str">"USB-C Hub"</span>, <span class="num">2</span>, <span class="num">25.00</span>)
+        );
+
+        <span class="comment">// Production wiring: Stripe + Postgres</span>
+        <span class="type">CheckoutService</span> prodCheckout = <span class="kw">new</span> <span class="type">CheckoutService</span>(
+            <span class="kw">new</span> <span class="type">StripePaymentGateway</span>(),
+            <span class="kw">new</span> <span class="type">PostgresOrderRepository</span>()
+        );
+        <span class="type">Order</span> prodOrder = prodCheckout.<span class="fn">checkout</span>(<span class="str">"cust-101"</span>, cart);
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"Prod Order ID: "</span> + prodOrder.<span class="fn">getId</span>() + <span class="str">" -&gt; "</span> + prodOrder.<span class="fn">getStatus</span>());
+
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"---"</span>);
+
+        <span class="comment">// Swapping providers / Test wiring: Razorpay + InMemory (zero changes to CheckoutService!)</span>
+        <span class="type">CheckoutService</span> testCheckout = <span class="kw">new</span> <span class="type">CheckoutService</span>(
+            <span class="kw">new</span> <span class="type">RazorpayPaymentGateway</span>(),
+            <span class="kw">new</span> <span class="type">InMemoryOrderRepository</span>()
+        );
+        <span class="type">Order</span> testOrder = testCheckout.<span class="fn">checkout</span>(<span class="str">"cust-202"</span>, cart);
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"Test Order ID: "</span> + testOrder.<span class="fn">getId</span>() + <span class="str">" -&gt; "</span> + testOrder.<span class="fn">getStatus</span>());
+    }
+}</pre>
+      </div>
+    </div>
+
+    <!-- Section 5: DIP vs DI vs IoC -->
+    <div class="content-section">
+      <h2>🔍 5. Interview Must-Know: DIP vs. DI vs. IoC</h2>
+      <p>
+        Candidates frequently confuse these three terms. Being able to distinguish them cleanly in 30 seconds signals senior-level clarity:
+      </p>
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Concept</th>
+            <th>What It Is</th>
+            <th>Role in Architecture</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>DIP</strong><br>(Dependency Inversion Principle)</td>
+            <td>A <strong>design principle</strong></td>
+            <td>Says <em>what</em> the dependency structure should look like: high-level &amp; low-level modules must both depend on abstractions.</td>
+          </tr>
+          <tr>
+            <td><strong>DI</strong><br>(Dependency Injection)</td>
+            <td>A <strong>design pattern / technique</strong></td>
+            <td>Says <em>how</em> to supply dependencies to a class (via constructor, setter, or method) instead of creating them with <code>new</code> inside the class.</td>
+          </tr>
+          <tr>
+            <td><strong>IoC</strong><br>(Inversion of Control)</td>
+            <td>A broader <strong>architectural principle</strong></td>
+            <td>Transfers control of object creation and lifecycle from your code to a framework/container (e.g., Spring's <code>ApplicationContext</code>).</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="info-box tip">
+        <div class="box-title">💡 Memory Hook</div>
+        <p>
+          <strong>DIP</strong> defines the <em>shape</em> (depend on interfaces). <strong>DI</strong> is the <em>wiring mechanism</em> (pass dependencies via constructor). <strong>IoC Container</strong> (like Spring) <em>automates DI</em> across the entire app. Note: You can practice DI without DIP (injecting a concrete class), and you can practice DIP manually without an IoC framework!
+        </p>
+      </div>
+    </div>
+
+    <!-- Section 6: Real-World Examples -->
+    <div class="content-section">
+      <h2>🌍 6. Real-World Examples of DIP in Action</h2>
+      <ul>
+        <li>
+          <strong>1. Java Database Connectivity (JDBC):</strong> Your Java application depends only on standard <code>java.sql.Connection</code>, <code>PreparedStatement</code>, and <code>ResultSet</code> interfaces. Database vendors (MySQL, PostgreSQL, Oracle) implement those interfaces in their driver JARs. You can swap databases by changing a connection string and driver dependency without rewriting query logic.
+        </li>
+        <li>
+          <strong>2. SLF4J Logging Facade:</strong> Libraries and enterprise services code against SLF4J's <code>Logger</code> interface (<code>LoggerFactory.getLogger(...)</code>). At runtime, the deployment team can plug in Logback, Log4j2, or <code>java.util.logging</code> without modifying a single line of application code.
+        </li>
+        <li>
+          <strong>3. Spring Framework &amp; Constructor Injection:</strong> In Spring Boot, a <code>@Service</code> class declares <code>private final UserRepository userRepo;</code> (an interface). Spring Data generates and injects the concrete repository proxy at startup, making business services cleanly decoupled from JPA/Hibernate internals.
+        </li>
+        <li>
+          <strong>4. Hexagonal / Clean Architecture (Ports &amp; Adapters):</strong> The core domain defines <em>Ports</em> (interfaces like <code>FraudCheckPort</code>, <code>InvoiceStoragePort</code>). External systems—REST clients, S3 buckets, Kafka producers—live in outer <em>Adapters</em> that implement those domain ports.
+        </li>
+      </ul>
+    </div>
+
+    <!-- Section 7: When to Use / When NOT to Use -->
+    <div class="content-section">
+      <h2>🧭 7. When to Use vs. When NOT to Use DIP</h2>
+
+      <div class="info-box tip">
+        <div class="box-title">✅ When to Apply DIP</div>
+        <p>
+          • <strong>External I/O &amp; Infrastructure Boundaries:</strong> Databases, caches, payment gateways, email/SMS providers, file storage (S3 vs local disk), message queues.<br>
+          • <strong>Volatile or Multi-Implementation Capabilities:</strong> Pricing rules, tax engines, authentication providers (OAuth, SAML, JWT), shipping carriers.<br>
+          • <strong>Core Business Logic Requiring Fast Unit Tests:</strong> Anything where you want to substitute mocks, stubs, or in-memory fakes during automated testing.<br>
+          • <strong>Plugin / Multi-Tenant Architectures:</strong> Systems where customers or modules register custom extensions.
+        </p>
+      </div>
+
+      <div class="info-box warning">
+        <div class="box-title">🚫 When NOT to Overuse DIP (Avoid "Interface-itis")</div>
+        <p>
+          • <strong>Stable Standard Library Utilities:</strong> Don't create wrappers/interfaces around <code>java.lang.String</code>, <code>Math</code>, <code>ArrayList</code>, or <code>LocalDate</code> (unless abstracting current system clock via <code>java.time.Clock</code> for deterministic time testing).<br>
+          • <strong>Pure Data Structures / DTOs / Value Objects:</strong> Classes like <code>OrderItem</code>, <code>Address</code>, or <code>Money</code> have no external volatile behavior to invert.<br>
+          • <strong>Single-Implementation Internal Helpers (YAGNI):</strong> Creating an <code>IStringFormatter</code> interface for a trivial 10-line helper that will realistically never have a second implementation adds boilerplate and harms readability ("Go-to-definition" jumps to an interface instead of real code).
+        </p>
+      </div>
+    </div>
+
+    <!-- Section 8: Common Interview Questions (Flashcards) -->
+    <div class="content-section">
+      <h2>🎯 8. Common Interview Questions (Click to Reveal)</h2>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q1: In DIP, who should "own" the interface — the high-level module or the low-level module?</div>
+          <div class="answer">
+            <strong>The high-level module (client) owns the abstraction!</strong><br>
+            If the low-level module defines the interface (e.g., exposing MySQL-specific methods or DTOs), changes in the low-level module still ripple into the high-level module. By placing the interface inside the high-level domain package and naming its methods in business terms (e.g., <code>OrderRepository.save(Order)</code>), low-level adapters must conform to what the business layer needs.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q2: If high-level classes shouldn't use `new` for low-level dependencies, where do concrete objects finally get instantiated?</div>
+          <div class="answer">
+            In the <strong>Composition Root</strong> — a single, top-level entry point of the application (such as <code>main()</code>, an application bootstrapper, a Factory, or an IoC Container like Spring). All concrete wiring happens at the outermost edge of the system, keeping the core domain graph 100% pure and free of concrete dependencies.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q3: How do DIP, Open/Closed Principle (OCP), and Liskov Substitution Principle (LSP) work together?</div>
+          <div class="answer">
+            • <strong>DIP</strong> introduces the interface boundary so high-level logic doesn't depend on concrete implementations.<br>
+            • <strong>OCP</strong> is achieved <em>because</em> of DIP: you can add new implementations (e.g., <code>ApplePayGateway</code>) without modifying <code>CheckoutService</code>.<br>
+            • <strong>LSP</strong> ensures any concrete implementation plugged into that interface genuinely honors its contract (doesn't throw unexpected exceptions or silently violate postconditions).
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q4: What is the difference between Constructor Injection and Setter Injection when applying DIP?</div>
+          <div class="answer">
+            <strong>Constructor Injection</strong> is preferred for mandatory dependencies: it allows <code>private final</code> fields, guarantees the object is never in a half-initialized/invalid state, and makes dependencies explicit. <strong>Setter Injection</strong> is useful only for optional dependencies or rare cases where a dependency must be swapped at runtime after construction.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 9: Quick Recap -->
+    <div class="recap-box">
+      <h3>🔑 Quick Recap</h3>
+      <ul>
+        <li><strong>Core Idea:</strong> High-level modules (business rules) should never depend directly on low-level modules (DBs, APIs, hardware) — <strong>both must depend on abstractions (interfaces)</strong>.</li>
+        <li><strong>Second Rule:</strong> Abstractions should not depend on details; details must depend on abstractions.</li>
+        <li><strong>Interface Ownership:</strong> Keep interfaces aligned with and owned by the <strong>high-level module</strong>, not dictated by third-party SDKs.</li>
+        <li><strong>Practical Mechanism:</strong> Use <strong>Constructor Injection</strong> to pass concrete implementations from the Composition Root (or IoC container like Spring).</li>
+        <li><strong>Biggest Payoffs:</strong> Loose coupling, painless provider swapping, parallel team development, and effortless unit testing with mocks/fakes.</li>
+        <li><strong>Watch Out:</strong> Don't blindly create interfaces for stable utilities or pure data classes — apply DIP at meaningful architectural boundaries.</li>
+      </ul>
+    </div>
+
+    <!-- Prev / Next Navigation -->
+    <div class="detail-nav">
+      <a href="isp.html" class="nav-btn prev">
+        <span class="nav-label">&larr; Previous Topic</span>
+        <span class="nav-title">I — Interface Segregation Principle</span>
+      </a>
+      <a href="kiss-yagni-dry.html" class="nav-btn next">
+        <span class="nav-label">Next Topic &rarr;</span>
+        <span class="nav-title">KISS, YAGNI, DRY</span>
+      </a>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <p>LLD Revision Hub — Built from your notes 📚 | Last updated: November 2026</p>
+  </div>
+
+  <script src="../js/app.js"></script>
+  <script src="../js/audio-player.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>

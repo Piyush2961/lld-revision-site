@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Strategy Design Pattern — LLD Revision Hub</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" type="image/png" href="../icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#e94560">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="LLD Hub">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-content">
+      <a href="../index.html" class="nav-logo">
+        <span class="logo-icon">⚙️</span>
+        <span>LLD Hub</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="../index.html#solid">SOLID</a></li>
+        <li><a href="../index.html#creational">Creational</a></li>
+        <li><a href="../index.html#structural">Structural</a></li>
+        <li><a href="../index.html#behavioural" class="active">Behavioural</a></li>
+        <li><a href="../index.html#uml">UML</a></li>
+      </ul>
+      <button class="mobile-toggle" aria-label="Toggle navigation">☰</button>
+    </div>
+  </nav>
+
+  <!-- Main Detail Content -->
+  <div class="detail-page">
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+      <a href="../index.html">Home</a>
+      <span class="separator">›</span>
+      <a href="../index.html#behavioural">Behavioural Design Patterns</a>
+      <span class="separator">›</span>
+      <span class="current">Strategy Design Pattern</span>
+    </div>
+
+    <!-- Detail Hero -->
+    <div class="detail-hero">
+      <span class="category-badge" style="background: rgba(46, 204, 113, 0.15); color: var(--behavioural);">
+        Behavioural Design Pattern
+      </span>
+      <h1>Strategy Design Pattern</h1>
+      <p class="subtitle">
+        Encapsulate a family of interchangeable algorithms behind a common interface so the algorithm can vary independently from the clients that use it — and combine it with the Factory Pattern for clean runtime creation.
+      </p>
+    </div>
+
+    <!-- Section 1: What & Why -->
+    <div class="content-section">
+      <h2>🎯 What is the Strategy Pattern &amp; Why Does It Exist?</h2>
+      <p>
+        The <span class="keyword-green">Strategy Design Pattern</span> is a behavioural design pattern that lets you define a <strong>family of algorithms</strong>, put each one into its own separate class, and make their objects <strong>interchangeable at runtime</strong>.
+      </p>
+      <p>
+        Instead of hardcoding multiple ways of performing a task inside one giant class using <code>if-else</code> or <code>switch</code> blocks, the main class (called the <strong>Context</strong>) delegates the work to a <strong>Strategy interface</strong>. At runtime, you plug in whichever <strong>Concrete Strategy</strong> you want.
+      </p>
+
+      <h3>What Problem Does It Solve?</h3>
+      <ul>
+        <li><strong>Eliminates Giant Conditional Chains:</strong> Removes brittle <code>if / else if / switch</code> blocks that decide which algorithm to execute.</li>
+        <li><strong>Prevents Inheritance Explosion:</strong> Using inheritance (e.g., <code>CreditCardCheckout</code>, <code>UpiCheckout</code>, <code>WalletCheckout</code>) locks behavior at compile time and explodes into dozens of subclasses when other dimensions (like discount rules or retry policies) are added. Strategy favors <strong>composition over inheritance</strong>.</li>
+        <li><strong>Isolates Complex Business Logic:</strong> Keeps the Context focused on its primary workflow while each algorithm lives cleanly in its own testable class.</li>
+        <li><strong>Enables Runtime Swapping:</strong> A user can switch from Credit Card to UPI—or from Fastest Route to Scenic Route—without recreating the parent object.</li>
+      </ul>
+
+      <div class="info-box note">
+        <div class="box-title">📘 Connection to SOLID Principles</div>
+        <p>
+          Strategy is one of the purest expressions of SOLID in action:
+          <strong>SRP</strong> (each algorithm has its own class and single reason to change),
+          <strong>OCP</strong> (add a new strategy class without touching the Context), and
+          <strong>DIP</strong> (Context depends on the abstract <code>Strategy</code> interface, not concrete implementations).
+        </p>
+      </div>
+    </div>
+
+    <!-- Section 2: How It Works -->
+    <div class="content-section">
+      <h2>⚙️ How It Works: Structure &amp; Mechanics</h2>
+      <p>
+        The pattern consists of three core participants (plus an optional <strong>Factory</strong> to keep strategy selection clean):
+      </p>
+      <ol>
+        <li><strong>Strategy Interface:</strong> Declares a common method (e.g., <code>pay(amount)</code> or <code>calculateRoute(a, b)</code>) that the Context uses to execute any algorithm in the family.</li>
+        <li><strong>Concrete Strategies:</strong> Multiple classes implementing the Strategy interface, each encapsulating one specific algorithm and its private helpers/dependencies.</li>
+        <li><strong>Context:</strong> Holds a reference (<em>HAS-A</em> composition) to a Strategy object. It exposes a constructor or setter to accept a strategy and delegates execution to <code>strategy.execute(...)</code> without knowing which concrete class it holds.</li>
+        <li><strong>Client / Strategy Factory:</strong> Selects or constructs the right Concrete Strategy (often via a Factory Pattern) and passes it to the Context.</li>
+      </ol>
+
+      <div class="diagram-box">
+        <div class="diagram-content">+-------------------+       creates       +--------------------------+
+|      Client       | ------------------&gt; |     StrategyFactory      |
++-------------------+                     +--------------------------+
+         |                                | + getStrategy(type)      |
+         | passes strategy                +--------------------------+
+         v                                             | returns
++-------------------+                                  v
+|      Context      | &lt;&gt;-------- uses --------&gt; &lt;&lt;interface&gt;&gt;
+| (PaymentService)  |                           PaymentStrategy
++-------------------+                     +--------------------------+
+| - strategy        |                     | + pay(double amount)     |
++-------------------+                     +--------------------------+
+| + setStrategy(s)  |                                  ^
+| + checkout(amt)   |                                  | implements
++-------------------+              +-------------------+-------------------+
+                                   |                   |                   |
+                          +--------+-------+  +--------+-------+  +--------+-------+
+                          | CreditCardPay  |  |     UpiPay     |  |  NetBankPay    |
+                          +----------------+  +----------------+  +----------------+
+                          | + pay(amount)  |  | + pay(amount)  |  | + pay(amount)  |
+                          +----------------+  +----------------+  +----------------+</div>
+        <div class="diagram-label">Figure: Context → Strategy Interface → Concrete Strategies, paired with a Factory for instantiation</div>
+      </div>
+
+      <h3>Step-by-Step Runtime Flow</h3>
+      <ol>
+        <li><strong>Step 1 — Request arrives:</strong> The client receives a user choice (e.g., <code>PaymentType.UPI</code>).</li>
+        <li><strong>Step 2 — Factory creates strategy:</strong> Instead of writing <code>new UpiStrategy()</code> with <code>if-else</code> inside business code, the client asks <code>PaymentStrategyFactory.getStrategy(PaymentType.UPI)</code>.</li>
+        <li><strong>Step 3 — Injection into Context:</strong> The selected strategy is injected into <code>CheckoutContext</code> (via constructor or <code>setStrategy()</code>).</li>
+        <li><strong>Step 4 — Delegation:</strong> <code>CheckoutContext.processOrder()</code> validates the cart and calls <code>strategy.pay(total)</code>. Polymorphism runs the exact algorithm needed.</li>
+      </ol>
+    </div>
+
+    <!-- Section 3: Bad vs Good Approach -->
+    <div class="content-section">
+      <h2>⚖️ Bad vs. Good Approach</h2>
+      <p>
+        Let's see why naive conditional logic breaks down in production codebases and how Strategy fixes it cleanly.
+      </p>
+
+      <h3>❌ The Bad Way: Monolithic If-Else Class</h3>
+      <p>
+        All payment algorithms, gateway credentials, fee rules, and validation checks live inside one ever-growing class. Every new payment method forces you to edit and re-test existing, working payment flows.
+      </p>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Anti-Pattern (Violates SRP &amp; OCP)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">public class</span> <span class="type">BadPaymentProcessor</span> {
+
+    <span class="kw">public void</span> <span class="fn">processPayment</span>(<span class="type">String</span> method, <span class="kw">double</span> amount, <span class="type">Map</span>&lt;<span class="type">String</span>, <span class="type">String</span>&gt; details) {
+        <span class="kw">if</span> (<span class="str">"CREDIT_CARD"</span>.equals(method)) {
+            <span class="comment">// Card number Luhn check, CVV validation, 2% fee calculation...</span>
+            <span class="type">String</span> card = details.get(<span class="str">"cardNumber"</span>);
+            <span class="kw">double</span> fee = amount * <span class="num">0.02</span>;
+            <span class="type">System</span>.out.println(<span class="str">"Charging card "</span> + card + <span class="str">": $"</span> + (amount + fee));
+        } <span class="kw">else if</span> (<span class="str">"UPI"</span>.equals(method)) {
+            <span class="comment">// VPA format validation, NPCI handshake, 0% fee...</span>
+            <span class="type">String</span> vpa = details.get(<span class="str">"vpa"</span>);
+            <span class="type">System</span>.out.println(<span class="str">"Requesting UPI collect from "</span> + vpa + <span class="str">": $"</span> + amount);
+        } <span class="kw">else if</span> (<span class="str">"NET_BANKING"</span>.equals(method)) {
+            <span class="comment">// Bank code lookup, redirect token generation...</span>
+            <span class="type">String</span> bank = details.get(<span class="str">"bankCode"</span>);
+            <span class="type">System</span>.out.println(<span class="str">"Redirecting to "</span> + bank + <span class="str">" portal for $"</span> + amount);
+        } <span class="kw">else</span> {
+            <span class="kw">throw new</span> <span class="type">IllegalArgumentException</span>(<span class="str">"Unsupported payment method: "</span> + method);
+        }
+        <span class="comment">// Want to add Apple Pay or Crypto? Must crack open this class again!</span>
+    }
+}</pre>
+      </div>
+
+      <h3>✅ The Good Way: Strategy + Factory Pattern</h3>
+      <p>
+        Each algorithm is extracted into its own dedicated class implementing <code>PaymentStrategy</code>. <code>CheckoutContext</code> stays tiny and stable forever, while <code>PaymentStrategyFactory</code> handles clean lookup/creation.
+      </p>
+
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Dimension</th>
+            <th>❌ Monolithic If-Else</th>
+            <th>✅ Strategy (+ Factory)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Adding a new algorithm</strong></td>
+            <td>Edit existing core class; risk breaking existing flows</td>
+            <td>Add a new Strategy class &amp; register it (OCP compliant)</td>
+          </tr>
+          <tr>
+            <td><strong>Unit testing</strong></td>
+            <td>Must mock dependencies for ALL branches to test one branch</td>
+            <td>Test each strategy in complete isolation</td>
+          </tr>
+          <tr>
+            <td><strong>Runtime flexibility</strong></td>
+            <td>Hardcoded branching tied to string/enum checks</td>
+            <td>Swap strategy dynamically via <code>setStrategy()</code></td>
+          </tr>
+          <tr>
+            <td><strong>Code organization</strong></td>
+            <td>1,000+ line "God method" with frequent Git merge conflicts</td>
+            <td>Small, cohesive classes (~40-60 lines each)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Section 4: Complete Java Code Example -->
+    <div class="content-section">
+      <h2>💻 Complete Java Example: Factory + Strategy Combo</h2>
+      <p>
+        Notice the key note from your revision sheet: <strong>"Use Factory Design Pattern to create the strategy and then call that strategy (Factory + Strategy)."</strong>
+        Why? Because if the Client uses a big <code>if-else</code> to instantiate strategies, you've only moved the <code>if-else</code> from the Context to the Client! Combining <strong>Strategy</strong> (execution) with <strong>Factory</strong> (creation via a registry map) keeps <em>both</em> clean.
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — 1. Strategy Interface &amp; Domain Types</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">public enum</span> <span class="type">PaymentType</span> {
+    CREDIT_CARD, UPI, NET_BANKING
+}
+
+<span class="kw">public record</span> <span class="type">PaymentRequest</span>(<span class="type">String</span> orderId, <span class="kw">double</span> amount, <span class="type">String</span> credential) {}
+
+<span class="kw">public record</span> <span class="type">PaymentReceipt</span>(<span class="kw">boolean</span> success, <span class="type">String</span> transactionId, <span class="kw">double</span> totalCharged, <span class="type">String</span> message) {}
+
+<span class="comment">// Step 1: Common Strategy Interface</span>
+<span class="kw">public interface</span> <span class="type">PaymentStrategy</span> {
+    <span class="type">PaymentReceipt</span> <span class="fn">pay</span>(<span class="type">PaymentRequest</span> request);
+    <span class="type">PaymentType</span> <span class="fn">getType</span>();
+}</pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — 2. Concrete Strategies</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">import</span> java.util.UUID;
+
+<span class="kw">public class</span> <span class="type">CreditCardStrategy</span> <span class="kw">implements</span> <span class="type">PaymentStrategy</span> {
+    <span class="kw">private static final double</span> PROCESSING_FEE_RATE = <span class="num">0.02</span>; <span class="comment">// 2% gateway fee</span>
+
+    <span class="kw">@Override</span>
+    <span class="kw">public</span> <span class="type">PaymentReceipt</span> <span class="fn">pay</span>(<span class="type">PaymentRequest</span> request) {
+        <span class="kw">if</span> (request.credential() == <span class="kw">null</span> || request.credential().length() &lt; <span class="num">12</span>) {
+            <span class="kw">return new</span> <span class="type">PaymentReceipt</span>(<span class="kw">false</span>, <span class="kw">null</span>, <span class="num">0</span>, <span class="str">"Invalid card number"</span>);
+        }
+        <span class="kw">double</span> total = request.amount() * (<span class="num">1</span> + PROCESSING_FEE_RATE);
+        <span class="type">String</span> txId = <span class="str">"CC-"</span> + <span class="type">UUID</span>.randomUUID().toString().substring(<span class="num">0</span>, <span class="num">8</span>);
+        <span class="kw">return new</span> <span class="type">PaymentReceipt</span>(<span class="kw">true</span>, txId, total, <span class="str">"Paid via Credit Card (incl. 2% fee)"</span>);
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public</span> <span class="type">PaymentType</span> <span class="fn">getType</span>() {
+        <span class="kw">return</span> <span class="type">PaymentType</span>.CREDIT_CARD;
+    }
+}
+
+<span class="kw">public class</span> <span class="type">UpiStrategy</span> <span class="kw">implements</span> <span class="type">PaymentStrategy</span> {
+    <span class="kw">@Override</span>
+    <span class="kw">public</span> <span class="type">PaymentReceipt</span> <span class="fn">pay</span>(<span class="type">PaymentRequest</span> request) {
+        <span class="kw">if</span> (request.credential() == <span class="kw">null</span> || !request.credential().contains(<span class="str">"@"</span>)) {
+            <span class="kw">return new</span> <span class="type">PaymentReceipt</span>(<span class="kw">false</span>, <span class="kw">null</span>, <span class="num">0</span>, <span class="str">"Invalid UPI VPA"</span>);
+        }
+        <span class="type">String</span> txId = <span class="str">"UPI-"</span> + <span class="type">UUID</span>.randomUUID().toString().substring(<span class="num">0</span>, <span class="num">8</span>);
+        <span class="kw">return new</span> <span class="type">PaymentReceipt</span>(<span class="kw">true</span>, txId, request.amount(), <span class="str">"Paid via UPI (0% fee) to "</span> + request.credential());
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public</span> <span class="type">PaymentType</span> <span class="fn">getType</span>() {
+        <span class="kw">return</span> <span class="type">PaymentType</span>.UPI;
+    }
+}
+
+<span class="kw">public class</span> <span class="type">NetBankingStrategy</span> <span class="kw">implements</span> <span class="type">PaymentStrategy</span> {
+    <span class="kw">private static final double</span> FLAT_FEE = <span class="num">15.0</span>;
+
+    <span class="kw">@Override</span>
+    <span class="kw">public</span> <span class="type">PaymentReceipt</span> <span class="fn">pay</span>(<span class="type">PaymentRequest</span> request) {
+        <span class="kw">double</span> total = request.amount() + FLAT_FEE;
+        <span class="type">String</span> txId = <span class="str">"NB-"</span> + <span class="type">UUID</span>.randomUUID().toString().substring(<span class="num">0</span>, <span class="num">8</span>);
+        <span class="kw">return new</span> <span class="type">PaymentReceipt</span>(<span class="kw">true</span>, txId, total, <span class="str">"Paid via NetBanking ("</span> + request.credential() + <span class="str">")"</span>);
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public</span> <span class="type">PaymentType</span> <span class="fn">getType</span>() {
+        <span class="kw">return</span> <span class="type">PaymentType</span>.NET_BANKING;
+    }
+}</pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — 3. Strategy Factory + Context + Driver</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">import</span> java.util.EnumMap;
+<span class="kw">import</span> java.util.Map;
+<span class="kw">import</span> java.util.function.Supplier;
+
+<span class="comment">// Step 3: Factory to encapsulate strategy creation (no messy if-else!)</span>
+<span class="kw">public class</span> <span class="type">PaymentStrategyFactory</span> {
+    <span class="kw">private static final</span> <span class="type">Map</span>&lt;<span class="type">PaymentType</span>, <span class="type">Supplier</span>&lt;<span class="type">PaymentStrategy</span>&gt;&gt; REGISTRY =
+        <span class="kw">new</span> <span class="type">EnumMap</span>&lt;&gt;(<span class="type">PaymentType</span>.<span class="kw">class</span>);
+
+    <span class="kw">static</span> {
+        REGISTRY.put(<span class="type">PaymentType</span>.CREDIT_CARD, <span class="type">CreditCardStrategy</span>::<span class="kw">new</span>);
+        REGISTRY.put(<span class="type">PaymentType</span>.UPI, <span class="type">UpiStrategy</span>::<span class="kw">new</span>);
+        REGISTRY.put(<span class="type">PaymentType</span>.NET_BANKING, <span class="type">NetBankingStrategy</span>::<span class="kw">new</span>);
+    }
+
+    <span class="kw">public static</span> <span class="type">PaymentStrategy</span> <span class="fn">getStrategy</span>(<span class="type">PaymentType</span> type) {
+        <span class="type">Supplier</span>&lt;<span class="type">PaymentStrategy</span>&gt; supplier = REGISTRY.get(type);
+        <span class="kw">if</span> (supplier == <span class="kw">null</span>) {
+            <span class="kw">throw new</span> <span class="type">IllegalArgumentException</span>(<span class="str">"Unsupported payment type: "</span> + type);
+        }
+        <span class="kw">return</span> supplier.get();
+    }
+}
+
+<span class="comment">// Step 4: Context (delegates to whatever strategy it currently holds)</span>
+<span class="kw">public class</span> <span class="type">CheckoutContext</span> {
+    <span class="kw">private</span> <span class="type">PaymentStrategy</span> paymentStrategy;
+
+    <span class="kw">public</span> <span class="fn">CheckoutContext</span>(<span class="type">PaymentStrategy</span> paymentStrategy) {
+        <span class="kw">this</span>.paymentStrategy = paymentStrategy;
+    }
+
+    <span class="comment">// Allows swapping algorithms at runtime!</span>
+    <span class="kw">public void</span> <span class="fn">setPaymentStrategy</span>(<span class="type">PaymentStrategy</span> paymentStrategy) {
+        <span class="kw">this</span>.paymentStrategy = paymentStrategy;
+    }
+
+    <span class="kw">public</span> <span class="type">PaymentReceipt</span> <span class="fn">checkout</span>(<span class="type">PaymentRequest</span> request) {
+        <span class="kw">if</span> (paymentStrategy == <span class="kw">null</span>) {
+            <span class="kw">throw new</span> <span class="type">IllegalStateException</span>(<span class="str">"Payment strategy must be configured before checkout."</span>);
+        }
+        <span class="kw">if</span> (request.amount() &lt;= <span class="num">0</span>) {
+            <span class="kw">throw new</span> <span class="type">IllegalArgumentException</span>(<span class="str">"Order amount must be positive."</span>);
+        }
+        <span class="kw">return</span> paymentStrategy.pay(request);
+    }
+}
+
+<span class="comment">// Step 5: Client Demo</span>
+<span class="kw">public class</span> <span class="type">StrategyPatternDemo</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="comment">// 1. Use Factory to create strategy, then execute via Context</span>
+        <span class="type">PaymentStrategy</span> upi = <span class="type">PaymentStrategyFactory</span>.getStrategy(<span class="type">PaymentType</span>.UPI);
+        <span class="type">CheckoutContext</span> checkout = <span class="kw">new</span> <span class="type">CheckoutContext</span>(upi);
+
+        <span class="type">PaymentReceipt</span> r1 = checkout.checkout(<span class="kw">new</span> <span class="type">PaymentRequest</span>(<span class="str">"ORD-101"</span>, <span class="num">1000.0</span>, <span class="str">"user@okaxis"</span>));
+        <span class="type">System</span>.out.println(r1);
+
+        <span class="comment">// 2. Runtime swap: user decides to pay with Credit Card instead</span>
+        checkout.setPaymentStrategy(<span class="type">PaymentStrategyFactory</span>.getStrategy(<span class="type">PaymentType</span>.CREDIT_CARD));
+        <span class="type">PaymentReceipt</span> r2 = checkout.checkout(<span class="kw">new</span> <span class="type">PaymentRequest</span>(<span class="str">"ORD-102"</span>, <span class="num">1000.0</span>, <span class="str">"411111111111"</span>));
+        <span class="type">System</span>.out.println(r2);
+    }
+}</pre>
+      </div>
+
+      <div class="info-box tip">
+        <div class="box-title">💡 Spring Boot / Production Pro Tip</div>
+        <p>
+          In frameworks like Spring Boot, you don't even have to manually populate the Factory map! If you annotate each concrete strategy with <code>@Component("UPI")</code>, <code>@Component("CREDIT_CARD")</code>, Spring automatically injects <code>Map&lt;String, PaymentStrategy&gt;</code> into your Factory/Service constructor. Zero boilerplate, 100% Open/Closed!
+        </p>
+      </div>
+    </div>
+
+    <!-- Section 5: Real-World Examples -->
+    <div class="content-section">
+      <h2>🌍 Real-World Examples</h2>
+      <ul>
+        <li>
+          <strong>1. Java's <code>Comparator&lt;T&gt;</code> &amp; <code>Collections.sort()</code>:</strong>
+          <code>Collections.sort(list, comparator)</code> is the textbook JDK example of Strategy. The sorting context stays identical while you swap in <code>Comparator.comparing(User::getAge)</code> or <code>Comparator.comparing(User::getName)</code> at runtime.
+        </li>
+        <li>
+          <strong>2. Maps &amp; Navigation (Google Maps / Uber):</strong>
+          A route planner holds a <code>RouteStrategy</code> (<code>FastestRouteStrategy</code>, <code>ShortestDistanceStrategy</code>, <code>AvoidTollsStrategy</code>, <code>WalkingRouteStrategy</code>). Tapping "Avoid Highways" simply swaps the strategy on the map context.
+        </li>
+        <li>
+          <strong>3. E-Commerce Pricing, Discounts &amp; Shipping:</strong>
+          Checkout systems separate <code>DiscountStrategy</code> (Flat Coupon, Percentage Tier, Loyalty Points, Buy-One-Get-One) and <code>ShippingStrategy</code> (Standard, Express, Same-Day Drone) so marketing can launch new promos without touching order orchestration.
+        </li>
+        <li>
+          <strong>4. API Gateway Rate Limiting &amp; Compression:</strong>
+          Systems choose between <code>TokenBucketStrategy</code>, <code>SlidingWindowLogStrategy</code>, and <code>FixedWindowStrategy</code> per API tier, or swap <code>GzipCompression</code> / <code>ZstdCompression</code> / <code>ZipCompression</code> based on payload size.
+        </li>
+      </ul>
+    </div>
+
+    <!-- Section 6: Strategy vs Other Patterns -->
+    <div class="content-section">
+      <h2>🔍 Strategy vs. Similar Patterns (Interview Essentials)</h2>
+      <p>
+        Interviewers love testing whether you truly understand Strategy versus patterns with similar UML diagrams.
+      </p>
+
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Pattern</th>
+            <th>Core Intent</th>
+            <th>Key Difference from Strategy</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Strategy</strong></td>
+            <td>Encapsulate interchangeable algorithms</td>
+            <td>Client explicitly selects/injects the strategy; strategies are independent of each other.</td>
+          </tr>
+          <tr>
+            <td><strong>State</strong></td>
+            <td>Alter behavior when internal state changes</td>
+            <td>Same UML shape, different intent! States often know about each other and trigger transitions on the Context (e.g., <code>Pending → Paid → Shipped</code>).</td>
+          </tr>
+          <tr>
+            <td><strong>Template Method</strong></td>
+            <td>Define algorithm skeleton; subclasses fill steps</td>
+            <td>Uses <strong>inheritance</strong> (compile-time) to override parts of an algorithm, whereas Strategy uses <strong>composition</strong> (runtime) to swap the entire algorithm.</td>
+          </tr>
+          <tr>
+            <td><strong>Bridge</strong></td>
+            <td>Decouple abstraction from implementation</td>
+            <td>Structural pattern splitting two independent hierarchies (e.g., <code>UberRides/UberEats</code> × <code>GoogleMaps/AppleMaps</code>) rather than swapping a single behavioral algorithm.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="info-box important">
+        <div class="box-title">🚨 Classic Interview Trap: Strategy vs. State</div>
+        <p>
+          If an interviewer draws a Context holding an interface with multiple concrete implementations and asks "Is this Strategy or State?", answer: <strong>"Structurally they are identical (both use composition + delegation). The difference is intent and coupling: in Strategy, algorithms are independent alternatives chosen by the client; in State, states represent lifecycle phases of the Context and know how to transition the Context to the next state."</strong>
+        </p>
+      </div>
+    </div>
+
+    <!-- Section 7: When to Use / When NOT to Use -->
+    <div class="content-section">
+      <h2>🧭 When to Use vs. When NOT to Use</h2>
+
+      <div class="info-box tip">
+        <div class="box-title">✅ When to Use Strategy Pattern</div>
+        <p>
+          Use Strategy when: (1) you have multiple variants of an algorithm (payment, sorting, routing, pricing, compression) and expect more in the future; (2) you want to switch behavior dynamically at runtime; (3) you want to isolate complex algorithmic logic and third-party dependencies away from business orchestration; or (4) you have a class with massive <code>if-else</code> / <code>switch</code> blocks picking different behaviors.
+        </p>
+      </div>
+
+      <div class="info-box warning">
+        <div class="box-title">⚠️ When NOT to Use Strategy Pattern</div>
+        <p>
+          Avoid over-engineering with Strategy when: (1) you only have 2 simple, stable algorithms that rarely change (remember <strong>KISS &amp; YAGNI</strong>—a simple <code>if-else</code> is clearer than 4 extra files); (2) the algorithms need heavy access to private internal state of the Context (causing awkward parameter lists); or (3) a single stateless method suffices—in Java 8+, pass a <code>Function</code> / lambda instead of creating boilerplate concrete classes!
+        </p>
+      </div>
+    </div>
+
+    <!-- Section 8: Common Interview Questions (Flashcards) -->
+    <div class="content-section">
+      <h2>🧠 Common Interview Questions (Click to Reveal)</h2>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q1: Why do we often pair the Strategy Pattern with the Factory Pattern?</div>
+          <div class="answer">
+            Strategy cleanly separates <em>executing</em> an algorithm from the Context, but someone still has to decide <em>which</em> concrete strategy to instantiate. Without a Factory, <code>if-else</code> / <code>switch</code> creation logic leaks into the Client. Pairing <strong>Factory + Strategy</strong> centralizes creation (often via a <code>Map</code> registry or Spring DI) so both the Client and Context remain completely decoupled from concrete classes and adhere to OCP.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q2: How do you pass data to a Strategy without tightly coupling it to the Context?</div>
+          <div class="answer">
+            There are two standard ways: (1) <strong>Pass required data as method parameters</strong> (e.g., <code>pay(PaymentRequest req)</code>) — keeps strategies stateless, thread-safe, and reusable singletons; or (2) <strong>Pass a read-only Context reference</strong> if different strategies need different subsets of fields, though parameter objects (DTOs/records) are preferred because they minimize coupling.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q3: Can Java Lambdas replace Strategy classes? When should you still use classes?</div>
+          <div class="answer">
+            Yes! If the Strategy interface has a single abstract method (<code>@FunctionalInterface</code>, like <code>Comparator</code> or <code>DiscountRule</code>) and the strategies are short and stateless, lambdas eliminate concrete class boilerplate. However, still use dedicated classes when strategies have <strong>multiple methods</strong>, maintain <strong>internal state/dependencies</strong> (like API clients or repositories), or contain complex logic needing dedicated unit tests.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 9: Quick Recap -->
+    <div class="recap-box">
+      <h3>🔑 Quick Recap</h3>
+      <ul>
+        <li><strong>Core Idea:</strong> Encapsulate a family of interchangeable algorithms behind a common interface and compose them into a Context (<code>Context → Strategy Interface → Concrete Strategy</code>).</li>
+        <li><strong>Composition over Inheritance:</strong> Swap behaviors at runtime via constructor or setter injection without subclass explosion.</li>
+        <li><strong>Factory + Strategy Combo:</strong> Use a Factory (ideally a <code>Map</code> registry or DI container) to create/lookup the right Concrete Strategy, then pass it to the Context to execute.</li>
+        <li><strong>SOLID Alignment:</strong> Enforces SRP (one algorithm per class), OCP (add strategies without editing Context), and DIP (Context depends on abstraction).</li>
+        <li><strong>Strategy vs. State vs. Template Method:</strong> Same UML as State (but independent algorithms vs. internal lifecycle transitions); runtime composition vs. Template Method's compile-time inheritance.</li>
+      </ul>
+    </div>
+
+    <!-- Prev / Next Navigation -->
+    <div class="detail-nav">
+      <a href="iterator.html" class="nav-btn prev">
+        <span class="nav-label">← Previous</span>
+        <span class="nav-title">Iterator Pattern</span>
+      </a>
+      <a href="template.html" class="nav-btn next">
+        <span class="nav-label">Next →</span>
+        <span class="nav-title">Template Method Pattern</span>
+      </a>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <p>LLD Revision Hub — Built from your notes 📚 | Last updated: November 2026</p>
+  </div>
+
+  <script src="../js/app.js"></script>
+  <script src="../js/audio-player.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>

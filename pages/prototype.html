@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prototype Design Pattern — LLD Revision Hub</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" type="image/png" href="../icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#e94560">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="LLD Hub">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-content">
+      <a href="../index.html" class="nav-logo">
+        <span class="logo-icon">⚙️</span>
+        <span>LLD Hub</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="../index.html#solid">SOLID</a></li>
+        <li><a href="../index.html#creational" class="active">Creational</a></li>
+        <li><a href="../index.html#structural">Structural</a></li>
+        <li><a href="../index.html#behavioural">Behavioural</a></li>
+        <li><a href="../index.html#uml">UML</a></li>
+      </ul>
+      <button class="mobile-toggle" aria-label="Toggle navigation">☰</button>
+    </div>
+  </nav>
+
+  <!-- Main Detail Content -->
+  <div class="detail-page">
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+      <a href="../index.html">Home</a>
+      <span class="separator">›</span>
+      <a href="../index.html#creational">Creational Design Patterns</a>
+      <span class="separator">›</span>
+      <span class="current">Prototype Design Pattern</span>
+    </div>
+
+    <!-- Detail Hero -->
+    <div class="detail-hero">
+      <span class="category-badge" style="background: rgba(233, 69, 96, 0.15); color: var(--creational);">Creational Design Pattern</span>
+      <h1>Prototype Design Pattern</h1>
+      <p class="subtitle">
+        <strong>Core Idea:</strong> <em>Clone, don't construct from scratch.</em> Copy an existing, pre-configured object instead of creating a brand-new instance via constructors — especially when object creation is expensive, complex, or you don't know the concrete class at compile time.
+      </p>
+    </div>
+
+    <!-- Section 1: What & Why -->
+    <div class="content-section">
+      <h2>📌 1. What Is It &amp; Why Does It Exist?</h2>
+      <p>
+        The <span class="keyword">Prototype Design Pattern</span> is a creational pattern that lets you copy existing objects without making your code dependent on their concrete classes. Instead of calling <code>new ConcreteClass(...)</code> and repeating heavy initialization logic, you ask an existing object (the <strong>prototype</strong>) to clone itself via a common method like <code>clone()</code>.
+      </p>
+      <p>
+        Suppose you have an object that took significant work to assemble — maybe it loaded configuration from a database, parsed a large JSON/XML template, compiled regexes, or fetched base assets over the network. If you need 500 slightly modified copies of that object, repeating the entire construction pipeline 500 times wastes CPU, memory, and I/O.
+      </p>
+
+      <h3>What Problems Does It Solve?</h3>
+      <ul>
+        <li><strong>Expensive Object Creation:</strong> Avoids repeating costly initialization (DB queries, file I/O, network calls, heavy computations) by building a prototype once and cloning it in memory.</li>
+        <li><strong>Private State Access:</strong> If external client code tries to copy an object manually by reading getters and calling a constructor, it fails whenever fields are <code>private</code> or hidden behind abstractions. An object cloning <em>itself</em> has full access to its own private fields.</li>
+        <li><strong>Coupling to Concrete Classes:</strong> If a method receives an interface/base type (e.g., <code>Shape</code> or <code>Enemy</code>) and needs an exact duplicate, calling <code>new</code> forces it to know every concrete subclass (via ugly <code>instanceof</code> chains). Polymorphic <code>clone()</code> delegates copying to the object itself.</li>
+        <li><strong>Avoiding Subclass Explosion:</strong> Instead of creating dozens of subclasses just to represent different pre-configured defaults (e.g., <code>RedCircle</code>, <code>BlueLargeCircle</code>, <code>DashedGreenRect</code>), you store configured instances in a <strong>Prototype Registry</strong> and clone them on demand.</li>
+      </ul>
+
+      <div class="info-box note">
+        <div class="box-title">📝 From Your Notes</div>
+        <p><strong>"Prototype Design Pattern: clone. Copy an existing &gt; creating a new one."</strong> — Whenever the cost or complexity of constructing a fresh instance exceeds the cost of duplicating an already-initialized instance in memory, reach for Prototype.</p>
+      </div>
+    </div>
+
+    <!-- Section 2: How It Works -->
+    <div class="content-section">
+      <h2>⚙️ 2. How It Works (Step-by-Step)</h2>
+      <p>
+        The pattern has three core participants, plus an optional fourth participant (<strong>Prototype Registry</strong>) that makes it shine in real-world applications:
+      </p>
+      <ol>
+        <li><strong>Prototype Interface (<code>Prototype&lt;T&gt;</code>):</strong> Declares the cloning contract — typically a single <code>clone()</code> (or <code>copy()</code>) method returning a copy of the object.</li>
+        <li><strong>Concrete Prototype (<code>OrcWarrior</code>, <code>DocumentTemplate</code>):</strong> Implements <code>clone()</code>. Usually uses a private/protected <em>copy constructor</em> inside the class to copy all fields (including private ones) and handle deep copying of mutable nested objects.</li>
+        <li><strong>Client:</strong> Holds a reference to a <code>Prototype</code> (not a concrete class) and calls <code>prototype.clone()</code> whenever it needs a fresh duplicate, then tweaks only the fields that differ.</li>
+        <li><strong>Prototype Registry / Cache (Optional):</strong> A map (e.g., <code>Map&lt;String, Prototype&gt;</code>) storing pre-initialized, frequently used prototypes indexed by name or ID. Clients request <code>registry.get("boss_orc")</code> and receive a clone ready for immediate customization.</li>
+      </ol>
+
+      <div class="diagram-box">
+        <div class="diagram-content">+-------------------+          +--------------------------------+
+|      Client       |          |     &lt;&lt;interface&gt;&gt;              |
+|-------------------|          |      Prototype&lt;T&gt;              |
+|                   | -------&gt; |--------------------------------|
++-------------------+          | + clone(): T                   |
+        |                      +--------------------------------+
+        | uses                                 ^
+        v                                      | implements
++---------------------------+    +-------------+----------------+
+|    PrototypeRegistry      |    |      ConcretePrototype       |
+|---------------------------|    |------------------------------|
+| - cache: Map&lt;String, T&gt;   |    | - baseConfig: Config         |
+|---------------------------|    | - tags: List&lt;String&gt;         |
+| + register(key, proto)    |    |------------------------------|
+| + getClone(key): T        |    | - ConcretePrototype(source)  |
++---------------------------+    | + clone(): ConcretePrototype |
+                                 +------------------------------+
+                                                |
+                                  return new ConcretePrototype(this);
+                                  (Deep copies mutable nested state!)</div>
+        <div class="diagram-label">Figure: Prototype Design Pattern architecture with optional Prototype Registry</div>
+      </div>
+
+      <h3>Crucial Concept: Shallow Copy vs. Deep Copy</h3>
+      <p>
+        In LLD interviews, the #1 follow-up question on the Prototype pattern is <strong>Shallow Copy vs. Deep Copy</strong>. Getting this wrong causes subtle, catastrophic shared-state bugs.
+      </p>
+
+      <div class="diagram-box">
+        <div class="diagram-content">SHALLOW COPY (Dangerous for mutable fields!)
+  Original [ id=1, stats ──┐ ]
+                           ├──► StatsObject [ hp=100 ]  (SHARED!)
+  Clone    [ id=2, stats ──┘ ]  Mutating Clone's hp corrupts Original!
+
+DEEP COPY (Safe &amp; Independent!)
+  Original [ id=1, stats ──► ] StatsObject [ hp=100 ]
+  Clone    [ id=2, stats ──► ] StatsObject [ hp=100 ]   (INDEPENDENT!)
+  Mutating Clone's hp leaves Original completely untouched.</div>
+        <div class="diagram-label">Figure: Why deep copying mutable references is critical in Prototype implementations</div>
+      </div>
+
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Aspect</th>
+            <th>Shallow Copy</th>
+            <th>Deep Copy</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Primitives &amp; Immutables</strong></td>
+            <td>Values copied (e.g., <code>int</code>, <code>String</code>).</td>
+            <td>Values copied (primitives &amp; immutable refs are safe).</td>
+          </tr>
+          <tr>
+            <td><strong>Mutable Objects / Collections</strong></td>
+            <td>Only the <em>memory reference</em> is copied; both objects point to the same nested object.</td>
+            <td>Nested mutable objects and collections are recursively cloned into new instances.</td>
+          </tr>
+          <tr>
+            <td><strong>Java <code>Object.clone()</code> default</strong></td>
+            <td>Performs a <strong>shallow</strong> field-by-field copy by default.</td>
+            <td>Requires custom logic (copy constructors, manual cloning, or serialization).</td>
+          </tr>
+          <tr>
+            <td><strong>When safe?</strong></td>
+            <td>Only when all fields are primitives or immutable objects (like <code>String</code>, <code>Integer</code>).</td>
+            <td>Required whenever the prototype holds mutable lists, maps, arrays, or nested objects.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Section 3: Code Example -->
+    <div class="content-section">
+      <h2>💻 3. Complete Interview-Ready Java Example</h2>
+      <p>
+        Consider a <strong>Multiplayer RPG Game Engine</strong>. Spawning thousands of enemies (Goblins, Orcs, Dragons) requires loading 3D mesh data, AI behavior trees, base stats, and default loot tables. Building each enemy from scratch hits disk/database repeatedly. Instead, we load each enemy archetype <em>once</em> into a <code>EnemyRegistry</code> and clone them on spawn.
+      </p>
+      <p>
+        Notice how we use a clean custom <code>Prototype&lt;T&gt;</code> interface paired with <strong>copy constructors</strong> rather than Java's legacy <code>java.lang.Cloneable</code> (we explain why right after the code!).
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Prototype.java &amp; Weapon.java (Nested Mutable Object)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="comment">// 1. Generic Prototype Interface</span>
+<span class="kw">public interface</span> <span class="type">Prototype</span>&lt;<span class="type">T</span>&gt; {
+    <span class="type">T</span> <span class="fn">clone</span>();
+}
+
+<span class="comment">// Nested mutable component — must also be deep-copied!</span>
+<span class="kw">public class</span> <span class="type">Weapon</span> <span class="kw">implements</span> <span class="type">Prototype</span>&lt;<span class="type">Weapon</span>&gt; {
+    <span class="kw">private</span> <span class="type">String</span> name;
+    <span class="kw">private int</span> damage;
+
+    <span class="kw">public</span> <span class="fn">Weapon</span>(<span class="type">String</span> name, <span class="kw">int</span> damage) {
+        <span class="kw">this</span>.name = name;
+        <span class="kw">this</span>.damage = damage;
+    }
+
+    <span class="comment">// Copy constructor</span>
+    <span class="kw">private</span> <span class="fn">Weapon</span>(<span class="type">Weapon</span> other) {
+        <span class="kw">this</span>.name = other.name;
+        <span class="kw">this</span>.damage = other.damage;
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public</span> <span class="type">Weapon</span> <span class="fn">clone</span>() {
+        <span class="kw">return new</span> <span class="type">Weapon</span>(<span class="kw">this</span>);
+    }
+
+    <span class="kw">public void</span> <span class="fn">setDamage</span>(<span class="kw">int</span> damage) { <span class="kw">this</span>.damage = damage; }
+    <span class="kw">public int</span> <span class="fn">getDamage</span>() { <span class="kw">return</span> damage; }
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getName</span>() { <span class="kw">return</span> name; }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">toString</span>() {
+        <span class="kw">return</span> name + <span class="str">" (DMG: "</span> + damage + <span class="str">")"</span>;
+    }
+}</pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Enemy.java &amp; Concrete Prototypes (Supporting Inheritance + Deep Copy)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">import</span> java.util.ArrayList;
+<span class="kw">import</span> java.util.List;
+
+<span class="comment">// 2. Abstract Base Prototype</span>
+<span class="kw">public abstract class</span> <span class="type">Enemy</span> <span class="kw">implements</span> <span class="type">Prototype</span>&lt;<span class="type">Enemy</span>&gt; {
+    <span class="kw">private</span> <span class="type">String</span> type;
+    <span class="kw">private int</span> health;
+    <span class="kw">private</span> <span class="type">Weapon</span> weapon;              <span class="comment">// Mutable nested object</span>
+    <span class="kw">private</span> <span class="type">List</span>&lt;<span class="type">String</span>&gt; abilities;     <span class="comment">// Mutable collection</span>
+    <span class="kw">private</span> <span class="type">String</span> heavyMeshAsset;      <span class="comment">// Expensive to load from disk</span>
+
+    <span class="kw">public</span> <span class="fn">Enemy</span>(<span class="type">String</span> type, <span class="kw">int</span> health, <span class="type">Weapon</span> weapon, <span class="type">List</span>&lt;<span class="type">String</span>&gt; abilities) {
+        <span class="kw">this</span>.type = type;
+        <span class="kw">this</span>.health = health;
+        <span class="kw">this</span>.weapon = weapon;
+        <span class="kw">this</span>.abilities = <span class="kw">new</span> <span class="type">ArrayList</span>&lt;&gt;(abilities);
+        <span class="kw">this</span>.heavyMeshAsset = <span class="fn">loadHeavy3DMeshFromDisk</span>(type);
+    }
+
+    <span class="comment">// Protected Copy Constructor: clones private fields &amp; deep-copies mutable ones</span>
+    <span class="kw">protected</span> <span class="fn">Enemy</span>(<span class="type">Enemy</span> source) {
+        <span class="kw">this</span>.type = source.type;
+        <span class="kw">this</span>.health = source.health;
+        <span class="kw">this</span>.weapon = source.weapon != <span class="kw">null</span> ? source.weapon.<span class="fn">clone</span>() : <span class="kw">null</span>; <span class="comment">// Deep copy!</span>
+        <span class="kw">this</span>.abilities = <span class="kw">new</span> <span class="type">ArrayList</span>&lt;&gt;(source.abilities);               <span class="comment">// Deep copy list!</span>
+        <span class="kw">this</span>.heavyMeshAsset = source.heavyMeshAsset; <span class="comment">// Immutable String: safe to share!</span>
+    }
+
+    <span class="kw">private</span> <span class="type">String</span> <span class="fn">loadHeavy3DMeshFromDisk</span>(<span class="type">String</span> type) {
+        <span class="comment">// Simulating costly I/O / parsing</span>
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"[Expensive I/O] Loading 3D mesh &amp; AI tree for: "</span> + type);
+        <span class="kw">return</span> type.<span class="fn">toLowerCase</span>() + <span class="str">"_mesh_v2.obj"</span>;
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public abstract</span> <span class="type">Enemy</span> <span class="fn">clone</span>();
+
+    <span class="kw">public void</span> <span class="fn">setHealth</span>(<span class="kw">int</span> health) { <span class="kw">this</span>.health = health; }
+    <span class="kw">public</span> <span class="type">Weapon</span> <span class="fn">getWeapon</span>() { <span class="kw">return</span> weapon; }
+    <span class="kw">public</span> <span class="type">List</span>&lt;<span class="type">String</span>&gt; <span class="fn">getAbilities</span>() { <span class="kw">return</span> abilities; }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">toString</span>() {
+        <span class="kw">return</span> type + <span class="str">" { HP="</span> + health + <span class="str">", weapon="</span> + weapon +
+               <span class="str">", abilities="</span> + abilities + <span class="str">", mesh="</span> + heavyMeshAsset + <span class="str">" }"</span>;
+    }
+}
+
+<span class="comment">// 3. Concrete Prototype Subclass</span>
+<span class="kw">public class</span> <span class="type">OrcWarrior</span> <span class="kw">extends</span> <span class="type">Enemy</span> {
+    <span class="kw">private int</span> rageLevel;
+
+    <span class="kw">public</span> <span class="fn">OrcWarrior</span>(<span class="kw">int</span> health, <span class="type">Weapon</span> weapon, <span class="type">List</span>&lt;<span class="type">String</span>&gt; abilities, <span class="kw">int</span> rageLevel) {
+        <span class="kw">super</span>(<span class="str">"OrcWarrior"</span>, health, weapon, abilities);
+        <span class="kw">this</span>.rageLevel = rageLevel;
+    }
+
+    <span class="comment">// Subclass copy constructor delegates to super(source)</span>
+    <span class="kw">private</span> <span class="fn">OrcWarrior</span>(<span class="type">OrcWarrior</span> source) {
+        <span class="kw">super</span>(source);
+        <span class="kw">this</span>.rageLevel = source.rageLevel;
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public</span> <span class="type">Enemy</span> <span class="fn">clone</span>() {
+        <span class="kw">return new</span> <span class="type">OrcWarrior</span>(<span class="kw">this</span>);
+    }
+
+    <span class="kw">public void</span> <span class="fn">setRageLevel</span>(<span class="kw">int</span> rageLevel) { <span class="kw">this</span>.rageLevel = rageLevel; }
+}</pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — EnemyRegistry.java &amp; Client Usage</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">import</span> java.util.HashMap;
+<span class="kw">import</span> java.util.List;
+<span class="kw">import</span> java.util.Map;
+
+<span class="comment">// 4. Prototype Registry (Cache of pre-configured prototypes)</span>
+<span class="kw">public class</span> <span class="type">EnemyRegistry</span> {
+    <span class="kw">private final</span> <span class="type">Map</span>&lt;<span class="type">String</span>, <span class="type">Enemy</span>&gt; prototypes = <span class="kw">new</span> <span class="type">HashMap</span>&lt;&gt;();
+
+    <span class="kw">public void</span> <span class="fn">register</span>(<span class="type">String</span> key, <span class="type">Enemy</span> prototype) {
+        prototypes.<span class="fn">put</span>(key, prototype);
+    }
+
+    <span class="kw">public</span> <span class="type">Enemy</span> <span class="fn">spawn</span>(<span class="type">String</span> key) {
+        <span class="type">Enemy</span> prototype = prototypes.<span class="fn">get</span>(key);
+        <span class="kw">if</span> (prototype == <span class="kw">null</span>) {
+            <span class="kw">throw new</span> <span class="type">IllegalArgumentException</span>(<span class="str">"No prototype registered for key: "</span> + key);
+        }
+        <span class="kw">return</span> prototype.<span class="fn">clone</span>(); <span class="comment">// Fast in-memory clone, no expensive I/O!</span>
+    }
+}
+
+<span class="comment">// 5. Client Code</span>
+<span class="kw">public class</span> <span class="type">GameEngineDemo</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">EnemyRegistry</span> registry = <span class="kw">new</span> <span class="type">EnemyRegistry</span>();
+
+        <span class="comment">// Expensive creation happens ONLY ONCE during startup</span>
+        <span class="type">Enemy</span> baseOrc = <span class="kw">new</span> <span class="type">OrcWarrior</span>(
+            <span class="num">150</span>,
+            <span class="kw">new</span> <span class="type">Weapon</span>(<span class="str">"Iron Axe"</span>, <span class="num">25</span>),
+            <span class="type">List</span>.<span class="fn">of</span>(<span class="str">"Smash"</span>, <span class="str">"WarCry"</span>),
+            <span class="num">10</span>
+        );
+        registry.<span class="fn">register</span>(<span class="str">"ORC_SOLDIER"</span>, baseOrc);
+
+        <span class="comment">// Spawning 2 independent clones at runtime (zero disk I/O!)</span>
+        <span class="type">Enemy</span> orc1 = registry.<span class="fn">spawn</span>(<span class="str">"ORC_SOLDIER"</span>);
+        <span class="type">Enemy</span> orc2 = registry.<span class="fn">spawn</span>(<span class="str">"ORC_SOLDIER"</span>);
+
+        <span class="comment">// Customize orc2 without affecting baseOrc or orc1</span>
+        orc2.<span class="fn">setHealth</span>(<span class="num">300</span>);
+        orc2.<span class="fn">getWeapon</span>().<span class="fn">setDamage</span>(<span class="num">60</span>);
+        orc2.<span class="fn">getAbilities</span>().<span class="fn">add</span>(<span class="str">"Berserk"</span>);
+
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"Orc 1: "</span> + orc1);
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"Orc 2: "</span> + orc2);
+    }
+}</pre>
+      </div>
+
+      <div class="info-box warning">
+        <div class="box-title">⚠️ Why Avoid Java's Built-in <code>Cloneable</code> Interface?</div>
+        <p>
+          In Java, <code>Cloneable</code> is a widely criticized legacy marker interface (even Joshua Bloch warns against it in <em>Effective Java</em>, Item 13):
+          (1) <code>Cloneable</code> doesn't even contain a <code>clone()</code> method — <code>Object.clone()</code> is <code>protected</code>.
+          (2) <code>Object.clone()</code> bypasses constructors and performs a shallow copy by default, silently breaking <code>final</code> fields and mutable references.
+          (3) It throws checked <code>CloneNotSupportedException</code>.
+          <strong>Best practice in interviews:</strong> Define your own clean <code>Prototype&lt;T&gt;</code> (or <code>Copyable&lt;T&gt;</code>) interface backed by private/protected <strong>copy constructors</strong>.
+        </p>
+      </div>
+    </div>
+
+    <!-- Section 4: Bad vs Good Approach -->
+    <div class="content-section">
+      <h2>⚖️ 4. Bad vs. Good Approach</h2>
+      <p>
+        Suppose a whiteboard/diagramming tool needs a "Duplicate Selected Shape" feature. The user selects a shape (which could be a <code>Circle</code>, <code>Rectangle</code>, or <code>Polygon</code>) and hits <code>Ctrl+D</code>.
+      </p>
+
+      <h3>❌ Bad Approach: External Copying with <code>instanceof</code> &amp; Shallow State</h3>
+      <p>
+        Without Prototype, the editor must check the concrete type, downcast, call getters/setters manually, and still fails if internal fields are private or deeply nested:
+      </p>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Bad Approach (Tightly Coupled &amp; Fragile)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">public</span> <span class="type">Shape</span> <span class="fn">duplicateShape</span>(<span class="type">Shape</span> selected) {
+    <span class="comment">// Violates Open/Closed Principle: breaks whenever a new Shape subclass is added!</span>
+    <span class="kw">if</span> (selected <span class="kw">instanceof</span> <span class="type">Circle</span> c) {
+        <span class="type">Circle</span> copy = <span class="kw">new</span> <span class="type">Circle</span>();
+        copy.<span class="fn">setX</span>(c.<span class="fn">getX</span>());
+        copy.<span class="fn">setY</span>(c.<span class="fn">getY</span>());
+        copy.<span class="fn">setRadius</span>(c.<span class="fn">getRadius</span>());
+        <span class="comment">// BUG 1: Private internal render cache or secret ID cannot be copied!</span>
+        <span class="comment">// BUG 2: copy.setStyle(c.getStyle()) shares the mutable Style object!</span>
+        copy.<span class="fn">setStyle</span>(c.<span class="fn">getStyle</span>());
+        <span class="kw">return</span> copy;
+    } <span class="kw">else if</span> (selected <span class="kw">instanceof</span> <span class="type">Rectangle</span> r) {
+        <span class="comment">// More boilerplate...</span>
+    }
+    <span class="kw">throw new</span> <span class="type">UnsupportedOperationException</span>(<span class="str">"Unknown shape"</span>);
+}</pre>
+      </div>
+
+      <h3>✅ Good Approach: Polymorphic <code>clone()</code> with Copy Constructor</h3>
+      <p>
+        With Prototype, the editor doesn't care which concrete subclass <code>selected</code> is. Each shape encapsulates its own deep copy logic:
+      </p>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Good Approach (Decoupled, OCP-Compliant, Safe)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">public</span> <span class="type">Shape</span> <span class="fn">duplicateShape</span>(<span class="type">Shape</span> selected) {
+    <span class="comment">// Zero instanceof checks. Works for ANY future Shape subclass automatically!</span>
+    <span class="comment">// Also copies private fields &amp; deep-copies nested Style cleanly.</span>
+    <span class="kw">return</span> selected.<span class="fn">clone</span>();
+}</pre>
+      </div>
+    </div>
+
+    <!-- Section 5: Comparison with Other Creational Patterns -->
+    <div class="content-section">
+      <h2>📊 5. Prototype vs. Factory vs. Builder</h2>
+      <p>
+        Interviewers often ask you to contrast the creational patterns. Here is how they differ:
+      </p>
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Pattern</th>
+            <th>Core Mechanism</th>
+            <th>Best Used When...</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Prototype</strong></td>
+            <td>Clones an <em>existing</em> pre-configured instance via <code>clone()</code>.</td>
+            <td>Creation is expensive (DB/I/O), you need copies of runtime state, or you want to avoid subclassing pre-configured variants.</td>
+          </tr>
+          <tr>
+            <td><strong>Factory Method / Abstract Factory</strong></td>
+            <td>Creates a <em>brand-new</em> instance via subclasses/factory classes.</td>
+            <td>You want to encapsulate which concrete class to instantiate without needing an existing instance first.</td>
+          </tr>
+          <tr>
+            <td><strong>Builder</strong></td>
+            <td>Constructs a complex object <em>step-by-step</em> using a fluent API.</td>
+            <td>An object has many optional parameters or requires multi-step validation/assembly before creation.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="info-box tip">
+        <div class="box-title">💡 Pro Tip: Combining Patterns</div>
+        <p>
+          Design patterns work together! You can use a <strong>Builder</strong> to construct a complex prototype once at startup, store it inside a <strong>Prototype Registry</strong> (often implemented as a <strong>Singleton</strong>), and let clients clone it thousands of times per second.
+        </p>
+      </div>
+    </div>
+
+    <!-- Section 6: Real-World Examples -->
+    <div class="content-section">
+      <h2>🌍 6. Real-World Use Cases</h2>
+      <ul>
+        <li>
+          <strong>1. Document, Slide &amp; Design Tools (Figma, Google Slides, Canva):</strong>
+          Every "Duplicate Slide" or "Use Template" action clones an existing pre-styled page/component tree (fonts, layouts, layers, color palettes) rather than rebuilding the DOM/scene graph from scratch.
+        </li>
+        <li>
+          <strong>2. Game Development (Unity Prefabs / Unreal Archetypes):</strong>
+          Spawning bullets, trees, NPCs, or enemies with shared meshes, shaders, and base physics settings. Loading a prefab once and cloning it prevents frame-rate drops during gameplay.
+        </li>
+        <li>
+          <strong>3. Database / Configuration Snapshots &amp; Role Templates:</strong>
+          Fetching default user permissions, regional tax rules, or microservice config objects from a remote store once, caching them as prototypes, and cloning per request before applying user-specific overrides.
+        </li>
+        <li>
+          <strong>4. Undo / Redo &amp; State Branching (with Memento):</strong>
+          Before mutating a complex state object (like an order cart or spreadsheet cell grid), cloning the current state lets you safely experiment, diff changes, or roll back if validation fails.
+        </li>
+      </ul>
+    </div>
+
+    <!-- Section 7: When to Use / When NOT to Use -->
+    <div class="content-section">
+      <h2>🧭 7. When to Use vs. When NOT to Use</h2>
+
+      <div class="info-box tip">
+        <div class="box-title">✅ When to Use Prototype</div>
+        <p>
+          • Object initialization is resource-intensive (DB reads, network calls, heavy parsing, large graph construction).<br>
+          • Your code shouldn't depend on the concrete classes of objects it needs to copy (polymorphic copying).<br>
+          • You have many objects that differ only in a few property values — store base templates in a Prototype Registry.<br>
+          • You need exact runtime snapshots of objects whose internal state may have evolved dynamically.
+        </p>
+      </div>
+
+      <div class="info-box important">
+        <div class="box-title">🚫 When NOT to Use Prototype</div>
+        <p>
+          • The object is cheap and trivial to construct with <code>new</code> (e.g., simple POJOs/DTOs with 2-3 fields).<br>
+          • The object has deep <strong>circular references</strong> (<code>A → B → A</code>), which make deep cloning complex and error-prone without a visited-object identity map.<br>
+          • The object holds non-cloneable external resources like open network sockets, file handles, database connections, or thread pools.<br>
+          • Objects are strictly immutable — immutable objects don't need cloning at all; you can safely share the same reference!
+        </p>
+      </div>
+    </div>
+
+    <!-- Section 8: Common Interview Questions (Flashcards) -->
+    <div class="content-section">
+      <h2>🎯 8. Common Interview Questions (Click to Reveal)</h2>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q1: How do you handle circular references when implementing deep clone in Prototype?</div>
+          <div class="answer">
+            Maintain an <code>IdentityHashMap&lt;Object, Object&gt;</code> (mapping original instance → cloned instance) passed through the recursive clone call. Before cloning any nested object, check if it's already in the map; if so, return the cached clone instead of recursing infinitely. Alternatively, for serializable graphs, serialize to bytes and deserialize — though custom copy logic is faster and cleaner.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q2: Why do copy constructors fail on polymorphism if called directly, and how does Prototype fix that?</div>
+          <div class="answer">
+            If you have a reference typed as <code>Shape s = new Circle()</code>, calling <code>new Shape(s)</code> won't compile if <code>Shape</code> is abstract (or worse, slices off <code>Circle</code> fields if concrete). By declaring an abstract <code>clone()</code> method on <code>Shape</code> and overriding it in <code>Circle</code> to call <code>new Circle(this)</code>, dynamic dispatch ensures the exact concrete subclass copy constructor runs.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q3: Why is Java's <code>Cloneable</code> interface considered flawed for the Prototype pattern?</div>
+          <div class="answer">
+            1) It's an empty marker interface — it doesn't declare <code>clone()</code>. 2) <code>Object.clone()</code> is <code>protected</code>, only does a shallow copy, skips constructors, and cannot reassign <code>final</code> fields. 3) It forces handling checked <code>CloneNotSupportedException</code>. Using a custom <code>Prototype&lt;T&gt;</code> interface with copy constructors avoids all three issues.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q4: What is a Prototype Registry, and what problem does it add on top of basic Prototype?</div>
+          <div class="answer">
+            A Prototype Registry (cache) stores pre-built prototype instances keyed by identifiers (e.g., <code>"ADMIN_TEMPLATE"</code>, <code>"BOSS_DRAGON"</code>). Clients don't even have to create the first prototype themselves — they simply ask the registry for a clone by key, eliminating subclass explosion for preset configurations.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Recap -->
+    <div class="recap-box">
+      <h3>🔑 Quick Recap</h3>
+      <ul>
+        <li><strong>Intent:</strong> Create new objects by cloning an existing instance rather than invoking constructors from scratch.</li>
+        <li><strong>Core Mechanism:</strong> A <code>Prototype</code> interface declares <code>clone()</code>; concrete classes implement it (ideally via private/protected copy constructors).</li>
+        <li><strong>Shallow vs. Deep Copy:</strong> Always deep-copy mutable fields (lists, maps, nested objects) so clones don't accidentally share state with the original.</li>
+        <li><strong>Prototype Registry:</strong> Cache frequently used prototypes in a map and return clones by key to eliminate repetitive setup and subclass explosion.</li>
+        <li><strong>Java Best Practice:</strong> Prefer a custom <code>Prototype&lt;T&gt;</code> interface + copy constructors over Java's legacy <code>Cloneable</code> / <code>Object.clone()</code>.</li>
+        <li><strong>Avoid When:</strong> Objects are trivial to instantiate, immutable (can be shared directly), hold live I/O handles/sockets, or have complex unmanageable circular graphs.</li>
+      </ul>
+    </div>
+
+    <!-- Navigation Buttons -->
+    <div class="detail-nav">
+      <a href="builder.html" class="nav-btn prev">
+        <span class="nav-label">← Previous</span>
+        <span class="nav-title">Builder Pattern</span>
+      </a>
+      <a href="singleton.html" class="nav-btn next">
+        <span class="nav-label">Next →</span>
+        <span class="nav-title">Singleton Pattern</span>
+      </a>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <p>LLD Revision Hub — Built from your notes 📚 | Last updated: November 2026</p>
+  </div>
+
+  <script src="../js/app.js"></script>
+  <script src="../js/audio-player.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>

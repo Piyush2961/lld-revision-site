@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chain of Responsibility Pattern — LLD Revision Hub</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" type="image/png" href="../icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#e94560">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="LLD Hub">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-content">
+      <a href="../index.html" class="nav-logo">
+        <span class="logo-icon">⚙️</span>
+        <span>LLD Hub</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="../index.html#solid">SOLID</a></li>
+        <li><a href="../index.html#creational">Creational</a></li>
+        <li><a href="../index.html#structural">Structural</a></li>
+        <li><a href="../index.html#behavioural" class="active">Behavioural</a></li>
+        <li><a href="../index.html#uml">UML</a></li>
+      </ul>
+      <button class="mobile-toggle">☰</button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="detail-page">
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+      <a href="../index.html">Home</a>
+      <span class="separator">›</span>
+      <a href="../index.html#behavioural">Behavioural Design Patterns</a>
+      <span class="separator">›</span>
+      <span class="current">Chain of Responsibility Pattern</span>
+    </div>
+
+    <!-- Detail Hero -->
+    <div class="detail-hero">
+      <span class="category-badge" style="background: rgba(46, 204, 113, 0.15); color: var(--behavioural);">Behavioural Design Pattern</span>
+      <h1>Chain of Responsibility Pattern</h1>
+      <p class="subtitle">
+        Pass a request along a dynamic chain of potential handlers. Each handler decides at runtime whether to process the request, transform it, short-circuit it, or forward it to the next handler in the chain.
+      </p>
+    </div>
+
+    <!-- Section 1: What & Why -->
+    <div class="content-section">
+      <h2>📌 1. What &amp; Why — The Core Concept</h2>
+      <p>
+        <strong>Core Idea:</strong> <em>"Multiple objects can handle a request. The exact handler is decided at runtime."</em>
+      </p>
+      <p>
+        The <strong>Chain of Responsibility (CoR)</strong> pattern is a behavioural design pattern that decouples the <strong>sender</strong> of a request from its <strong>receivers</strong> by giving multiple objects a chance to handle the request. Instead of the client knowing which specific object should process an action—or writing a rigid <code>if-else</code> ladder—the client simply hands the request to the first object in a linked chain of handlers.
+      </p>
+      <p>
+        As the request travels down the chain, each handler inspects it and chooses one of three actions:
+      </p>
+      <ul>
+        <li><strong>Handle &amp; Stop (Pure CoR):</strong> I am responsible for this request—process it completely and stop forwarding.</li>
+        <li><strong>Handle Partially &amp; Forward (Pipeline / Filter CoR):</strong> Do my share of the work (e.g., authenticate, log, dispense part of the cash), then pass the request to the next handler.</li>
+        <li><strong>Ignore &amp; Forward:</strong> I cannot handle this request—pass it untouched to the next handler in the chain.</li>
+      </ul>
+
+      <div class="info-box note">
+        <div class="box-title">📝 What Problem Does It Solve?</div>
+        <p>
+          Without CoR, a caller must either hardcode which handler handles which condition (creating tight coupling) or dump all conditional checks into one monolithic class (violating Single Responsibility and Open/Closed Principles). Chain of Responsibility lets you <strong>add, remove, or reorder handlers dynamically at runtime</strong> without touching the sender or other handlers.
+        </p>
+      </div>
+
+      <h3>Two Flavours You Must Know for Interviews</h3>
+      <ul>
+        <li>
+          <strong>1. Classic / Exclusive Chain (GoF Pure Form):</strong> At most <em>one</em> handler processes the request. Once a handler accepts it, the chain terminates. Example: Escalating an expense approval (Team Lead → Manager → Director → VP).
+        </li>
+        <li>
+          <strong>2. Intercepting Filter / Middleware Pipeline:</strong> <em>Multiple</em> handlers process the request sequentially, and any handler can short-circuit (abort) the chain early if a condition fails. Example: HTTP request filters (Logging → Authentication → Rate Limiting → Controller).
+        </li>
+      </ul>
+    </div>
+
+    <!-- Section 2: How It Works -->
+    <div class="content-section">
+      <h2>⚙️ 2. How It Works — Step-by-Step Mechanics</h2>
+      <p>
+        The pattern is built around four clean participants:
+      </p>
+      <ol>
+        <li><strong>Handler (Interface / Abstract Class):</strong> Declares the common method for executing a request (e.g., <code>handle(Request)</code>) and usually a method for wiring the next handler (<code>setNext(Handler)</code>).</li>
+        <li><strong>BaseHandler (Optional Abstract Class):</strong> Eliminates boilerplate by storing the <code>protected Handler next</code> reference and providing a default <code>forwardToNext(Request)</code> helper so concrete handlers never repeat null-checks.</li>
+        <li><strong>ConcreteHandlers (<code>HandlerA</code>, <code>HandlerB</code>, ...):</strong> Each implements a single focused check or processing step. Upon receiving a request, it evaluates whether to handle it and/or pass it to <code>next</code>.</li>
+        <li><strong>Client:</strong> Composes the chain once (e.g., <code>h1.setNext(h2).setNext(h3)</code>) and submits requests to the head of the chain without knowing which node will ultimately handle them.</li>
+      </ol>
+
+      <div class="diagram-box">
+        <div class="diagram-content">+-------------------+          +---------------------------------+
+|      Client       | -------&gt; |     &lt;&lt;abstract / interface&gt;&gt;    |
++-------------------+          |             Handler             |
+                               +---------------------------------+
+                               | - next: Handler                 |
+                               +---------------------------------+
+                               | + setNext(h: Handler): Handler  |
+                               | + handle(req: Request): void    |
+                               +----------------+----------------+
+                                                ^
+                 +------------------------------+------------------------------+
+                 |                              |                              |
+    +------------+------------+    +------------+------------+    +------------+------------+
+    |     ConcreteHandlerA    |    |     ConcreteHandlerB    |    |     ConcreteHandlerC    |
+    +-------------------------+    +-------------------------+    +-------------------------+
+    | + handle(req)           |    | + handle(req)           |    | + handle(req)           |
+    +-------------------------+    +-------------------------+    +-------------------------+
+
+Runtime Flow:
+  Client ──&gt; [ Handler A ] ──(cannot handle / pass)──&gt; [ Handler B ] ──(handles!)──&gt; Done
+                                                             │
+                                                    (or short-circuit / forward)</div>
+        <div class="diagram-label">Figure: Class structure and runtime request routing in Chain of Responsibility</div>
+      </div>
+    </div>
+
+    <!-- Section 3: Bad vs Good Approach -->
+    <div class="content-section">
+      <h2>⚖️ 3. Bad Approach vs. Good Approach</h2>
+      <p>
+        Consider an <strong>API Request Gateway</strong> or <strong>Support Ticket Router</strong> that must apply multiple checks/handlers decided at runtime. Here is why naive conditional logic breaks down as requirements grow.
+      </p>
+
+      <h3>❌ Bad Approach: Monolithic <code>if-else</code> God Method</h3>
+      <p>
+        All validation, authorization, rate-limiting, and routing logic lives inside one giant method. Every time a new rule is introduced or the order of checks changes, you must modify and retest the entire class.
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Anti-Pattern (Tightly Coupled Monolith)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">public class</span> <span class="type">BadRequestProcessor</span> {
+
+    <span class="kw">public void</span> <span class="fn">process</span>(<span class="type">HttpRequest</span> req) {
+        <span class="comment">// 1. Authentication check</span>
+        <span class="kw">if</span> (req.getToken() == <span class="kw">null</span> || !req.getToken().startsWith(<span class="str">"Bearer "</span>)) {
+            <span class="type">System</span>.out.println(<span class="str">"401 Unauthorized"</span>);
+            <span class="kw">return</span>;
+        }
+
+        <span class="comment">// 2. Rate limiting check</span>
+        <span class="kw">if</span> (req.getClientRequestCount() &gt; <span class="num">100</span>) {
+            <span class="type">System</span>.out.println(<span class="str">"429 Too Many Requests"</span>);
+            <span class="kw">return</span>;
+        }
+
+        <span class="comment">// 3. Role-based authorization check</span>
+        <span class="kw">if</span> (req.getPath().startsWith(<span class="str">"/admin"</span>) &amp;&amp; !<span class="str">"ADMIN"</span>.equals(req.getRole())) {
+            <span class="type">System</span>.out.println(<span class="str">"403 Forbidden"</span>);
+            <span class="kw">return</span>;
+        }
+
+        <span class="comment">// 4. Payload validation...</span>
+        <span class="comment">// Adding a 5th check (e.g., IP Allowlist) forces editing this class!</span>
+        <span class="type">System</span>.out.println(<span class="str">"200 OK — Processed: "</span> + req.getPath());
+    }
+}</pre>
+      </div>
+
+      <h3>✅ Good Approach: Decoupled Chain of Responsibility</h3>
+      <p>
+        Each responsibility becomes an independent handler class. You can unit-test each handler in isolation, reorder the pipeline with one line change, or swap handlers dynamically based on environment (e.g., skip rate-limiting in staging, enable stricter auth in production).
+      </p>
+
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Dimension</th>
+            <th>Bad (Monolithic <code>if-else</code>)</th>
+            <th>Good (Chain of Responsibility)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Single Responsibility (SRP)</strong></td>
+            <td>Violated — one class knows every rule and dependency</td>
+            <td>Respected — each handler owns exactly one concern</td>
+          </tr>
+          <tr>
+            <td><strong>Open/Closed Principle (OCP)</strong></td>
+            <td>Violated — new handlers require editing existing code</td>
+            <td>Respected — add new <code>ConcreteHandler</code> without modifying others</td>
+          </tr>
+          <tr>
+            <td><strong>Runtime Flexibility</strong></td>
+            <td>Order and composition are hardcoded at compile time</td>
+            <td>Chain can be assembled, skipped, or reordered at runtime</td>
+          </tr>
+          <tr>
+            <td><strong>Testability</strong></td>
+            <td>Must mock all dependencies just to test one branch</td>
+            <td>Each handler is small and independently unit-testable</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Section 4: Complete Working Java Examples -->
+    <div class="content-section">
+      <h2>💻 4. Complete Working Java Examples</h2>
+      <p>
+        In LLD interviews, you may encounter <strong>both variants</strong> of Chain of Responsibility. Below are two production-grade, fully runnable Java implementations covering both styles.
+      </p>
+
+      <h3>Example A: Classic CoR — Enterprise Expense Approval System</h3>
+      <p>
+        Demonstrates the classic <strong>single-handler / runtime-selection</strong> model: an expense request enters at the lowest level (Team Lead) and automatically escalates up the corporate hierarchy until an approver with sufficient spending authority handles it.
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — ExpenseApprovalChain.java</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="comment">// 1. Request Object</span>
+<span class="kw">class</span> <span class="type">ExpenseRequest</span> {
+    <span class="kw">private final</span> <span class="type">String</span> employeeName;
+    <span class="kw">private final double</span> amount;
+    <span class="kw">private final</span> <span class="type">String</span> purpose;
+
+    <span class="kw">public</span> <span class="fn">ExpenseRequest</span>(<span class="type">String</span> employeeName, <span class="kw">double</span> amount, <span class="type">String</span> purpose) {
+        <span class="kw">this</span>.employeeName = employeeName;
+        <span class="kw">this</span>.amount = amount;
+        <span class="kw">this</span>.purpose = purpose;
+    }
+
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getEmployeeName</span>() { <span class="kw">return</span> employeeName; }
+    <span class="kw">public double</span> <span class="fn">getAmount</span>() { <span class="kw">return</span> amount; }
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getPurpose</span>() { <span class="kw">return</span> purpose; }
+}
+
+<span class="comment">// 2. Abstract Base Handler</span>
+<span class="kw">abstract class</span> <span class="type">Approver</span> {
+    <span class="kw">protected</span> <span class="type">Approver</span> nextApprover;
+
+    <span class="comment">// Fluent setter allows clean chaining: lead.setNext(mgr).setNext(director)</span>
+    <span class="kw">public</span> <span class="type">Approver</span> <span class="fn">setNext</span>(<span class="type">Approver</span> nextApprover) {
+        <span class="kw">this</span>.nextApprover = nextApprover;
+        <span class="kw">return</span> nextApprover;
+    }
+
+    <span class="kw">public void</span> <span class="fn">processExpense</span>(<span class="type">ExpenseRequest</span> request) {
+        <span class="kw">if</span> (canApprove(request)) {
+            approve(request);
+        } <span class="kw">else if</span> (nextApprover != <span class="kw">null</span>) {
+            <span class="type">System</span>.out.println(getRoleName() + <span class="str">" cannot approve $"</span> + request.getAmount()
+                    + <span class="str">" — escalating to next level..."</span>);
+            nextApprover.processExpense(request);
+        } <span class="kw">else</span> {
+            <span class="type">System</span>.out.println(<span class="str">"REJECTED: $"</span> + request.getAmount()
+                    + <span class="str">" exceeds all approval limits ("</span> + request.getPurpose() + <span class="str">")."</span>);
+        }
+    }
+
+    <span class="kw">protected abstract boolean</span> <span class="fn">canApprove</span>(<span class="type">ExpenseRequest</span> request);
+    <span class="kw">protected abstract void</span> <span class="fn">approve</span>(<span class="type">ExpenseRequest</span> request);
+    <span class="kw">protected abstract</span> <span class="type">String</span> <span class="fn">getRoleName</span>();
+}
+
+<span class="comment">// 3. Concrete Handlers</span>
+<span class="kw">class</span> <span class="type">TeamLeadApprover</span> <span class="kw">extends</span> <span class="type">Approver</span> {
+    <span class="kw">private static final double</span> LIMIT = <span class="num">500.0</span>;
+
+    @Override
+    <span class="kw">protected boolean</span> <span class="fn">canApprove</span>(<span class="type">ExpenseRequest</span> req) {
+        <span class="kw">return</span> req.getAmount() &lt;= LIMIT;
+    }
+
+    @Override
+    <span class="kw">protected void</span> <span class="fn">approve</span>(<span class="type">ExpenseRequest</span> req) {
+        <span class="type">System</span>.out.println(<span class="str">"[TeamLead] Approved $"</span> + req.getAmount()
+                + <span class="str">" for "</span> + req.getEmployeeName() + <span class="str">" ("</span> + req.getPurpose() + <span class="str">")"</span>);
+    }
+
+    @Override
+    <span class="kw">protected</span> <span class="type">String</span> <span class="fn">getRoleName</span>() { <span class="kw">return</span> <span class="str">"TeamLead"</span>; }
+}
+
+<span class="kw">class</span> <span class="type">ManagerApprover</span> <span class="kw">extends</span> <span class="type">Approver</span> {
+    <span class="kw">private static final double</span> LIMIT = <span class="num">5000.0</span>;
+
+    @Override
+    <span class="kw">protected boolean</span> <span class="fn">canApprove</span>(<span class="type">ExpenseRequest</span> req) {
+        <span class="kw">return</span> req.getAmount() &lt;= LIMIT;
+    }
+
+    @Override
+    <span class="kw">protected void</span> <span class="fn">approve</span>(<span class="type">ExpenseRequest</span> req) {
+        <span class="type">System</span>.out.println(<span class="str">"[Manager] Approved $"</span> + req.getAmount()
+                + <span class="str">" for "</span> + req.getEmployeeName() + <span class="str">" ("</span> + req.getPurpose() + <span class="str">")"</span>);
+    }
+
+    @Override
+    <span class="kw">protected</span> <span class="type">String</span> <span class="fn">getRoleName</span>() { <span class="kw">return</span> <span class="str">"Manager"</span>; }
+}
+
+<span class="kw">class</span> <span class="type">DirectorApprover</span> <span class="kw">extends</span> <span class="type">Approver</span> {
+    <span class="kw">private static final double</span> LIMIT = <span class="num">25000.0</span>;
+
+    @Override
+    <span class="kw">protected boolean</span> <span class="fn">canApprove</span>(<span class="type">ExpenseRequest</span> req) {
+        <span class="kw">return</span> req.getAmount() &lt;= LIMIT;
+    }
+
+    @Override
+    <span class="kw">protected void</span> <span class="fn">approve</span>(<span class="type">ExpenseRequest</span> req) {
+        <span class="type">System</span>.out.println(<span class="str">"[Director] Approved $"</span> + req.getAmount()
+                + <span class="str">" for "</span> + req.getEmployeeName() + <span class="str">" ("</span> + req.getPurpose() + <span class="str">")"</span>);
+    }
+
+    @Override
+    <span class="kw">protected</span> <span class="type">String</span> <span class="fn">getRoleName</span>() { <span class="kw">return</span> <span class="str">"Director"</span>; }
+}
+
+<span class="comment">// 4. Client Code</span>
+<span class="kw">public class</span> <span class="type">ExpenseApprovalChain</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="comment">// Assemble the chain at runtime</span>
+        <span class="type">Approver</span> teamLead = <span class="kw">new</span> <span class="type">TeamLeadApprover</span>();
+        <span class="type">Approver</span> manager = <span class="kw">new</span> <span class="type">ManagerApprover</span>();
+        <span class="type">Approver</span> director = <span class="kw">new</span> <span class="type">DirectorApprover</span>();
+
+        teamLead.setNext(manager).setNext(director);
+
+        <span class="comment">// Client always sends requests to the head of the chain</span>
+        teamLead.processExpense(<span class="kw">new</span> <span class="type">ExpenseRequest</span>(<span class="str">"Alice"</span>, <span class="num">350</span>, <span class="str">"Keyboard &amp; Mouse"</span>));
+        <span class="type">System</span>.out.println(<span class="str">"---"</span>);
+        teamLead.processExpense(<span class="kw">new</span> <span class="type">ExpenseRequest</span>(<span class="str">"Bob"</span>, <span class="num">3200</span>, <span class="str">"Conference Travel"</span>));
+        <span class="type">System</span>.out.println(<span class="str">"---"</span>);
+        teamLead.processExpense(<span class="kw">new</span> <span class="type">ExpenseRequest</span>(<span class="str">"Charlie"</span>, <span class="num">18000</span>, <span class="str">"Cloud GPU Cluster"</span>));
+        <span class="type">System</span>.out.println(<span class="str">"---"</span>);
+        teamLead.processExpense(<span class="kw">new</span> <span class="type">ExpenseRequest</span>(<span class="str">"Dave"</span>, <span class="num">80000</span>, <span class="str">"Office Lease"</span>));
+    }
+}</pre>
+      </div>
+
+      <div class="info-box tip">
+        <div class="box-title">💡 Notice the Template Method Synergy!</div>
+        <p>
+          In <code>Approver.processExpense()</code> above, the base class defines the invariant escalation skeleton while subclasses only implement <code>canApprove()</code> and <code>approve()</code>. Combining <strong>Chain of Responsibility + Template Method</strong> avoids duplicating <code>if (next != null) next.handle(...)</code> in every concrete handler!
+        </p>
+      </div>
+
+      <h3>Example B: Pipeline / Middleware CoR — API Request Filter Chain</h3>
+      <p>
+        In backend interviews (designing an API Gateway, Middleware Engine, or Logging Framework), handlers don't just stop at the first match—each handler validates or enriches the request and either <strong>forwards</strong> to <code>next</code> or <strong>short-circuits</strong> on failure.
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — ApiMiddlewareDemo.java</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">import</span> java.util.HashMap;
+<span class="kw">import</span> java.util.Map;
+
+<span class="comment">// Request Context passed along the chain</span>
+<span class="kw">class</span> <span class="type">ApiRequest</span> {
+    <span class="kw">private final</span> <span class="type">String</span> path;
+    <span class="kw">private final</span> <span class="type">String</span> authToken;
+    <span class="kw">private final</span> <span class="type">String</span> clientIp;
+    <span class="kw">private</span> <span class="type">String</span> authenticatedUser;
+
+    <span class="kw">public</span> <span class="fn">ApiRequest</span>(<span class="type">String</span> path, <span class="type">String</span> authToken, <span class="type">String</span> clientIp) {
+        <span class="kw">this</span>.path = path;
+        <span class="kw">this</span>.authToken = authToken;
+        <span class="kw">this</span>.clientIp = clientIp;
+    }
+
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getPath</span>() { <span class="kw">return</span> path; }
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getAuthToken</span>() { <span class="kw">return</span> authToken; }
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getClientIp</span>() { <span class="kw">return</span> clientIp; }
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getAuthenticatedUser</span>() { <span class="kw">return</span> authenticatedUser; }
+    <span class="kw">public void</span> <span class="fn">setAuthenticatedUser</span>(<span class="type">String</span> user) { <span class="kw">this</span>.authenticatedUser = user; }
+}
+
+<span class="comment">// Base Middleware Handler</span>
+<span class="kw">abstract class</span> <span class="type">Middleware</span> {
+    <span class="kw">private</span> <span class="type">Middleware</span> next;
+
+    <span class="kw">public</span> <span class="type">Middleware</span> <span class="fn">linkWith</span>(<span class="type">Middleware</span> next) {
+        <span class="kw">this</span>.next = next;
+        <span class="kw">return</span> next;
+    }
+
+    <span class="comment">// Returns true if request succeeded through the rest of the chain</span>
+    <span class="kw">public abstract boolean</span> <span class="fn">handle</span>(<span class="type">ApiRequest</span> request);
+
+    <span class="kw">protected boolean</span> <span class="fn">handleNext</span>(<span class="type">ApiRequest</span> request) {
+        <span class="kw">if</span> (next == <span class="kw">null</span>) <span class="kw">return true</span>;
+        <span class="kw">return</span> next.handle(request);
+    }
+}
+
+<span class="comment">// 1. Rate Limiter Middleware</span>
+<span class="kw">class</span> <span class="type">RateLimitMiddleware</span> <span class="kw">extends</span> <span class="type">Middleware</span> {
+    <span class="kw">private final int</span> maxRequests;
+    <span class="kw">private final</span> <span class="type">Map</span>&lt;<span class="type">String</span>, <span class="type">Integer</span>&gt; requestCounts = <span class="kw">new</span> <span class="type">HashMap</span>&lt;&gt;();
+
+    <span class="kw">public</span> <span class="fn">RateLimitMiddleware</span>(<span class="kw">int</span> maxRequests) {
+        <span class="kw">this</span>.maxRequests = maxRequests;
+    }
+
+    @Override
+    <span class="kw">public boolean</span> <span class="fn">handle</span>(<span class="type">ApiRequest</span> req) {
+        <span class="kw">int</span> count = requestCounts.getOrDefault(req.getClientIp(), <span class="num">0</span>) + <span class="num">1</span>;
+        requestCounts.put(req.getClientIp(), count);
+
+        <span class="kw">if</span> (count &gt; maxRequests) {
+            <span class="type">System</span>.out.println(<span class="str">"[429] Rate limit exceeded for IP: "</span> + req.getClientIp());
+            <span class="kw">return false</span>; <span class="comment">// Short-circuit!</span>
+        }
+        <span class="kw">return</span> handleNext(req);
+    }
+}
+
+<span class="comment">// 2. Authentication Middleware</span>
+<span class="kw">class</span> <span class="type">AuthMiddleware</span> <span class="kw">extends</span> <span class="type">Middleware</span> {
+    @Override
+    <span class="kw">public boolean</span> <span class="fn">handle</span>(<span class="type">ApiRequest</span> req) {
+        <span class="type">String</span> token = req.getAuthToken();
+        <span class="kw">if</span> (token == <span class="kw">null</span> || !token.startsWith(<span class="str">"valid-"</span>)) {
+            <span class="type">System</span>.out.println(<span class="str">"[401] Unauthorized request to "</span> + req.getPath());
+            <span class="kw">return false</span>; <span class="comment">// Short-circuit!</span>
+        }
+        req.setAuthenticatedUser(token.replace(<span class="str">"valid-"</span>, <span class="str">""</span>));
+        <span class="kw">return</span> handleNext(req);
+    }
+}
+
+<span class="comment">// 3. Final Controller Dispatcher</span>
+<span class="kw">class</span> <span class="type">ControllerHandler</span> <span class="kw">extends</span> <span class="type">Middleware</span> {
+    @Override
+    <span class="kw">public boolean</span> <span class="fn">handle</span>(<span class="type">ApiRequest</span> req) {
+        <span class="type">System</span>.out.println(<span class="str">"[200] Serving "</span> + req.getPath()
+                + <span class="str">" for user: "</span> + req.getAuthenticatedUser());
+        <span class="kw">return true</span>;
+    }
+}
+
+<span class="kw">public class</span> <span class="type">ApiMiddlewareDemo</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">Middleware</span> pipeline = <span class="kw">new</span> <span class="type">RateLimitMiddleware</span>(<span class="num">2</span>);
+        pipeline.linkWith(<span class="kw">new</span> <span class="type">AuthMiddleware</span>())
+                .linkWith(<span class="kw">new</span> <span class="type">ControllerHandler</span>());
+
+        pipeline.handle(<span class="kw">new</span> <span class="type">ApiRequest</span>(<span class="str">"/orders"</span>, <span class="str">"valid-alice"</span>, <span class="str">"10.0.0.1"</span>));
+        pipeline.handle(<span class="kw">new</span> <span class="type">ApiRequest</span>(<span class="str">"/orders"</span>, <span class="str">"bad-token"</span>, <span class="str">"10.0.0.1"</span>));
+        pipeline.handle(<span class="kw">new</span> <span class="type">ApiRequest</span>(<span class="str">"/orders"</span>, <span class="str">"valid-alice"</span>, <span class="str">"10.0.0.1"</span>)); <span class="comment">// 3rd call -&gt; 429</span>
+    }
+}</pre>
+      </div>
+    </div>
+
+    <!-- Section 5: Real-World Examples -->
+    <div class="content-section">
+      <h2>🌍 5. Real-World Examples</h2>
+      <ul>
+        <li>
+          <strong>Java Servlet Filters &amp; Spring Security (<code>FilterChain</code>):</strong> Every HTTP request passes through a chain of filters (CORS → CSRF → JWT Auth → Role Check → DispatcherServlet). Each filter calls <code>chain.doFilter(request, response)</code> to pass control forward or returns early to reject the request.
+        </li>
+        <li>
+          <strong>ATM Cash Dispenser (Classic LLD Interview Question):</strong> A <code>₹2000</code> dispenser handles as many 2000 notes as possible, then passes the <em>remaining amount</em> to the <code>₹500</code> dispenser, which passes the remainder to <code>₹200</code> → <code>₹100</code> handlers.
+        </li>
+        <li>
+          <strong>Logging Frameworks (<code>java.util.logging.Logger</code>, Logback, Log4j):</strong> Loggers are arranged by severity or hierarchy (<code>DEBUG → INFO → WARN → ERROR</code>). A handler logs messages matching its level and forwards to the next logger/appender.
+        </li>
+        <li>
+          <strong>DOM Event Bubbling &amp; Exception Handling:</strong> A click event on a nested <code>&lt;button&gt;</code> bubbles up through <code>&lt;div&gt; → &lt;form&gt; → &lt;body&gt;</code> until a listener handles it (or calls <code>stopPropagation()</code>). Similarly, Java's call stack unwinds through <code>catch</code> blocks until a matching exception handler catches it.
+        </li>
+      </ul>
+    </div>
+
+    <!-- Section 6: Pattern Comparison -->
+    <div class="content-section">
+      <h2>🔍 6. Chain of Responsibility vs. Similar Patterns</h2>
+      <p>
+        Interviewers love asking how Chain of Responsibility differs from structurally similar patterns—especially <strong>Decorator</strong>, since both hold a reference to the next object of the same interface.
+      </p>
+
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Pattern</th>
+            <th>Intent</th>
+            <th>Flow Control</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Chain of Responsibility</strong></td>
+            <td>Route a request so one (or a subset) of handlers processes it at runtime</td>
+            <td>Any handler can <strong>stop/short-circuit</strong> the chain or pass it on</td>
+          </tr>
+          <tr>
+            <td><strong>Decorator</strong></td>
+            <td>Dynamically layer extra responsibilities/behavior onto an object</td>
+            <td>All decorators typically execute and <strong>delegate</strong> to the wrapped object</td>
+          </tr>
+          <tr>
+            <td><strong>Command</strong></td>
+            <td>Encapsulate a request as an object (for queuing, undo/redo, logging)</td>
+            <td>Connects a sender to a <em>specific</em> receiver, not a chain of candidates</td>
+          </tr>
+          <tr>
+            <td><strong>Strategy</strong></td>
+            <td>Swap an entire algorithm for a single task at runtime</td>
+            <td>Client picks <em>one</em> strategy directly; strategies do not forward to each other</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Section 7: When to Use / When NOT to Use -->
+    <div class="content-section">
+      <h2>🧭 7. When to Use &amp; When NOT to Use</h2>
+
+      <div class="info-box tip">
+        <div class="box-title">✅ When to Use Chain of Responsibility</div>
+        <p>
+          Use it when <strong>more than one object</strong> may handle a request and the handler isn't known upfront; when you need to <strong>execute several checks/handlers in a specific order</strong> (like middleware, validation pipelines, or ATM dispensers); or when the set of handlers and their order must be <strong>configured dynamically at runtime</strong>.
+        </p>
+      </div>
+
+      <div class="info-box warning">
+        <div class="box-title">⚠️ When NOT to Use &amp; Common Pitfalls</div>
+        <p>
+          Avoid it when the handler mapping is a simple 1-to-1 lookup (a <code>Map&lt;Type, Handler&gt;</code> gives <strong>O(1)</strong> dispatch instead of O(N) chain traversal), or when ultra-low latency matters and a deep call stack adds unnecessary overhead. <strong>Watch out for two classic bugs:</strong> (1) requests falling off the end unhandled—solve with a <code>DefaultFallbackHandler</code> at the tail; (2) accidental cycles (<code>A → B → A</code>) causing a <code>StackOverflowError</code>.
+        </p>
+      </div>
+
+      <div class="info-box important">
+        <div class="box-title">🎯 Interview Pro-Tip: Designing a Logger or ATM Machine?</div>
+        <p>
+          In machine-coding interviews (like <em>Design an ATM</em>, <em>Design a Logger</em>, or <em>Design a Vending Machine</em>), explicitly name <strong>Chain of Responsibility</strong> for the dispenser/severity pipeline, combine it with a <strong>Builder or Factory</strong> to assemble the chain cleanly, and always handle the tail edge case (e.g., invalid denomination or unhandled log level) gracefully!
+        </p>
+      </div>
+    </div>
+
+    <!-- Section 8: Common Interview Questions (Flashcards) -->
+    <div class="content-section">
+      <h2>🧠 8. Interview Self-Test Flashcards</h2>
+      <p>Click each card to reveal the interview-ready answer.</p>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q1: Decorator and Chain of Responsibility look identical in UML (both hold a reference to the same interface). How do they differ?</div>
+          <div class="answer">
+            <strong>Intent and execution flow!</strong> A <strong>Decorator</strong> wraps an object to <em>add</em> behavior and almost always delegates to the wrapped component so every layer runs. <strong>Chain of Responsibility</strong> decouples sender from receiver: handlers evaluate the request independently, and <em>any handler can stop propagation</em> once the request is handled (or rejected).
+          </div>
+          <div class="hint">Click to reveal</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q2: What happens if a request reaches the end of the chain without any handler processing it? How do you prevent silent failures?</div>
+          <div class="answer">
+            By default, if <code>next == null</code> and no handler matched, the request is silently dropped. To make it safe in production: (1) attach a <strong>Default / Null Fallback Handler</strong> at the end of the chain that logs, throws a domain exception, or returns a default response (e.g., HTTP 404/500); or (2) have <code>handle()</code> return a <code>boolean</code> or <code>Result</code> indicating whether it was processed.
+          </div>
+          <div class="hint">Click to reveal</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q3: Can you name a real-world Java standard/framework class that implements Chain of Responsibility, and explain how it differs from the classic GoF version?</div>
+          <div class="answer">
+            <code>javax.servlet.Filter</code> / <code>jakarta.servlet.Filter</code> (and Spring Security's <code>FilterChain</code>). Unlike the classic GoF version where only <em>one</em> handler processes the request and stops, <code>FilterChain</code> uses the <strong>Intercepting Filter / Pipeline</strong> style: each filter runs pre-processing logic, calls <code>chain.doFilter(req, res)</code> to pass control to the next filter (and post-processes on the way back), or short-circuits by returning an error response immediately.
+          </div>
+          <div class="hint">Click to reveal</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 9: Quick Recap -->
+    <div class="recap-box">
+      <h3>🔑 Quick Recap</h3>
+      <ul>
+        <li><strong>Core Principle:</strong> Multiple objects can handle a request; the exact handler is decided dynamically at runtime.</li>
+        <li><strong>Decoupling:</strong> The sender only knows the head of the chain—never the concrete handlers or chain length.</li>
+        <li><strong>Two Variants:</strong> <em>Classic Exclusive</em> (one handler handles &amp; stops, e.g., Expense Approval) vs. <em>Pipeline / Filter</em> (each handler processes/validates and forwards or short-circuits, e.g., HTTP Middleware, ATM Dispenser).</li>
+        <li><strong>SOLID Alignment:</strong> Follows <strong>SRP</strong> (one concern per handler) and <strong>OCP</strong> (insert/reorder handlers without modifying existing classes).</li>
+        <li><strong>Watch Outs:</strong> Guard against unhandled tail requests (use a fallback handler), cyclic chains, and O(N) traversal when a simple HashMap lookup would suffice.</li>
+      </ul>
+    </div>
+
+    <!-- Navigation Buttons -->
+    <div class="detail-nav">
+      <a href="command.html" class="nav-btn prev">
+        <span class="nav-label">← Previous</span>
+        <span class="nav-title">Command Pattern</span>
+      </a>
+      <a href="iterator.html" class="nav-btn next">
+        <span class="nav-label">Next →</span>
+        <span class="nav-title">Iterator Pattern</span>
+      </a>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <p>LLD Revision Hub — Built from your notes 📚 | Last updated: November 2026</p>
+  </div>
+
+  <script src="../js/app.js"></script>
+  <script src="../js/audio-player.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>

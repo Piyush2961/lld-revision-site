@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Composite Design Pattern — LLD Revision Hub</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" type="image/png" href="../icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#e94560">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="LLD Hub">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-content">
+      <a href="../index.html" class="nav-logo">
+        <span class="logo-icon">⚙️</span>
+        <span>LLD Hub</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="../index.html#solid">SOLID</a></li>
+        <li><a href="../index.html#creational">Creational</a></li>
+        <li><a href="../index.html#structural" class="active">Structural</a></li>
+        <li><a href="../index.html#behavioural">Behavioural</a></li>
+        <li><a href="../index.html#uml">UML</a></li>
+      </ul>
+      <button class="mobile-toggle" aria-label="Toggle navigation">☰</button>
+    </div>
+  </nav>
+
+  <!-- Main Detail Content -->
+  <div class="detail-page">
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+      <a href="../index.html">Home</a>
+      <span class="separator">›</span>
+      <a href="../index.html#structural">Structural Design Patterns</a>
+      <span class="separator">›</span>
+      <span class="current">Composite Design Pattern</span>
+    </div>
+
+    <!-- Detail Hero -->
+    <div class="detail-hero">
+      <span class="category-badge" style="background: rgba(52, 152, 219, 0.15); color: var(--structural);">
+        Structural Design Pattern
+      </span>
+      <h1>Composite Design Pattern</h1>
+      <p class="subtitle">
+        Compose objects into <strong>tree structures</strong> to represent part-whole hierarchies.
+        Composite lets clients treat individual objects (<em>Leaves</em>) and compositions of objects (<em>Composites</em>) uniformly through a single shared interface.
+      </p>
+    </div>
+
+    <!-- Student Notes Highlight -->
+    <div class="info-box note">
+      <div class="box-title">📝 Core Intuition from Notes</div>
+      <p>
+        <strong>Composite = Tree Structure.</strong> A <strong>Leaf</strong> component represents an individual end-node, and a <strong>Composite</strong> holds a <code>List&lt;Component&gt;</code> via an <strong>aggregation</strong> ("has-a") relationship—where each child in that list can itself be another Leaf or another Composite. It follows the exact same recursive structure as a Tree.
+      </p>
+    </div>
+
+    <!-- Section 1: What and Why -->
+    <div class="content-section">
+      <h2>1. What &amp; Why — The Core Problem</h2>
+      <p>
+        In software engineering, you frequently encounter data that forms a <strong>hierarchical tree</strong>—meaning items can contain other items, which in turn can contain even more items:
+      </p>
+      <ul>
+        <li>A <strong>Folder</strong> contains Files and other Folders.</li>
+        <li>An <strong>Amazon Box</strong> contains individual Products and smaller Boxes.</li>
+        <li>A <strong>UI Panel</strong> contains Buttons, Labels, and nested Sub-Panels.</li>
+        <li>A <strong>Company Department</strong> contains Employees and Sub-Departments.</li>
+      </ul>
+      <p>
+        Without the Composite pattern, any code that wants to compute a result over this hierarchy (such as total file size, total order price, or rendering a UI screen) has to constantly check: <em>"Is this thing a single item, or is it a container?"</em> That leads to tangled <code>if-else</code> / <code>instanceof</code> chains, duplicated traversal logic, and tight coupling between the client and every concrete class in the hierarchy.
+      </p>
+
+      <h3>What Problem Does It Solve?</h3>
+      <p>
+        The Composite pattern solves this by giving both the <strong>single item (Leaf)</strong> and the <strong>container (Composite)</strong> the <strong>exact same interface (Component)</strong>.
+      </p>
+      <p>
+        When the client calls an operation like <code>getSize()</code> or <code>getPrice()</code> on a <code>Component</code>:
+      </p>
+      <ul>
+        <li>If it is a <strong>Leaf</strong>, it immediately returns its own value (e.g., 50 KB or $20).</li>
+        <li>If it is a <strong>Composite</strong>, it loops through its children, calls the exact same method on each child, aggregates the results, and returns the total.</li>
+      </ul>
+      <p>
+        The client never has to know—or care—whether it is talking to a single leaf or an entire subtree of 10,000 nested objects.
+      </p>
+    </div>
+
+    <!-- Section 2: How It Works & Architecture -->
+    <div class="content-section">
+      <h2>2. How It Works — Participants &amp; Mechanics</h2>
+      <p>
+        The Composite pattern achieves this uniformity using a combination of two fundamental OOP relationships:
+      </p>
+      <ul>
+        <li><strong>Inheritance / Realization ("IS-A"):</strong> Both <code>Leaf</code> and <code>Composite</code> implement the common <code>Component</code> interface.</li>
+        <li><strong>Aggregation ("HAS-A"):</strong> <code>Composite</code> maintains a collection (e.g., <code>List&lt;Component&gt;</code>) of child components. Because those children are typed as <code>Component</code> (the interface, not a concrete class), a Composite can hold Leaves, other Composites, or any mix of both!</li>
+      </ul>
+
+      <div class="diagram-box">
+        <div class="diagram-content">
+┌────────────┐        uses         ┌──────────────────────────────────┐
+│   Client   │ ──────────────────► │        «interface»               │
+└────────────┘                     │          Component               │
+                                   ├──────────────────────────────────┤
+                                   │ + operation()                    │
+                                   └──────────────────────────────────┘
+                                                     △
+                                                     │ implements ("IS-A")
+                              ┌──────────────────────┴──────────────────────┐
+                              │                                             │
+               ┌──────────────┴──────────────┐               ┌──────────────┴──────────────┐
+               │            Leaf             │               │          Composite          │
+               ├─────────────────────────────┤               ├─────────────────────────────┤
+               │ - data                      │               │ - children: List&lt;Component&gt; │ ◇──┐
+               ├─────────────────────────────┤               ├─────────────────────────────┤    │
+               │ + operation()               │               │ + add(Component)            │    │
+               │   // executes directly      │               │ + remove(Component)         │    │
+               └─────────────────────────────┘               │ + operation()               │    │
+                                                             │   // delegates to children  │    │
+                                                             └─────────────────────────────┘    │
+                                                                            ▲                   │
+                                                                            │  Aggregation      │
+                                                                            │  ("HAS-A" 0..*)   │
+                                                                            └───────────────────┘
+        </div>
+        <div class="diagram-label">Figure 1: UML Class Diagram of the Composite Design Pattern (IS-A + HAS-A Aggregation)</div>
+      </div>
+
+      <h3>Step-by-Step Execution Flow</h3>
+      <ol>
+        <li><strong>Define the Component:</strong> Create a common interface or abstract class (e.g., <code>FileSystemComponent</code>) declaring the operations meaningful to both simple and complex elements (e.g., <code>getSize()</code>, <code>display()</code>).</li>
+        <li><strong>Build the Leaf:</strong> Create concrete classes for primitive objects that have no children (e.g., <code>File</code>). They implement the Component operations directly and represent the base case of the recursion.</li>
+        <li><strong>Build the Composite:</strong> Create container classes (e.g., <code>Directory</code>) that also implement <code>Component</code> and hold a <code>List&lt;Component&gt;</code>. Provide methods like <code>add(Component)</code> and <code>remove(Component)</code> to manage children.</li>
+        <li><strong>Delegate Recursively:</strong> Inside <code>Composite.operation()</code>, iterate over the child list, invoke <code>child.operation()</code> on each element, and combine the results (e.g., sum sizes, concatenate strings, render sub-components).</li>
+        <li><strong>Client Uses Uniformly:</strong> The client holds a reference to the root <code>Component</code> and calls <code>operation()</code> once. The call propagates naturally down the tree via polymorphism and recursion.</li>
+      </ol>
+
+      <div class="diagram-box">
+        <div class="diagram-content">
+                     [ root/ (Composite) ]  ── getSize() = 140 KB
+                      /                 \
+                     /                   \
+      [ README.md (Leaf) ]         [ src/ (Composite) ]  ── getSize() = 120 KB
+         size = 20 KB               /                \
+                                   /                  \
+                     [ Main.java (Leaf) ]      [ utils/ (Composite) ]  ── getSize() = 40 KB
+                        size = 80 KB                    |
+                                                        |
+                                              [ Helper.java (Leaf) ]
+                                                 size = 40 KB
+        </div>
+        <div class="diagram-label">Figure 2: Runtime Object Tree — Calling getSize() on root/ recursively aggregates all nested Leaves and Composites</div>
+      </div>
+    </div>
+
+    <!-- Section 3: Bad vs Good Approach -->
+    <div class="content-section">
+      <h2>3. Bad vs. Good Approach</h2>
+      <p>
+        Let's compare how a developer typically models a file system <em>without</em> the Composite pattern versus <em>with</em> the Composite pattern.
+      </p>
+
+      <h3>❌ The Bad Way (Separate Classes + <code>instanceof</code> Hell)</h3>
+      <p>
+        Without a shared abstraction, <code>Directory</code> must maintain separate lists (or a raw <code>List&lt;Object&gt;</code>) and every operation requires manual type checking and casting. Adding a new node type (like <code>Shortcut</code> or <code>EncryptedFile</code>) forces you to modify every method in <code>Directory</code> and client code—violating the <strong>Open/Closed Principle (OCP)</strong>.
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Bad Approach</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">import</span> java.util.ArrayList;
+<span class="kw">import</span> java.util.List;
+
+<span class="kw">class</span> <span class="type">BadFile</span> {
+    <span class="kw">private</span> <span class="type">String</span> name;
+    <span class="kw">private int</span> size;
+
+    <span class="kw">public</span> <span class="fn">BadFile</span>(<span class="type">String</span> name, <span class="kw">int</span> size) {
+        <span class="kw">this</span>.name = name;
+        <span class="kw">this</span>.size = size;
+    }
+    <span class="kw">public int</span> <span class="fn">getSize</span>() { <span class="kw">return</span> size; }
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getName</span>() { <span class="kw">return</span> name; }
+}
+
+<span class="kw">class</span> <span class="type">BadDirectory</span> {
+    <span class="kw">private</span> <span class="type">String</span> name;
+    <span class="comment">// ❌ Untyped list or separate lists for files vs subdirs!</span>
+    <span class="kw">private</span> <span class="type">List</span>&lt;<span class="type">Object</span>&gt; items = <span class="kw">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+
+    <span class="kw">public</span> <span class="fn">BadDirectory</span>(<span class="type">String</span> name) { <span class="kw">this</span>.name = name; }
+
+    <span class="kw">public void</span> <span class="fn">add</span>(<span class="type">Object</span> item) { items.add(item); }
+
+    <span class="kw">public int</span> <span class="fn">calculateSize</span>() {
+        <span class="kw">int</span> total = <span class="num">0</span>;
+        <span class="kw">for</span> (<span class="type">Object</span> item : items) {
+            <span class="comment">// ❌ Ugly instanceof checks &amp; manual downcasting</span>
+            <span class="kw">if</span> (item <span class="kw">instanceof</span> <span class="type">BadFile</span>) {
+                total += ((<span class="type">BadFile</span>) item).getSize();
+            } <span class="kw">else if</span> (item <span class="kw">instanceof</span> <span class="type">BadDirectory</span>) {
+                total += ((<span class="type">BadDirectory</span>) item).calculateSize();
+            }
+            <span class="comment">// ❌ Add a new type like Symlink? Must edit this method &amp; break OCP!</span>
+        }
+        <span class="kw">return</span> total;
+    }
+}</pre>
+      </div>
+
+      <h3>✅ The Good Way (Composite Design Pattern)</h3>
+      <p>
+        By introducing a shared <code>FileSystemComponent</code> interface, both <code>File</code> and <code>Directory</code> expose <code>getSize()</code> and <code>display(String indent)</code>. Zero <code>instanceof</code> checks, zero casting, and adding new types (like <code>Shortcut</code> or <code>CompressedArchive</code>) requires <strong>zero changes</strong> to <code>Directory</code> or the client.
+      </p>
+    </div>
+
+    <!-- Section 4: Complete Java Code Example -->
+    <div class="content-section">
+      <h2>4. Complete Working Java Code Example</h2>
+      <p>
+        Below is a clean, interview-ready implementation of the <strong>File System Hierarchy</strong> using the Composite Design Pattern, supporting recursive size calculation, tree visualization, and recursive file search.
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — FileSystemCompositeDemo.java</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">import</span> java.util.ArrayList;
+<span class="kw">import</span> java.util.Collections;
+<span class="kw">import</span> java.util.List;
+
+<span class="comment">// 1. Component: Common interface for both Leaf (File) and Composite (Directory)</span>
+<span class="kw">interface</span> <span class="type">FileSystemComponent</span> {
+    <span class="type">String</span> <span class="fn">getName</span>();
+    <span class="kw">long</span> <span class="fn">getSize</span>(); <span class="comment">// size in KB</span>
+    <span class="kw">void</span> <span class="fn">display</span>(<span class="type">String</span> indent);
+    <span class="type">FileSystemComponent</span> <span class="fn">search</span>(<span class="type">String</span> targetName);
+}
+
+<span class="comment">// 2. Leaf: Individual object with no children</span>
+<span class="kw">class</span> <span class="type">FileItem</span> <span class="kw">implements</span> <span class="type">FileSystemComponent</span> {
+    <span class="kw">private final</span> <span class="type">String</span> name;
+    <span class="kw">private final long</span> sizeInKb;
+
+    <span class="kw">public</span> <span class="fn">FileItem</span>(<span class="type">String</span> name, <span class="kw">long</span> sizeInKb) {
+        <span class="kw">this</span>.name = name;
+        <span class="kw">this</span>.sizeInKb = sizeInKb;
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getName</span>() {
+        <span class="kw">return</span> name;
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public long</span> <span class="fn">getSize</span>() {
+        <span class="kw">return</span> sizeInKb; <span class="comment">// Base case: returns its own size</span>
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">display</span>(<span class="type">String</span> indent) {
+        <span class="type">System</span>.out.println(indent + <span class="str">"📄 "</span> + name + <span class="str">" ("</span> + sizeInKb + <span class="str">" KB)"</span>);
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public</span> <span class="type">FileSystemComponent</span> <span class="fn">search</span>(<span class="type">String</span> targetName) {
+        <span class="kw">return</span> name.equalsIgnoreCase(targetName) ? <span class="kw">this</span> : <span class="kw">null</span>;
+    }
+}
+
+<span class="comment">// 3. Composite: Container holding a list of FileSystemComponent via aggregation</span>
+<span class="kw">class</span> <span class="type">Directory</span> <span class="kw">implements</span> <span class="type">FileSystemComponent</span> {
+    <span class="kw">private final</span> <span class="type">String</span> name;
+    <span class="kw">private final</span> <span class="type">List</span>&lt;<span class="type">FileSystemComponent</span>&gt; children = <span class="kw">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+
+    <span class="kw">public</span> <span class="fn">Directory</span>(<span class="type">String</span> name) {
+        <span class="kw">this</span>.name = name;
+    }
+
+    <span class="comment">// Child management methods (Safe Composite approach)</span>
+    <span class="kw">public void</span> <span class="fn">add</span>(<span class="type">FileSystemComponent</span> component) {
+        <span class="kw">if</span> (component == <span class="kw">this</span>) {
+            <span class="kw">throw new</span> <span class="type">IllegalArgumentException</span>(<span class="str">"Cannot add directory to itself"</span>);
+        }
+        children.add(component);
+    }
+
+    <span class="kw">public void</span> <span class="fn">remove</span>(<span class="type">FileSystemComponent</span> component) {
+        children.remove(component);
+    }
+
+    <span class="kw">public</span> <span class="type">List</span>&lt;<span class="type">FileSystemComponent</span>&gt; <span class="fn">getChildren</span>() {
+        <span class="kw">return</span> <span class="type">Collections</span>.unmodifiableList(children);
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getName</span>() {
+        <span class="kw">return</span> name;
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public long</span> <span class="fn">getSize</span>() {
+        <span class="kw">long</span> totalSize = <span class="num">0</span>;
+        <span class="comment">// Recursive delegation: works uniformly whether child is FileItem or Directory</span>
+        <span class="kw">for</span> (<span class="type">FileSystemComponent</span> child : children) {
+            totalSize += child.getSize();
+        }
+        <span class="kw">return</span> totalSize;
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">display</span>(<span class="type">String</span> indent) {
+        <span class="type">System</span>.out.println(indent + <span class="str">"📁 "</span> + name + <span class="str">"/ ("</span> + getSize() + <span class="str">" KB)"</span>);
+        <span class="kw">for</span> (<span class="type">FileSystemComponent</span> child : children) {
+            child.display(indent + <span class="str">"   "</span>);
+        }
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public</span> <span class="type">FileSystemComponent</span> <span class="fn">search</span>(<span class="type">String</span> targetName) {
+        <span class="kw">if</span> (name.equalsIgnoreCase(targetName)) {
+            <span class="kw">return this</span>;
+        }
+        <span class="kw">for</span> (<span class="type">FileSystemComponent</span> child : children) {
+            <span class="type">FileSystemComponent</span> found = child.search(targetName);
+            <span class="kw">if</span> (found != <span class="kw">null</span>) {
+                <span class="kw">return</span> found;
+            }
+        }
+        <span class="kw">return null</span>;
+    }
+}
+
+<span class="comment">// 4. Client: Interacts with single files and entire folder trees uniformly</span>
+<span class="kw">public class</span> <span class="type">FileSystemCompositeDemo</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="comment">// Create leaves</span>
+        <span class="type">FileSystemComponent</span> readme = <span class="kw">new</span> <span class="type">FileItem</span>(<span class="str">"README.md"</span>, <span class="num">20</span>);
+        <span class="type">FileSystemComponent</span> mainJava = <span class="kw">new</span> <span class="type">FileItem</span>(<span class="str">"Main.java"</span>, <span class="num">80</span>);
+        <span class="type">FileSystemComponent</span> helperJava = <span class="kw">new</span> <span class="type">FileItem</span>(<span class="str">"Helper.java"</span>, <span class="num">40</span>);
+        <span class="type">FileSystemComponent</span> logoPng = <span class="kw">new</span> <span class="type">FileItem</span>(<span class="str">"logo.png"</span>, <span class="num">250</span>);
+
+        <span class="comment">// Build tree using composites</span>
+        <span class="type">Directory</span> utilsDir = <span class="kw">new</span> <span class="type">Directory</span>(<span class="str">"utils"</span>);
+        utilsDir.add(helperJava);
+
+        <span class="type">Directory</span> srcDir = <span class="kw">new</span> <span class="type">Directory</span>(<span class="str">"src"</span>);
+        srcDir.add(mainJava);
+        srcDir.add(utilsDir);
+
+        <span class="type">Directory</span> assetsDir = <span class="kw">new</span> <span class="type">Directory</span>(<span class="str">"assets"</span>);
+        assetsDir.add(logoPng);
+
+        <span class="type">Directory</span> root = <span class="kw">new</span> <span class="type">Directory</span>(<span class="str">"project-root"</span>);
+        root.add(readme);
+        root.add(srcDir);
+        root.add(assetsDir);
+
+        <span class="comment">// Uniform client operations: root and readme share the exact same type!</span>
+        root.display(<span class="str">""</span>);
+        <span class="type">System</span>.out.println(<span class="str">"\nTotal Project Size: "</span> + root.getSize() + <span class="str">" KB"</span>);
+        <span class="type">System</span>.out.println(<span class="str">"Single File Size:   "</span> + readme.getSize() + <span class="str">" KB"</span>);
+
+        <span class="type">FileSystemComponent</span> result = root.search(<span class="str">"Helper.java"</span>);
+        <span class="kw">if</span> (result != <span class="kw">null</span>) {
+            <span class="type">System</span>.out.println(<span class="str">"\nFound: "</span> + result.getName() + <span class="str">" ("</span> + result.getSize() + <span class="str">" KB)"</span>);
+        }
+    }
+}</pre>
+      </div>
+
+      <h3>Sample Console Output</h3>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Output</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre>📁 project-root/ (390 KB)
+   📄 README.md (20 KB)
+   📁 src/ (120 KB)
+      📄 Main.java (80 KB)
+      📁 utils/ (40 KB)
+         📄 Helper.java (40 KB)
+   📁 assets/ (250 KB)
+      📄 logo.png (250 KB)
+
+Total Project Size: 390 KB
+Single File Size:   20 KB
+
+Found: Helper.java (40 KB)</pre>
+      </div>
+
+      <h3>Bonus Interview Example: Arithmetic Expression Tree (Calculator)</h3>
+      <p>
+        Another classic LLD interview question is <em>"Design a Calculator / Arithmetic Expression Evaluator"</em>. Every math expression like <code>(2 + 3) * (10 - 4)</code> is naturally a Composite tree where numbers are <strong>Leaves</strong> and operators (<code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>) are <strong>Composites</strong>!
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — ArithmeticExpressionComposite.java</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">interface</span> <span class="type">ArithmeticExpression</span> {
+    <span class="kw">double</span> <span class="fn">evaluate</span>();
+}
+
+<span class="comment">// Leaf: Literal Number</span>
+<span class="kw">class</span> <span class="type">NumberExpression</span> <span class="kw">implements</span> <span class="type">ArithmeticExpression</span> {
+    <span class="kw">private final double</span> value;
+
+    <span class="kw">public</span> <span class="fn">NumberExpression</span>(<span class="kw">double</span> value) {
+        <span class="kw">this</span>.value = value;
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public double</span> <span class="fn">evaluate</span>() {
+        <span class="kw">return</span> value;
+    }
+}
+
+<span class="kw">enum</span> <span class="type">Operation</span> { ADD, SUBTRACT, MULTIPLY, DIVIDE }
+
+<span class="comment">// Composite: Binary Operator holding left and right sub-expressions</span>
+<span class="kw">class</span> <span class="type">OperatorExpression</span> <span class="kw">implements</span> <span class="type">ArithmeticExpression</span> {
+    <span class="kw">private final</span> <span class="type">ArithmeticExpression</span> left;
+    <span class="kw">private final</span> <span class="type">ArithmeticExpression</span> right;
+    <span class="kw">private final</span> <span class="type">Operation</span> operation;
+
+    <span class="kw">public</span> <span class="fn">OperatorExpression</span>(<span class="type">ArithmeticExpression</span> left,
+                              <span class="type">ArithmeticExpression</span> right,
+                              <span class="type">Operation</span> operation) {
+        <span class="kw">this</span>.left = left;
+        <span class="kw">this</span>.right = right;
+        <span class="kw">this</span>.operation = operation;
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public double</span> <span class="fn">evaluate</span>() {
+        <span class="kw">return switch</span> (operation) {
+            <span class="kw">case</span> ADD      -&gt; left.evaluate() + right.evaluate();
+            <span class="kw">case</span> SUBTRACT -&gt; left.evaluate() - right.evaluate();
+            <span class="kw">case</span> MULTIPLY -&gt; left.evaluate() * right.evaluate();
+            <span class="kw">case</span> DIVIDE   -&gt; {
+                <span class="kw">double</span> denom = right.evaluate();
+                <span class="kw">if</span> (denom == <span class="num">0</span>) <span class="kw">throw new</span> <span class="type">ArithmeticException</span>(<span class="str">"Division by zero"</span>);
+                <span class="kw">yield</span> left.evaluate() / denom;
+            }
+        };
+    }
+}
+
+<span class="comment">// Usage: (2 + 3) * (10 - 4) = 30.0</span>
+<span class="comment">// ArithmeticExpression expr = new OperatorExpression(</span>
+<span class="comment">//     new OperatorExpression(new NumberExpression(2), new NumberExpression(3), Operation.ADD),</span>
+<span class="comment">//     new OperatorExpression(new NumberExpression(10), new NumberExpression(4), Operation.SUBTRACT),</span>
+<span class="comment">//     Operation.MULTIPLY</span>
+<span class="comment">// );</span>
+<span class="comment">// expr.evaluate(); // returns 30.0</span></pre>
+      </div>
+    </div>
+
+    <!-- Section 5: Key Design Decision — Transparency vs Safety -->
+    <div class="content-section">
+      <h2>5. Key Design Trade-Off: Transparency vs. Safety</h2>
+      <p>
+        In LLD interviews, a common follow-up question is: <strong>"Should <code>add()</code> and <code>remove()</code> live in the <code>Component</code> interface or only in the <code>Composite</code> class?"</strong> There are two schools of thought:
+      </p>
+
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Aspect</th>
+            <th>Safe Approach (Methods on Composite Only)</th>
+            <th>Transparent Approach (Methods on Component Interface)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Where are <code>add()</code> / <code>remove()</code>?</strong></td>
+            <td>Declared only on <code>Composite</code> (e.g., <code>Directory</code>).</td>
+            <td>Declared on <code>Component</code> interface (both <code>Leaf</code> &amp; <code>Composite</code> inherit them).</td>
+          </tr>
+          <tr>
+            <td><strong>Compile-Time Safety</strong></td>
+            <td><strong>High</strong> — Impossible to accidentally call <code>file.add(...)</code>.</td>
+            <td><strong>Low</strong> — Calling <code>file.add(...)</code> compiles, then crashes at runtime with <code>UnsupportedOperationException</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>SOLID Alignment</strong></td>
+            <td>Respects <strong>ISP</strong> &amp; <strong>LSP</strong> (Leaves aren't forced to implement meaningless methods).</td>
+            <td>Violates <strong>ISP</strong> &amp; <strong>LSP</strong> (Leaves throw exceptions on interface methods).</td>
+          </tr>
+          <tr>
+            <td><strong>Client Uniformity</strong></td>
+            <td>Traversal/operations are uniform, but tree construction requires <code>Directory</code> references.</td>
+            <td>100% uniform for both traversal and modification.</td>
+          </tr>
+          <tr>
+            <td><strong>Interview Recommendation</strong></td>
+            <td><strong>Preferred in Java/C#/TypeScript</strong> (used in our File System example above).</td>
+            <td>Mention as an alternative (used in legacy APIs like <code>java.awt.Component</code> or DOM <code>Node.appendChild()</code>).</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Section 6: Composite vs Decorator vs Chain of Responsibility -->
+    <div class="content-section">
+      <h2>6. Composite vs. Decorator (Interview Comparison)</h2>
+      <p>
+        Both <strong>Composite</strong> and <strong>Decorator</strong> use recursive composition (<em>"is-a"</em> + <em>"has-a"</em>). Interviewers love asking you to distinguish them:
+      </p>
+
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Dimension</th>
+            <th>Composite Pattern</th>
+            <th>Decorator Pattern</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Intent</strong></td>
+            <td>Represent <strong>part-whole tree hierarchies</strong> and aggregate results across children.</td>
+            <td>Dynamically <strong>add new responsibilities/behaviors</strong> to a single object at runtime.</td>
+          </tr>
+          <tr>
+            <td><strong>Number of Children</strong></td>
+            <td>Holds a <strong>collection (0 to N)</strong> of components (<code>List&lt;Component&gt;</code>).</td>
+            <td>Wraps <strong>exactly one</strong> component (<code>Component wrapped</code>).</td>
+          </tr>
+          <tr>
+            <td><strong>Topology</strong></td>
+            <td>Branching <strong>Tree</strong> structure.</td>
+            <td>Linear <strong>Wrapper Chain / Russian Doll</strong>.</td>
+          </tr>
+          <tr>
+            <td><strong>Example</strong></td>
+            <td>Folder containing files &amp; subfolders; Amazon box containing items &amp; boxes.</td>
+            <td>Coffee wrapped with Milk + Whip + Caramel; <code>BufferedInputStream(FileInputStream)</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Section 7: Real-World Examples -->
+    <div class="content-section">
+      <h2>7. Real-World Examples &amp; Applications</h2>
+      <ul>
+        <li>
+          <strong>1. Operating System File Systems:</strong> macOS Finder, Windows Explorer, and Linux VFS treat both files and directories as filesystem nodes. Selecting a folder and pressing "Get Info" computes total size by recursively summing files and subdirectories.
+        </li>
+        <li>
+          <strong>2. UI Frameworks &amp; HTML DOM:</strong> In React, Android Views (<code>View</code> vs <code>ViewGroup</code>), and Java Swing/AWT (<code>Component</code> vs <code>Container</code>), a button is a Leaf while a Panel/Div is a Composite containing buttons and nested panels. Calling <code>render()</code> or <code>paint()</code> on the root container renders the entire screen.
+        </li>
+        <li>
+          <strong>3. E-Commerce Orders, Boxes &amp; Product Bundles:</strong> An order can contain single items (a Book, a Charger) and gift boxes/bundles that themselves contain items and smaller boxes. Calling <code>calculatePrice()</code> on the outer package aggregates every nested item plus optional packaging cost.
+        </li>
+        <li>
+          <strong>4. Organizational Charts &amp; Payroll Systems:</strong> An <code>Employee</code> interface implemented by <code>IndividualContributor</code> (Leaf) and <code>Manager</code> (Composite holding <code>List&lt;Employee&gt;</code>) allows calling <code>getTotalDepartmentSalary()</code> on any node in the org tree.
+        </li>
+      </ul>
+    </div>
+
+    <!-- Section 8: When to Use / When NOT to Use -->
+    <div class="content-section">
+      <h2>8. When to Use &amp; When NOT to Use</h2>
+
+      <div class="info-box tip">
+        <div class="box-title">✅ When to Use Composite</div>
+        <p>
+          • Your domain model naturally forms a <strong>recursive tree / part-whole hierarchy</strong> (files/folders, menus/submenus, org charts, ASTs, nested comments).<br>
+          • You want client code to treat <strong>single objects and groups of objects identically</strong> without <code>instanceof</code> checks.<br>
+          • Operations propagate naturally from parent to children (sum, count, render, validate, search, clone).
+        </p>
+      </div>
+
+      <div class="info-box warning">
+        <div class="box-title">⚠️ When NOT to Use Composite</div>
+        <p>
+          • Your structure is a <strong>flat list</strong> or a <strong>general cyclic graph</strong> rather than a tree—cycles can cause infinite recursion unless you explicitly track visited nodes.<br>
+          • Leaves and containers have <strong>completely unrelated interfaces</strong> and share almost no common behavior; forcing them into a single interface creates bloated abstractions.<br>
+          • You need strict compile-time enforcement on what types of children a container can hold (e.g., a Folder can hold Files, but a SpecialBox can only hold FragileItems—this becomes awkward with a single generic <code>Component</code> interface).
+        </p>
+      </div>
+
+      <div class="info-box important">
+        <div class="box-title">🚨 Common Pitfall: Cycle Prevention &amp; Parent Pointers</div>
+        <p>
+          In mutable trees, prevent cycles (e.g., adding a parent directory inside its own child directory) by checking ancestors or maintaining a visited set during traversal; otherwise recursive methods like <code>getSize()</code> will trigger a <code>StackOverflowError</code>!
+        </p>
+      </div>
+    </div>
+
+    <!-- Section 9: Interview Flashcards -->
+    <div class="content-section">
+      <h2>9. Common Interview Questions (Flashcards)</h2>
+      <p>Click each card below to test your understanding before your interview.</p>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q1: Which two UML relationships work together inside the Composite Design Pattern?</div>
+          <div class="answer">
+            <strong>1. Inheritance / Realization ("IS-A"):</strong> Both <code>Leaf</code> and <code>Composite</code> implement the shared <code>Component</code> interface.<br>
+            <strong>2. Aggregation ("HAS-A"):</strong> <code>Composite</code> holds a <code>List&lt;Component&gt;</code> of child components—meaning a composite can contain leaves as well as other composites recursively.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q2: Composite and Decorator both use "IS-A" and "HAS-A". How do you tell them apart?</div>
+          <div class="answer">
+            <strong>Composite</strong> manages a <em>tree</em> (1-to-many aggregation via <code>List&lt;Component&gt;</code>) to represent part-whole hierarchies and aggregate results across children.<br>
+            <strong>Decorator</strong> wraps a <em>single</em> component (1-to-1) to dynamically layer extra behavior before/after delegating to the wrapped object.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q3: What is the trade-off between the "Transparent" and "Safe" Composite variants?</div>
+          <div class="answer">
+            <strong>Transparent:</strong> Child management methods (<code>add</code>/<code>remove</code>) are on the <code>Component</code> interface. Clients are 100% uniform, but Leaves must throw <code>UnsupportedOperationException</code> (violates ISP/LSP, runtime risk).<br>
+            <strong>Safe:</strong> <code>add</code>/<code>remove</code> live only on <code>Composite</code>. Compile-time safe and adheres to ISP/LSP, though clients building the tree must reference the <code>Composite</code> type directly.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q4: How can you combine Composite with other patterns like Visitor or Flyweight?</div>
+          <div class="answer">
+            • <strong>Composite + Visitor:</strong> Keep the tree classes clean and add new operations (e.g., XML export, virus scan, permissions audit) via a <code>Visitor</code> without editing Leaf/Composite classes.<br>
+            • <strong>Composite + Flyweight:</strong> Share memory-heavy intrinsic state across identical Leaves in massive trees (e.g., characters in a document editor or trees in a game forest).
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 10: Quick Recap -->
+    <div class="recap-box">
+      <h3>🔑 Quick Recap</h3>
+      <ul>
+        <li><strong>Core Idea:</strong> Model part-whole hierarchies as a <strong>tree</strong> where individual items (<em>Leaves</em>) and containers (<em>Composites</em>) share the same <code>Component</code> interface.</li>
+        <li><strong>Key Mechanics:</strong> <code>Leaf</code> implements the base case; <code>Composite</code> holds <code>List&lt;Component&gt;</code> via <strong>aggregation</strong> and delegates operations recursively to all children.</li>
+        <li><strong>Big Win:</strong> Client code treats a single file or an entire nested folder tree identically—eliminating <code>instanceof</code> checks and honoring the <strong>Open/Closed Principle</strong>.</li>
+        <li><strong>Design Choice:</strong> Prefer the <strong>Safe</strong> approach (<code>add</code>/<code>remove</code> only on <code>Composite</code>) in strongly typed languages like Java to preserve ISP &amp; LSP.</li>
+        <li><strong>Classic Examples:</strong> File Systems (Files &amp; Folders), UI View Hierarchies (DOM, Swing, React), Arithmetic Expression Trees (ASTs), E-Commerce Gift Boxes, and Org Charts.</li>
+      </ul>
+    </div>
+
+    <!-- Navigation Buttons -->
+    <div class="detail-nav">
+      <a href="bridge.html" class="nav-btn prev">
+        <span class="nav-label">← Previous</span>
+        <span class="nav-title">Bridge Pattern</span>
+      </a>
+      <a href="facade.html" class="nav-btn next">
+        <span class="nav-label">Next →</span>
+        <span class="nav-title">Facade Pattern</span>
+      </a>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <p>LLD Revision Hub — Built from your notes 📚 | Last updated: November 2026</p>
+  </div>
+
+  <script src="../js/app.js"></script>
+  <script src="../js/audio-player.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>

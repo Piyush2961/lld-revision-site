@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Facade Design Pattern — LLD Revision Hub</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" type="image/png" href="../icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#e94560">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="LLD Hub">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-content">
+      <a href="../index.html" class="nav-logo">
+        <span class="logo-icon">⚙️</span>
+        <span>LLD Hub</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="../index.html#solid">SOLID</a></li>
+        <li><a href="../index.html#creational">Creational</a></li>
+        <li><a href="../index.html#structural" class="active">Structural</a></li>
+        <li><a href="../index.html#behavioural">Behavioural</a></li>
+        <li><a href="../index.html#uml">UML</a></li>
+      </ul>
+      <button class="mobile-toggle">☰</button>
+    </div>
+  </nav>
+
+  <!-- Main Detail Content -->
+  <main class="detail-page">
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+      <a href="../index.html">Home</a>
+      <span class="separator">›</span>
+      <a href="../index.html#structural">Structural Design Patterns</a>
+      <span class="separator">›</span>
+      <span class="current">Facade Design Pattern</span>
+    </div>
+
+    <!-- Detail Hero -->
+    <div class="detail-hero">
+      <span class="category-badge" style="background: rgba(52, 152, 219, 0.15); color: var(--structural);">
+        Structural Design Pattern
+      </span>
+      <h1>Facade Design Pattern</h1>
+      <p class="subtitle">
+        Abstracting the client from subsystem complexity by providing a simple, unified, high-level interface — while still keeping underlying components accessible when fine-grained control is needed.
+      </p>
+    </div>
+
+    <!-- Section 1: What & Why -->
+    <section class="content-section">
+      <h2>1. What &amp; Why — The Core Idea</h2>
+      <p>
+        The <strong>Facade Pattern</strong> (from the French word <em>façade</em>, meaning "frontage" or "face of a building") provides a <strong>single, simplified interface</strong> to a complex set of classes, libraries, or subsystems.
+      </p>
+      <p>
+        In real-world applications, completing even one user action—such as placing an e-commerce order, converting a video file, or starting an application—often requires coordinating 5 to 10 different services in a very specific order (validation, inventory checks, payment charging, retry handling, logging, notifications). Without a Facade, every caller must know:
+      </p>
+      <ul>
+        <li>Which subsystem classes to instantiate or inject</li>
+        <li>What exact sequence of method calls to execute</li>
+        <li>How to pass intermediate outputs from one service into the next</li>
+        <li>How to roll back or clean up resources if step 4 fails after step 3 succeeded</li>
+      </ul>
+      <p>
+        The Facade acts as an <strong>orchestration front door</strong>: clients make one clean call like <code>orderFacade.placeOrder(request)</code>, and the Facade handles all the messy coordination behind the scenes.
+      </p>
+
+      <div class="info-box note">
+        <div class="box-title">📘 Core Principle: Law of Demeter (Principle of Least Knowledge)</div>
+        <p>
+          Facade directly enforces the <strong>Law of Demeter</strong> ("only talk to your immediate friends, don't talk to strangers"). Instead of a UI controller talking to 6 deep internal services, it talks to <em>one</em> Facade. Note that Facade does <strong>not</strong> lock away subsystems—power users or specialized modules can still call individual subsystem classes directly if they need advanced configuration.
+        </p>
+      </div>
+
+      <h3>Everyday Analogy</h3>
+      <p>
+        Think about <strong>starting a modern car</strong> with a push-button ignition. You press one button (<code>car.start()</code>). Behind the dashboard, that single button coordinates the battery check, immobilizer key verification, fuel pump priming, starter motor engagement, spark timing, and ECU diagnostics. You don't wire up the alternator and fuel injectors manually every morning—the ignition button is your <strong>Facade</strong>.
+      </p>
+    </section>
+
+    <!-- Section 2: How It Works -->
+    <section class="content-section">
+      <h2>2. How It Works — Architecture &amp; Mechanics</h2>
+      <p>
+        Structurally, the Facade pattern is one of the simplest yet highest-impact patterns in software engineering. It introduces a wrapper layer purely for <strong>ergonomics, decoupling, and orchestration</strong>.
+      </p>
+
+      <div class="diagram-box">
+        <div class="diagram-content">+--------------------+
+|       Client       |   (Depends ONLY on the Facade)
++---------+----------+
+          |  placeOrder(request)
+          v
++----------------------------------------------------+
+|                 OrderPlacementFacade               |
+|  - Coordinates workflow &amp; error rollback           |
+|  - Exposes 1-2 simple, task-oriented methods       |
++---+----------+-----------+-----------+-------------+
+    |          |           |           |
+    v          v           v           v
++--------+ +--------+ +---------+ +------------+
+| Fraud  | |Inventry| | Payment | |  Shipping  |
+|Service | |Service | | Gateway | |  Service   |
++--------+ +--------+ +---------+ +------------+
+                           |
+                           v
+                    +--------------+
+                    | Notification |
+                    |   Service    |
+                    +--------------+
+
+* Subsystems have ZERO knowledge of the Facade.
+* Advanced clients may still call subsystems directly.</div>
+        <div class="diagram-label">Figure: Facade Pattern Architecture — Decoupling Client from Complex Subsystem Orchestration</div>
+      </div>
+
+      <h3>Participants &amp; Responsibilities</h3>
+      <ol>
+        <li><strong>Client:</strong> Calls the Facade's high-level methods instead of directly interacting with subsystem objects.</li>
+        <li><strong>Facade:</strong> Knows which subsystem classes are responsible for a request and delegates work to them in the right order. It contains <em>workflow orchestration</em>, not heavy domain business logic.</li>
+        <li><strong>Additional Facade (Optional):</strong> When a single Facade grows too large, you can extract cohesive sub-facades (e.g., <code>RefundFacade</code>, <code>FulfillmentFacade</code>) to prevent a God Object.</li>
+        <li><strong>Complex Subsystem Classes:</strong> Independent classes that implement the real business capabilities. Crucially, they hold <strong>no reference back</strong> to the Facade and have no idea they are being wrapped.</li>
+      </ol>
+    </section>
+
+    <!-- Section 3: Bad vs Good Approach -->
+    <section class="content-section">
+      <h2>3. Bad vs. Good Approach</h2>
+      <p>
+        Consider an e-commerce platform where placing an order requires: (1) fraud scoring, (2) inventory reservation, (3) payment processing, (4) shipment creation, and (5) sending a confirmation email. Both a <code>WebCheckoutController</code> and a <code>MobileCheckoutController</code> need to place orders.
+      </p>
+
+      <h3>❌ Bad Approach: Client Directly Orchestrates Subsystems</h3>
+      <p>
+        Without a Facade, every controller or caller has to inject all five services, remember the exact call order, and implement rollback logic everywhere.
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Without Facade (Tightly Coupled Client)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">public class</span> <span class="type">WebCheckoutController</span> {
+    <span class="comment">// Client is tightly coupled to 5 separate subsystem classes!</span>
+    <span class="kw">private final</span> <span class="type">FraudCheckService</span> fraudService = <span class="kw">new</span> <span class="type">FraudCheckService</span>();
+    <span class="kw">private final</span> <span class="type">InventoryService</span> inventoryService = <span class="kw">new</span> <span class="type">InventoryService</span>();
+    <span class="kw">private final</span> <span class="type">PaymentService</span> paymentService = <span class="kw">new</span> <span class="type">PaymentService</span>();
+    <span class="kw">private final</span> <span class="type">ShippingService</span> shippingService = <span class="kw">new</span> <span class="type">ShippingService</span>();
+    <span class="kw">private final</span> <span class="type">NotificationService</span> notificationService = <span class="kw">new</span> <span class="type">NotificationService</span>();
+
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">checkout</span>(<span class="type">String</span> userId, <span class="type">String</span> productId, <span class="kw">int</span> qty, <span class="kw">double</span> amount) {
+        <span class="comment">// Step 1: Fraud check</span>
+        <span class="kw">if</span> (fraudService.<span class="fn">isSuspicious</span>(userId, amount)) {
+            <span class="kw">throw new</span> <span class="type">RuntimeException</span>(<span class="str">"Order flagged for fraud"</span>);
+        }
+        <span class="comment">// Step 2: Check &amp; reserve stock</span>
+        <span class="kw">if</span> (!inventoryService.<span class="fn">reserveStock</span>(productId, qty)) {
+            <span class="kw">throw new</span> <span class="type">RuntimeException</span>(<span class="str">"Out of stock"</span>);
+        }
+        <span class="comment">// Step 3: Charge payment (if it fails, client must remember to release stock!)</span>
+        <span class="type">String</span> txnId = paymentService.<span class="fn">charge</span>(userId, amount);
+        <span class="kw">if</span> (txnId == <span class="kw">null</span>) {
+            inventoryService.<span class="fn">releaseStock</span>(productId, qty);
+            <span class="kw">throw new</span> <span class="type">RuntimeException</span>(<span class="str">"Payment failed"</span>);
+        }
+        <span class="comment">// Step 4 &amp; 5: Schedule shipping and send email...</span>
+        <span class="type">String</span> trackingId = shippingService.<span class="fn">scheduleDelivery</span>(userId, productId, qty);
+        notificationService.<span class="fn">sendOrderConfirmation</span>(userId, trackingId);
+        <span class="kw">return</span> trackingId;
+    }
+}
+<span class="comment">// Now imagine duplicating ALL of this in MobileCheckoutController, CronRetryJob, etc.!</span></pre>
+      </div>
+
+      <div class="info-box warning">
+        <div class="box-title">⚠️ Why the Bad Approach Fails in Production</div>
+        <p>
+          <strong>1. Duplication:</strong> Every entry point (Web, Mobile, Subscription Renewal Job) duplicates the 25-line orchestration and rollback logic.<br>
+          <strong>2. Fragility:</strong> If <code>ShippingService</code> changes its method signature or we add a <code>LoyaltyPointsService</code>, every single client breaks.<br>
+          <strong>3. Partial Failure Bugs:</strong> One developer might forget to call <code>inventoryService.releaseStock()</code> when payment fails, leaking inventory.
+        </p>
+      </div>
+
+      <h3>✅ Good Approach: Introduce a Unified Facade</h3>
+      <p>
+        With <code>OrderPlacementFacade</code>, clients depend on <strong>one class</strong> and <strong>one method</strong>. Workflow changes, compensation/rollback logic, and new steps live in a single place.
+      </p>
+    </section>
+
+    <!-- Section 4: Complete Java Code Example -->
+    <section class="content-section">
+      <h2>4. Complete Interview-Ready Java Implementation</h2>
+      <p>
+        Below is a complete, production-grade Java implementation featuring DTOs, independent subsystems, a Facade using <strong>Dependency Injection</strong>, and proper compensation (rollback) on failure.
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Step 1: Request &amp; Response DTOs</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">public record</span> <span class="type">OrderRequest</span>(
+    <span class="type">String</span> userId,
+    <span class="type">String</span> productId,
+    <span class="kw">int</span> quantity,
+    <span class="kw">double</span> amount,
+    <span class="type">String</span> paymentMethodToken
+) {}
+
+<span class="kw">public record</span> <span class="type">OrderReceipt</span>(
+    <span class="type">String</span> orderId,
+    <span class="type">String</span> transactionId,
+    <span class="type">String</span> trackingNumber,
+    <span class="type">String</span> status
+) {}</pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Step 2: Complex Subsystem Classes</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">class</span> <span class="type">FraudCheckService</span> {
+    <span class="kw">public boolean</span> <span class="fn">isTransactionSafe</span>(<span class="type">String</span> userId, <span class="kw">double</span> amount) {
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"[FraudCheck] Evaluating risk for user="</span> + userId + <span class="str">", amount=$"</span> + amount);
+        <span class="kw">return</span> amount &lt; <span class="num">10000.0</span>; <span class="comment">// Simplified risk rule</span>
+    }
+}
+
+<span class="kw">class</span> <span class="type">InventoryService</span> {
+    <span class="kw">public boolean</span> <span class="fn">reserveStock</span>(<span class="type">String</span> productId, <span class="kw">int</span> quantity) {
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"[Inventory] Reserving "</span> + quantity + <span class="str">" units of "</span> + productId);
+        <span class="kw">return</span> quantity &gt; <span class="num">0</span> &amp;&amp; quantity &lt;= <span class="num">50</span>;
+    }
+
+    <span class="kw">public void</span> <span class="fn">releaseStock</span>(<span class="type">String</span> productId, <span class="kw">int</span> quantity) {
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"[Inventory] ROLLBACK: Releasing "</span> + quantity + <span class="str">" units of "</span> + productId);
+    }
+}
+
+<span class="kw">class</span> <span class="type">PaymentService</span> {
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">charge</span>(<span class="type">String</span> userId, <span class="kw">double</span> amount, <span class="type">String</span> token) {
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"[Payment] Charging $"</span> + amount + <span class="str">" using token="</span> + token);
+        <span class="kw">return</span> <span class="str">"TXN-"</span> + <span class="type">System</span>.<span class="fn">currentTimeMillis</span>();
+    }
+
+    <span class="kw">public void</span> <span class="fn">refund</span>(<span class="type">String</span> transactionId, <span class="kw">double</span> amount) {
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"[Payment] ROLLBACK: Refunding $"</span> + amount + <span class="str">" for "</span> + transactionId);
+    }
+}
+
+<span class="kw">class</span> <span class="type">ShippingService</span> {
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">createShipment</span>(<span class="type">String</span> userId, <span class="type">String</span> productId, <span class="kw">int</span> quantity) {
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"[Shipping] Scheduling courier pickup for "</span> + productId);
+        <span class="kw">return</span> <span class="str">"TRK-998877"</span>;
+    }
+}
+
+<span class="kw">class</span> <span class="type">NotificationService</span> {
+    <span class="kw">public void</span> <span class="fn">sendConfirmation</span>(<span class="type">String</span> userId, <span class="type">String</span> orderId, <span class="type">String</span> trackingId) {
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"[Notify] Email &amp; Push sent to "</span> + userId
+                + <span class="str">" | Order="</span> + orderId + <span class="str">" | Tracking="</span> + trackingId);
+    }
+}</pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Step 3: The Facade Class (With Rollback &amp; DI)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">import</span> java.util.UUID;
+
+<span class="kw">public class</span> <span class="type">OrderPlacementFacade</span> {
+    <span class="kw">private final</span> <span class="type">FraudCheckService</span> fraudService;
+    <span class="kw">private final</span> <span class="type">InventoryService</span> inventoryService;
+    <span class="kw">private final</span> <span class="type">PaymentService</span> paymentService;
+    <span class="kw">private final</span> <span class="type">ShippingService</span> shippingService;
+    <span class="kw">private final</span> <span class="type">NotificationService</span> notificationService;
+
+    <span class="comment">// Default constructor for convenience</span>
+    <span class="kw">public</span> <span class="fn">OrderPlacementFacade</span>() {
+        <span class="kw">this</span>(<span class="kw">new</span> <span class="type">FraudCheckService</span>(),
+             <span class="kw">new</span> <span class="type">InventoryService</span>(),
+             <span class="kw">new</span> <span class="type">PaymentService</span>(),
+             <span class="kw">new</span> <span class="type">ShippingService</span>(),
+             <span class="kw">new</span> <span class="type">NotificationService</span>());
+    }
+
+    <span class="comment">// Constructor Injection makes the Facade easy to unit-test with mocks</span>
+    <span class="kw">public</span> <span class="fn">OrderPlacementFacade</span>(
+            <span class="type">FraudCheckService</span> fraudService,
+            <span class="type">InventoryService</span> inventoryService,
+            <span class="type">PaymentService</span> paymentService,
+            <span class="type">ShippingService</span> shippingService,
+            <span class="type">NotificationService</span> notificationService) {
+        <span class="kw">this</span>.fraudService = fraudService;
+        <span class="kw">this</span>.inventoryService = inventoryService;
+        <span class="kw">this</span>.paymentService = paymentService;
+        <span class="kw">this</span>.shippingService = shippingService;
+        <span class="kw">this</span>.notificationService = notificationService;
+    }
+
+    <span class="comment">/**
+     * Unified interface: orchestrates 5 subsystems and handles compensation on failure.
+     */</span>
+    <span class="kw">public</span> <span class="type">OrderReceipt</span> <span class="fn">placeOrder</span>(<span class="type">OrderRequest</span> req) {
+        <span class="type">String</span> orderId = <span class="str">"ORD-"</span> + <span class="type">UUID</span>.<span class="fn">randomUUID</span>().<span class="fn">toString</span>().<span class="fn">substring</span>(<span class="num">0</span>, <span class="num">8</span>);
+
+        <span class="comment">// 1. Fraud verification</span>
+        <span class="kw">if</span> (!fraudService.<span class="fn">isTransactionSafe</span>(req.<span class="fn">userId</span>(), req.<span class="fn">amount</span>())) {
+            <span class="kw">throw new</span> <span class="type">IllegalStateException</span>(<span class="str">"Order rejected by fraud engine."</span>);
+        }
+
+        <span class="comment">// 2. Reserve inventory</span>
+        <span class="kw">if</span> (!inventoryService.<span class="fn">reserveStock</span>(req.<span class="fn">productId</span>(), req.<span class="fn">quantity</span>())) {
+            <span class="kw">throw new</span> <span class="type">IllegalStateException</span>(<span class="str">"Insufficient inventory."</span>);
+        }
+
+        <span class="type">String</span> txnId = <span class="kw">null</span>;
+        <span class="kw">try</span> {
+            <span class="comment">// 3. Charge payment</span>
+            txnId = paymentService.<span class="fn">charge</span>(req.<span class="fn">userId</span>(), req.<span class="fn">amount</span>(), req.<span class="fn">paymentMethodToken</span>());
+
+            <span class="comment">// 4. Schedule shipping</span>
+            <span class="type">String</span> trackingId = shippingService.<span class="fn">createShipment</span>(
+                    req.<span class="fn">userId</span>(), req.<span class="fn">productId</span>(), req.<span class="fn">quantity</span>());
+
+            <span class="comment">// 5. Notify customer (non-critical, or async)</span>
+            notificationService.<span class="fn">sendConfirmation</span>(req.<span class="fn">userId</span>(), orderId, trackingId);
+
+            <span class="kw">return new</span> <span class="type">OrderReceipt</span>(orderId, txnId, trackingId, <span class="str">"CONFIRMED"</span>);
+        } <span class="kw">catch</span> (<span class="type">Exception</span> ex) {
+            <span class="comment">// Centralized rollback so clients never leak inventory or money</span>
+            <span class="kw">if</span> (txnId != <span class="kw">null</span>) {
+                paymentService.<span class="fn">refund</span>(txnId, req.<span class="fn">amount</span>());
+            }
+            inventoryService.<span class="fn">releaseStock</span>(req.<span class="fn">productId</span>(), req.<span class="fn">quantity</span>());
+            <span class="kw">throw new</span> <span class="type">RuntimeException</span>(<span class="str">"Order placement failed for "</span> + orderId, ex);
+        }
+    }
+}</pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Step 4: Clean Client Usage</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">public class</span> <span class="type">Main</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">OrderPlacementFacade</span> orderFacade = <span class="kw">new</span> <span class="type">OrderPlacementFacade</span>();
+
+        <span class="type">OrderRequest</span> request = <span class="kw">new</span> <span class="type">OrderRequest</span>(
+                <span class="str">"user-42"</span>,
+                <span class="str">"laptop-pro-16"</span>,
+                <span class="num">1</span>,
+                <span class="num">2499.00</span>,
+                <span class="str">"tok_visa_4242"</span>
+        );
+
+        <span class="comment">// Client makes ONE simple call instead of managing 5 services</span>
+        <span class="type">OrderReceipt</span> receipt = orderFacade.<span class="fn">placeOrder</span>(request);
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"Success: "</span> + receipt);
+    }
+}</pre>
+      </div>
+
+      <div class="info-box tip">
+        <div class="box-title">💡 Pro Interview Tip: Constructor Injection in Facade</div>
+        <p>
+          In an interview, don't just hardcode <code>new SubsystemA()</code> inside the Facade with no other constructor! Provide a constructor that accepts the subsystem interfaces/classes via <strong>Dependency Injection</strong>. That immediately demonstrates <strong>Dependency Inversion (DIP)</strong> and proves your Facade can be unit-tested using Mockito/mocks without hitting real payment gateways or databases.
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 5: Facade vs Similar Patterns -->
+    <section class="content-section">
+      <h2>5. Facade vs. Adapter vs. Proxy vs. Mediator</h2>
+      <p>
+        Interviewers love asking how Facade differs from other wrapper patterns. Here is the definitive side-by-side breakdown:
+      </p>
+
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Pattern</th>
+            <th>Primary Intent</th>
+            <th>Interface Change?</th>
+            <th>Scope</th>
+            <th>Subsystems Know Wrapper?</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Facade</strong></td>
+            <td>Simplify a complex workflow across multiple classes</td>
+            <td>Yes — defines a <em>new, simpler</em> interface</td>
+            <td>Wraps an <strong>entire subsystem</strong> (many classes)</td>
+            <td>No</td>
+          </tr>
+          <tr>
+            <td><strong>Adapter</strong></td>
+            <td>Make an incompatible interface compatible with what client expects</td>
+            <td>Yes — converts Interface A into expected Interface B</td>
+            <td>Usually wraps <strong>one existing object</strong></td>
+            <td>No</td>
+          </tr>
+          <tr>
+            <td><strong>Proxy</strong></td>
+            <td>Control access, lazy-load, cache, or authorize calls</td>
+            <td>No — implements the <strong>exact same interface</strong></td>
+            <td>Wraps <strong>one subject</strong></td>
+            <td>No</td>
+          </tr>
+          <tr>
+            <td><strong>Decorator</strong></td>
+            <td>Dynamically stack extra behaviors/responsibilities at runtime</td>
+            <td>No — implements the <strong>exact same interface</strong></td>
+            <td>Wraps <strong>one component</strong> (recursively)</td>
+            <td>No</td>
+          </tr>
+          <tr>
+            <td><strong>Mediator</strong></td>
+            <td>Centralize many-to-many communication between peer objects</td>
+            <td>Often introduces event/message routing methods</td>
+            <td>Coordinates <strong>colleagues that talk through it</strong></td>
+            <td><strong>Yes</strong> (colleagues hold a reference to Mediator)</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="info-box important">
+        <div class="box-title">🎯 The #1 Interview Distinction: Facade vs. Mediator</div>
+        <p>
+          <strong>Facade</strong> is <em>unidirectional</em>: Client → Facade → Subsystems. The subsystems are completely unaware of the Facade.<br>
+          <strong>Mediator</strong> is <em>multidirectional</em>: Peer colleagues (e.g., Aircrafts talking to Air Traffic Control, or UI Checkbox talking to TextBox via DialogMediator) explicitly hold a reference to the Mediator and communicate with each other <em>through</em> it.
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 6: Real-World Examples -->
+    <section class="content-section">
+      <h2>6. Real-World &amp; Production Examples</h2>
+      <p>Mentioning real libraries and architectures shows practical engineering maturity:</p>
+      <ul>
+        <li>
+          <strong>SLF4J (Simple Logging Facade for Java):</strong> Developers call <code>LoggerFactory.getLogger()</code> and <code>logger.info(...)</code>. Under the hood, SLF4J hides the complexity of binding to Logback, Log4j2, or <code>java.util.logging</code>, letting teams swap logging engines without touching application code.
+        </li>
+        <li>
+          <strong>Spring's <code>JdbcTemplate</code> / <code>RestTemplate</code>:</strong> Raw JDBC requires opening a <code>Connection</code>, creating a <code>PreparedStatement</code>, binding parameters, iterating a <code>ResultSet</code>, translating <code>SQLException</code>, and closing 3 resources in nested <code>try-finally</code> blocks. <code>JdbcTemplate.query(...)</code> is a Facade over that entire lifecycle.
+        </li>
+        <li>
+          <strong>Payment &amp; Cloud SDKs (Stripe, AWS SDK):</strong> A single call like <code>s3Client.putObject(bucket, key, file)</code> hides DNS resolution, TLS handshakes, SigV4 cryptographic request signing, multipart chunking, exponential-backoff retries, and XML/JSON response parsing.
+        </li>
+        <li>
+          <strong>API Gateway / BFF (Backend for Frontend) in Microservices:</strong> A mobile app shouldn't make 7 separate HTTP calls to User, Cart, Promo, Inventory, Tax, and Shipping microservices. An API Gateway / BFF exposes a single <code>GET /checkout-view</code> endpoint that aggregates and shapes the response.
+        </li>
+      </ul>
+    </section>
+
+    <!-- Section 7: When to Use / When NOT to Use -->
+    <section class="content-section">
+      <h2>7. When to Use &amp; When NOT to Use</h2>
+
+      <div class="info-box tip">
+        <div class="box-title">✅ When to Use Facade</div>
+        <p>
+          • You need a <strong>simple, task-oriented entry point</strong> into a complex subsystem or legacy library.<br>
+          • Multiple clients duplicate the same multi-step orchestration sequence.<br>
+          • You want to structure a system into <strong>clean architectural layers</strong> (e.g., Controller → Service Facade → Domain/Integration layer) and minimize cross-layer coupling.<br>
+          • You are integrating a third-party SDK (e.g., Twilio, Stripe, FFmpeg) and want to isolate your codebase from vendor API churn.
+        </p>
+      </div>
+
+      <div class="info-box warning">
+        <div class="box-title">🚫 When NOT to Use Facade (Common Pitfalls)</div>
+        <p>
+          • <strong>The "God Facade" Anti-Pattern:</strong> Putting every method in the entire application into one giant <code>SystemFacade</code> creates a maintenance bottleneck and violates Single Responsibility (SRP). Split into focused facades like <code>BillingFacade</code> and <code>OnboardingFacade</code>.<br>
+          • <strong>Business Logic Creep:</strong> A Facade should <em>orchestrate</em> subsystems, not absorb core domain calculations. Keep business rules inside the domain services.<br>
+          • <strong>Over-Engineering Simple Wrappers:</strong> If a client only talks to one straightforward class with 1–2 methods, adding a Facade just adds unnecessary boilerplate.<br>
+          • <strong>Hiding Critical Power-User Controls:</strong> If callers constantly need to tweak low-level subsystem parameters, a rigid Facade becomes an obstacle—either expose optional configuration or let callers access the subsystem directly.
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 8: Interview Flashcards -->
+    <section class="content-section">
+      <h2>8. Common Interview Questions (Click to Reveal)</h2>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q1: Does the Facade pattern encapsulate/hide the subsystem classes completely?</div>
+          <div class="answer">
+            <strong>No!</strong> Facade provides a convenient default entry point, not a strict security boundary. Unlike a closed layered barrier, clients that need advanced customization can still instantiate or call the underlying subsystem classes directly.
+          </div>
+          <div class="hint">Click to reveal</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q2: Can a Facade violate SOLID principles if misused? Which ones?</div>
+          <div class="answer">
+            Yes—two common risks:<br>
+            1. <strong>Single Responsibility Principle (SRP):</strong> If one Facade handles unrelated domains (orders, auth, analytics), it becomes a "God Object." Fix it by splitting into cohesive facades.<br>
+            2. <strong>Open/Closed Principle (OCP):</strong> If adding a new subsystem step requires constantly modifying the Facade's internal <code>if/else</code> branches, inject strategy/pipeline handlers into the Facade.
+          </div>
+          <div class="hint">Click to reveal</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q3: Should a Facade class be implemented as a Singleton?</div>
+          <div class="answer">
+            <strong>Usually no</strong>—or at least not via a rigid hardcoded <code>getInstance()</code>. While you often only need one Facade instance at runtime (managed as a Spring <code>@Service</code> singleton bean), hardcoding the Singleton pattern makes unit testing harder. Prefer <strong>Dependency Injection</strong> so tests can pass mock subsystems into a fresh Facade instance.
+          </div>
+          <div class="hint">Click to reveal</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q4: How do you distinguish Facade vs. Adapter in one sentence?</div>
+          <div class="answer">
+            <strong>Adapter</strong> changes an incompatible interface of (usually) <em>one</em> existing class to match what a client already expects, whereas <strong>Facade</strong> defines a <em>new, simplified</em> interface over an entire subsystem of multiple classes.
+          </div>
+          <div class="hint">Click to reveal</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Recap -->
+    <div class="recap-box">
+      <h3>🔑 Quick Recap — Facade Design Pattern</h3>
+      <ul>
+        <li><strong>Core Definition:</strong> Abstracts the client from subsystem complexity by providing a simple, unified, high-level interface.</li>
+        <li><strong>Problem Solved:</strong> Eliminates tight coupling, duplicated orchestration code, and Law of Demeter violations across callers.</li>
+        <li><strong>Key Rule:</strong> Subsystems do <em>not</em> know about the Facade, and clients are not forbidden from calling subsystems directly if needed.</li>
+        <li><strong>Best Practice:</strong> Inject subsystem dependencies via the constructor for testability, keep business logic inside subsystems, and split oversized facades to avoid a God Object.</li>
+        <li><strong>Pattern Distinction:</strong> Adapter = compatibility (1 object); Proxy = access control (same interface); Decorator = dynamic behavior stacking; Facade = workflow simplification (many objects).</li>
+      </ul>
+    </div>
+
+    <!-- Prev / Next Navigation -->
+    <nav class="detail-nav">
+      <a href="composite.html" class="nav-btn prev">
+        <span class="nav-label">← Previous</span>
+        <span class="nav-title">Composite Pattern</span>
+      </a>
+      <a href="proxy.html" class="nav-btn next">
+        <span class="nav-label">Next →</span>
+        <span class="nav-title">Proxy Pattern</span>
+      </a>
+    </nav>
+
+  </main>
+
+  <!-- Footer -->
+  <div class="footer">
+    <p>LLD Revision Hub — Built from your notes 📚 | Last updated: November 2026</p>
+  </div>
+
+  <script src="../js/app.js"></script>
+  <script src="../js/audio-player.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Single Responsibility Principle (SRP) — LLD Revision Hub</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" type="image/png" href="../icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#e94560">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="LLD Hub">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-content">
+      <a href="../index.html" class="nav-logo">
+        <span class="logo-icon">⚙️</span>
+        <span>LLD Hub</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="../index.html#solid" class="active">SOLID</a></li>
+        <li><a href="../index.html#creational">Creational</a></li>
+        <li><a href="../index.html#structural">Structural</a></li>
+        <li><a href="../index.html#behavioural">Behavioural</a></li>
+        <li><a href="../index.html#uml">UML</a></li>
+      </ul>
+      <button class="mobile-toggle" aria-label="Toggle navigation">☰</button>
+    </div>
+  </nav>
+
+  <!-- Detail Page Content -->
+  <main class="detail-page">
+
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../index.html">Home</a>
+      <span class="separator">›</span>
+      <a href="../index.html#solid">SOLID Principles</a>
+      <span class="separator">›</span>
+      <span class="current">Single Responsibility Principle (SRP)</span>
+    </nav>
+
+    <!-- Detail Hero -->
+    <header class="detail-hero">
+      <span class="category-badge solid" style="background: rgba(243, 156, 18, 0.15); color: var(--solid); border: 1px solid rgba(243, 156, 18, 0.3);">
+        SOLID Principles • S
+      </span>
+      <h1>Single Responsibility Principle (SRP)</h1>
+      <p class="subtitle">
+        <em>"A class should have one, and only one, reason to change."</em> — Robert C. Martin (Uncle Bob).
+        It is a <strong>guideline, not a rigid law</strong>, and defining what constitutes a single responsibility is <strong>inherently subjective</strong> depending on the actors and context of your system.
+      </p>
+    </header>
+
+    <!-- Section 1: What & Why -->
+    <section class="content-section">
+      <h2>📌 1. What is SRP &amp; Why Does It Exist?</h2>
+      <p>
+        The <strong>Single Responsibility Principle (SRP)</strong> is the <strong>'S'</strong> in the five <strong>SOLID</strong> object-oriented design principles. At its core, SRP states that every module, class, or function should have responsibility over a <strong>single part of the functionality</strong> provided by the software, and that responsibility should be entirely encapsulated by that class.
+      </p>
+      <p>
+        Later, Robert C. Martin refined the definition to make it sharper for real-world software engineering:
+      </p>
+
+      <div class="info-box note">
+        <div class="box-title">📘 Refined Definition (The "Actor" Rule)</div>
+        <p>
+          <strong>"A module should be responsible to one, and only one, actor."</strong><br>
+          Here, an <em>actor</em> is a group of one or more stakeholders (e.g., Finance team, Database Admins, UI/Reporting team, DevOps) who request changes to the system. When two different actors depend on the same class, their requirements inevitably collide.
+        </p>
+      </div>
+
+      <h3>The Core Problem SRP Solves</h3>
+      <p>
+        Without SRP, developers tend to pack related-sounding behaviors into one giant <strong>"God Class"</strong> (e.g., an <code>Invoice</code> class that calculates taxes, saves to PostgreSQL, generates a PDF, and sends emails). Over time, this creates severe architectural pain:
+      </p>
+      <ul>
+        <li><strong>Fragility &amp; Unintended Side Effects:</strong> Changing the email template in <code>Invoice</code> might accidentally break tax calculation or database persistence because they share state and helper methods.</li>
+        <li><strong>Merge Conflicts in Teams:</strong> When the Finance team updates discount logic and the Infra team updates SQL queries in the exact same file, developers constantly clash in Git.</li>
+        <li><strong>Impossible Unit Testing:</strong> To test a simple <code>calculateTotal()</code> method, you end up having to mock a database connection, an SMTP server, and a PDF library.</li>
+        <li><strong>Low Reusability:</strong> You cannot reuse the tax calculation logic in another workflow without dragging along database drivers and email dependencies.</li>
+        <li><strong>High Coupling, Low Cohesion:</strong> Unrelated responsibilities become tightly tangled together instead of each module focusing on doing one job well.</li>
+      </ul>
+
+      <div class="info-box warning">
+        <div class="box-title">⚠️ Common Interview Misconception</div>
+        <p>
+          <strong>SRP does NOT mean "a class should only have one method"!</strong><br>
+          A class like <code>Stack</code> has <code>push()</code>, <code>pop()</code>, <code>peek()</code>, and <code>isEmpty()</code>. Those are multiple methods, yet they all serve <strong>one single responsibility</strong>: managing a LIFO data structure. Similarly, an <code>InvoiceRepository</code> can have <code>save()</code>, <code>findById()</code>, and <code>delete()</code> because they all change for one reason—persistence.
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 2: Subjective Nature & How It Works -->
+    <section class="content-section">
+      <h2>⚙️ 2. How SRP Works (Step-by-Step Mechanics)</h2>
+      <p>
+        Because your notes highlight a crucial truth—<em>"It's a guideline and very subjective"</em>—applying SRP effectively requires judgment rather than blind mechanical splitting. Here is the exact mental model interviewers look for:
+      </p>
+      <ol>
+        <li><strong>List all behaviors in the class:</strong> Inspect every method and dependency (imports, injected fields) inside a class.</li>
+        <li><strong>Ask "Who asks for this to change?" (Identify the Actors):</strong> Group methods by the stakeholder or external system driving their rules.
+          <ul>
+            <li>Pricing / Tax rules → <em>Finance / Business Team</em></li>
+            <li>SQL / Schema / Caching → <em>Persistence / DBA Team</em></li>
+            <li>PDF / HTML / JSON formatting → <em>Reporting / Frontend Team</em></li>
+            <li>Email / Slack / SMS alerts → <em>Notifications / Comms Team</em></li>
+          </ul>
+        </li>
+        <li><strong>Extract each distinct reason to change into its own cohesive class:</strong> Keep data models clean, move specialized algorithms/I/O into dedicated collaborators.</li>
+        <li><strong>Coordinate via a thin orchestrator (Service/Facade):</strong> Have a high-level service compose those focused classes via dependency injection, so each piece can evolve, scale, and be tested independently.</li>
+      </ol>
+
+      <div class="diagram-box">
+        <div class="diagram-content" style="display: inline-block; text-align: left; max-width: 100%; overflow-x: auto;">BEFORE SRP (God Class - 4 Reasons to Change):
++-----------------------------------------------------------+
+|                       Invoice                             |
+|-----------------------------------------------------------|
+| - items, taxRate, dbConnection, smtpClient                |
+|-----------------------------------------------------------|
+| + calculateTotal()      &lt;-- Actor: Finance Team           |
+| + saveToDatabase()      &lt;-- Actor: DBA / Backend Team     |
+| + printPdfReceipt()     &lt;-- Actor: Design / Print Team    |
+| + sendEmailReceipt()    &lt;-- Actor: Marketing / Comms Team |
++-----------------------------------------------------------+
+       |
+       v   Apply SRP (Split by Actor / Reason to Change)
+
+AFTER SRP (Cohesive Classes + Thin Coordinator):
+               +----------------------------+
+               |   InvoiceService (Facade)  |
+               |   orchestrates workflow    |
+               +----------------------------+
+                 /       |        |        \
+                /        |        |         \
+               v         v        v          v
++----------------+ +----------+ +----------+ +--------------+
+| Invoice        | | Invoice  | | Invoice  | | Invoice      |
+| (Domain Model) | |Calculator| |Repository| | Notification |
+| - items        | |          | |          | | (Email/PDF)  |
+| - customerId   | |+calc()   | |+save()   | |+send()       |
++----------------+ +----------+ +----------+ +--------------+
+   Data only        Finance      Database     Comms/Format</div>
+        <div class="diagram-label">Figure: Decomposing a monolithic Invoice God Class into cohesive, single-responsibility collaborators</div>
+      </div>
+    </section>
+
+    <!-- Section 3: Bad vs Good Approach -->
+    <section class="content-section">
+      <h2>⚖️ 3. Bad vs. Good Approach</h2>
+      <p>
+        Let's examine a classic LLD interview scenario: an <strong>Order / Invoice Processing System</strong>. First, look at the violation—everything stuffed into one class.
+      </p>
+
+      <h3>❌ The Bad Way (Violating SRP)</h3>
+      <p>
+        The <code>BadInvoice</code> class below mixes <strong>domain data</strong>, <strong>business/tax calculation</strong>, <strong>database persistence</strong>, and <strong>email/console formatting</strong>. Every time the tax law changes, or we migrate from MySQL to MongoDB, or we switch email providers, we must edit and retest the exact same class.
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — BadInvoice.java (SRP Violation)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">import</span> java.util.List;
+
+<span class="kw">public class</span> <span class="type">BadInvoice</span> {
+    <span class="kw">private final</span> <span class="type">String</span> invoiceId;
+    <span class="kw">private final</span> <span class="type">String</span> customerEmail;
+    <span class="kw">private final</span> <span class="type">List</span>&lt;<span class="type">Double</span>&gt; itemPrices;
+    <span class="kw">private final double</span> taxRate;
+
+    <span class="kw">public</span> <span class="fn">BadInvoice</span>(<span class="type">String</span> invoiceId, <span class="type">String</span> customerEmail,
+                      <span class="type">List</span>&lt;<span class="type">Double</span>&gt; itemPrices, <span class="kw">double</span> taxRate) {
+        <span class="kw">this</span>.invoiceId = invoiceId;
+        <span class="kw">this</span>.customerEmail = customerEmail;
+        <span class="kw">this</span>.itemPrices = itemPrices;
+        <span class="kw">this</span>.taxRate = taxRate;
+    }
+
+    <span class="comment">// Reason to change #1: Pricing &amp; Tax rules (Finance team)</span>
+    <span class="kw">public double</span> <span class="fn">calculateTotal</span>() {
+        <span class="kw">double</span> subtotal = itemPrices.stream().mapToDouble(<span class="type">Double</span>::doubleValue).sum();
+        <span class="kw">return</span> subtotal + (subtotal * taxRate);
+    }
+
+    <span class="comment">// Reason to change #2: Printing / Export format (UI/Reporting team)</span>
+    <span class="kw">public void</span> <span class="fn">printInvoice</span>() {
+        <span class="type">System</span>.out.println(<span class="str">"=== INVOICE #"</span> + invoiceId + <span class="str">" ==="</span>);
+        <span class="type">System</span>.out.println(<span class="str">"Total: $"</span> + <span class="fn">calculateTotal</span>());
+    }
+
+    <span class="comment">// Reason to change #3: Database technology or schema (DBA/Backend team)</span>
+    <span class="kw">public void</span> <span class="fn">saveToDatabase</span>() {
+        <span class="comment">// Imagine JDBC / SQL connection setup right here...</span>
+        <span class="type">System</span>.out.println(<span class="str">"INSERT INTO invoices VALUES ('"</span> + invoiceId + <span class="str">"', "</span> + <span class="fn">calculateTotal</span>() + <span class="str">")"</span>);
+    }
+
+    <span class="comment">// Reason to change #4: Notification channel / SMTP config (Comms team)</span>
+    <span class="kw">public void</span> <span class="fn">sendEmailNotification</span>() {
+        <span class="type">System</span>.out.println(<span class="str">"Sending email to "</span> + customerEmail + <span class="str">" for invoice "</span> + invoiceId);
+    }
+}</pre>
+      </div>
+
+      <h3>✅ The Good Way (Following SRP — Complete Java Example)</h3>
+      <p>
+        Now let's refactor this cleanly for an interview. Notice how each class has <strong>high cohesion</strong>, clear boundaries, and can be unit-tested or swapped without touching the others. We also use interfaces for persistence and notification so they are easy to mock and extend (which naturally sets up the <strong>Open/Closed Principle</strong> and <strong>Dependency Inversion Principle</strong>!).
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Complete SRP-Compliant Invoice System</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">import</span> java.util.Collections;
+<span class="kw">import</span> java.util.List;
+
+<span class="comment">// 1. Pure Domain Model: Represents invoice data &amp; invariants only</span>
+<span class="kw">class</span> <span class="type">LineItem</span> {
+    <span class="kw">private final</span> <span class="type">String</span> name;
+    <span class="kw">private final double</span> unitPrice;
+    <span class="kw">private final int</span> quantity;
+
+    <span class="kw">public</span> <span class="fn">LineItem</span>(<span class="type">String</span> name, <span class="kw">double</span> unitPrice, <span class="kw">int</span> quantity) {
+        <span class="kw">if</span> (unitPrice &lt; <span class="num">0</span> || quantity &lt;= <span class="num">0</span>) {
+            <span class="kw">throw new</span> <span class="type">IllegalArgumentException</span>(<span class="str">"Invalid price or quantity"</span>);
+        }
+        <span class="kw">this</span>.name = name;
+        <span class="kw">this</span>.unitPrice = unitPrice;
+        <span class="kw">this</span>.quantity = quantity;
+    }
+
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getName</span>() { <span class="kw">return</span> name; }
+    <span class="kw">public double</span> <span class="fn">getLineTotal</span>() { <span class="kw">return</span> unitPrice * quantity; }
+}
+
+<span class="kw">class</span> <span class="type">Invoice</span> {
+    <span class="kw">private final</span> <span class="type">String</span> invoiceId;
+    <span class="kw">private final</span> <span class="type">String</span> customerEmail;
+    <span class="kw">private final</span> <span class="type">List</span>&lt;<span class="type">LineItem</span>&gt; items;
+
+    <span class="kw">public</span> <span class="fn">Invoice</span>(<span class="type">String</span> invoiceId, <span class="type">String</span> customerEmail, <span class="type">List</span>&lt;<span class="type">LineItem</span>&gt; items) {
+        <span class="kw">this</span>.invoiceId = invoiceId;
+        <span class="kw">this</span>.customerEmail = customerEmail;
+        <span class="kw">this</span>.items = <span class="type">Collections</span>.unmodifiableList(items);
+    }
+
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getInvoiceId</span>() { <span class="kw">return</span> invoiceId; }
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getCustomerEmail</span>() { <span class="kw">return</span> customerEmail; }
+    <span class="kw">public</span> <span class="type">List</span>&lt;<span class="type">LineItem</span>&gt; <span class="fn">getItems</span>() { <span class="kw">return</span> items; }
+}
+
+<span class="comment">// 2. Calculation Responsibility: Changes only when tax/discount rules change</span>
+<span class="kw">class</span> <span class="type">InvoiceCalculator</span> {
+    <span class="kw">private final double</span> taxRate;
+
+    <span class="kw">public</span> <span class="fn">InvoiceCalculator</span>(<span class="kw">double</span> taxRate) {
+        <span class="kw">this</span>.taxRate = taxRate;
+    }
+
+    <span class="kw">public double</span> <span class="fn">calculateSubtotal</span>(<span class="type">Invoice</span> invoice) {
+        <span class="kw">return</span> invoice.getItems().stream()
+                .mapToDouble(<span class="type">LineItem</span>::getLineTotal)
+                .sum();
+    }
+
+    <span class="kw">public double</span> <span class="fn">calculateTax</span>(<span class="type">Invoice</span> invoice) {
+        <span class="kw">return</span> <span class="fn">calculateSubtotal</span>(invoice) * taxRate;
+    }
+
+    <span class="kw">public double</span> <span class="fn">calculateTotal</span>(<span class="type">Invoice</span> invoice) {
+        <span class="kw">double</span> subtotal = <span class="fn">calculateSubtotal</span>(invoice);
+        <span class="kw">return</span> subtotal + (subtotal * taxRate);
+    }
+}
+
+<span class="comment">// 3. Formatting / Presentation Responsibility: Changes only when layout changes</span>
+<span class="kw">class</span> <span class="type">InvoiceFormatter</span> {
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">formatReceipt</span>(<span class="type">Invoice</span> invoice, <span class="kw">double</span> subtotal, <span class="kw">double</span> tax, <span class="kw">double</span> total) {
+        <span class="type">StringBuilder</span> sb = <span class="kw">new</span> <span class="type">StringBuilder</span>();
+        sb.append(<span class="str">"=== INVOICE #"</span>).append(invoice.getInvoiceId()).append(<span class="str">" ===\n"</span>);
+        <span class="kw">for</span> (<span class="type">LineItem</span> item : invoice.getItems()) {
+            sb.append(<span class="type">String</span>.format(<span class="str">"- %-15s $%.2f%n"</span>, item.getName(), item.getLineTotal()));
+        }
+        sb.append(<span class="type">String</span>.format(<span class="str">"Subtotal: $%.2f | Tax: $%.2f | Total: $%.2f%n"</span>, subtotal, tax, total));
+        <span class="kw">return</span> sb.toString();
+    }
+}
+
+<span class="comment">// 4. Persistence Responsibility: Changes only when storage/schema changes</span>
+<span class="kw">interface</span> <span class="type">InvoiceRepository</span> {
+    <span class="kw">void</span> <span class="fn">save</span>(<span class="type">Invoice</span> invoice, <span class="kw">double</span> totalAmount);
+}
+
+<span class="kw">class</span> <span class="type">PostgresInvoiceRepository</span> <span class="kw">implements</span> <span class="type">InvoiceRepository</span> {
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">save</span>(<span class="type">Invoice</span> invoice, <span class="kw">double</span> totalAmount) {
+        <span class="type">System</span>.out.printf(<span class="str">"[DB] Saved invoice %s ($%.2f) to PostgreSQL.%n"</span>,
+                invoice.getInvoiceId(), totalAmount);
+    }
+}
+
+<span class="comment">// 5. Notification Responsibility: Changes only when email/messaging changes</span>
+<span class="kw">interface</span> <span class="type">NotificationService</span> {
+    <span class="kw">void</span> <span class="fn">sendReceipt</span>(<span class="type">String</span> recipient, <span class="type">String</span> receiptContent);
+}
+
+<span class="kw">class</span> <span class="type">EmailNotificationService</span> <span class="kw">implements</span> <span class="type">NotificationService</span> {
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">sendReceipt</span>(<span class="type">String</span> recipient, <span class="type">String</span> receiptContent) {
+        <span class="type">System</span>.out.printf(<span class="str">"[EMAIL] Sent receipt to %s:%n%s%n"</span>, recipient, receiptContent);
+    }
+}
+
+<span class="comment">// 6. Orchestrator / Application Service: Coordinates the workflow</span>
+<span class="kw">class</span> <span class="type">InvoiceProcessingService</span> {
+    <span class="kw">private final</span> <span class="type">InvoiceCalculator</span> calculator;
+    <span class="kw">private final</span> <span class="type">InvoiceFormatter</span> formatter;
+    <span class="kw">private final</span> <span class="type">InvoiceRepository</span> repository;
+    <span class="kw">private final</span> <span class="type">NotificationService</span> notifier;
+
+    <span class="kw">public</span> <span class="fn">InvoiceProcessingService</span>(<span class="type">InvoiceCalculator</span> calculator,
+                                    <span class="type">InvoiceFormatter</span> formatter,
+                                    <span class="type">InvoiceRepository</span> repository,
+                                    <span class="type">NotificationService</span> notifier) {
+        <span class="kw">this</span>.calculator = calculator;
+        <span class="kw">this</span>.formatter = formatter;
+        <span class="kw">this</span>.repository = repository;
+        <span class="kw">this</span>.notifier = notifier;
+    }
+
+    <span class="kw">public void</span> <span class="fn">process</span>(<span class="type">Invoice</span> invoice) {
+        <span class="kw">double</span> subtotal = calculator.calculateSubtotal(invoice);
+        <span class="kw">double</span> tax = calculator.calculateTax(invoice);
+        <span class="kw">double</span> total = calculator.calculateTotal(invoice);
+
+        <span class="type">String</span> receipt = formatter.formatReceipt(invoice, subtotal, tax, total);
+
+        repository.save(invoice, total);
+        notifier.sendReceipt(invoice.getCustomerEmail(), receipt);
+    }
+}
+
+<span class="comment">// Demo Driver</span>
+<span class="kw">public class</span> <span class="type">SrpDemo</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">Invoice</span> invoice = <span class="kw">new</span> <span class="type">Invoice</span>(
+                <span class="str">"INV-2026-001"</span>,
+                <span class="str">"alex@example.com"</span>,
+                <span class="type">List</span>.of(
+                        <span class="kw">new</span> <span class="type">LineItem</span>(<span class="str">"Mechanical Keyboard"</span>, <span class="num">120.00</span>, <span class="num">1</span>),
+                        <span class="kw">new</span> <span class="type">LineItem</span>(<span class="str">"USB-C Cable"</span>, <span class="num">15.00</span>, <span class="num">2</span>)
+                )
+        );
+
+        <span class="type">InvoiceProcessingService</span> service = <span class="kw">new</span> <span class="type">InvoiceProcessingService</span>(
+                <span class="kw">new</span> <span class="type">InvoiceCalculator</span>(<span class="num">0.18</span>),
+                <span class="kw">new</span> <span class="type">InvoiceFormatter</span>(),
+                <span class="kw">new</span> <span class="type">PostgresInvoiceRepository</span>(),
+                <span class="kw">new</span> <span class="type">EmailNotificationService</span>()
+        );
+
+        service.process(invoice);
+    }
+}</pre>
+      </div>
+
+      <h3>Side-by-Side Comparison</h3>
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Dimension</th>
+            <th>❌ Without SRP (<code>BadInvoice</code>)</th>
+            <th>✅ With SRP (Refactored Design)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Reasons to Change</strong></td>
+            <td>4+ (Tax, Format, DB, Email)</td>
+            <td>1 per class (isolated per actor)</td>
+          </tr>
+          <tr>
+            <td><strong>Unit Testing</strong></td>
+            <td>Needs DB &amp; SMTP mocks just to test math</td>
+            <td><code>InvoiceCalculator</code> tested with plain POJOs</td>
+          </tr>
+          <tr>
+            <td><strong>Code Reuse</strong></td>
+            <td>Cannot reuse formatting or tax logic alone</td>
+            <td>Any component can be injected elsewhere</td>
+          </tr>
+          <tr>
+            <td><strong>Team Velocity</strong></td>
+            <td>Frequent Git merge conflicts on one huge file</td>
+            <td>Teams work in parallel on separate classes</td>
+          </tr>
+          <tr>
+            <td><strong>Risk of Regression</strong></td>
+            <td>High — editing email formatting risks breaking SQL</td>
+            <td>Low — changes are strictly localized</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Section 4: Second Practical Example (User Registration) -->
+    <section class="content-section">
+      <h2>🛠️ 4. Bonus Interview Pattern: User Registration Pipeline</h2>
+      <p>
+        In machine coding rounds (e.g., designing an e-commerce backend or ride-sharing app), interviewers often ask you to write a <code>UserService</code>. A classic trap is putting <strong>input validation</strong>, <strong>password hashing</strong>, <strong>DB persistence</strong>, and <strong>welcome email</strong> all inside <code>registerUser()</code>. Here is how to structure it cleanly using SRP:
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — SRP in User Registration</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">record</span> <span class="type">User</span>(<span class="type">String</span> email, <span class="type">String</span> passwordHash) {}
+
+<span class="kw">class</span> <span class="type">UserValidator</span> {
+    <span class="kw">public void</span> <span class="fn">validate</span>(<span class="type">String</span> email, <span class="type">String</span> rawPassword) {
+        <span class="kw">if</span> (email == <span class="kw">null</span> || !email.contains(<span class="str">"@"</span>)) {
+            <span class="kw">throw new</span> <span class="type">IllegalArgumentException</span>(<span class="str">"Invalid email address"</span>);
+        }
+        <span class="kw">if</span> (rawPassword == <span class="kw">null</span> || rawPassword.length() &lt; <span class="num">8</span>) {
+            <span class="kw">throw new</span> <span class="type">IllegalArgumentException</span>(<span class="str">"Password must be at least 8 characters"</span>);
+        }
+    }
+}
+
+<span class="kw">class</span> <span class="type">PasswordHasher</span> {
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">hash</span>(<span class="type">String</span> rawPassword) {
+        <span class="comment">// In production: BCrypt / Argon2</span>
+        <span class="kw">return</span> <span class="str">"hashed_"</span> + rawPassword.hashCode();
+    }
+}
+
+<span class="kw">class</span> <span class="type">UserRepository</span> {
+    <span class="kw">public void</span> <span class="fn">save</span>(<span class="type">User</span> user) {
+        <span class="type">System</span>.out.println(<span class="str">"Persisted user: "</span> + user.email());
+    }
+}
+
+<span class="kw">class</span> <span class="type">UserRegistrationService</span> {
+    <span class="kw">private final</span> <span class="type">UserValidator</span> validator;
+    <span class="kw">private final</span> <span class="type">PasswordHasher</span> hasher;
+    <span class="kw">private final</span> <span class="type">UserRepository</span> repository;
+
+    <span class="kw">public</span> <span class="fn">UserRegistrationService</span>(<span class="type">UserValidator</span> validator,
+                                   <span class="type">PasswordHasher</span> hasher,
+                                   <span class="type">UserRepository</span> repository) {
+        <span class="kw">this</span>.validator = validator;
+        <span class="kw">this</span>.hasher = hasher;
+        <span class="kw">this</span>.repository = repository;
+    }
+
+    <span class="kw">public</span> <span class="type">User</span> <span class="fn">register</span>(<span class="type">String</span> email, <span class="type">String</span> rawPassword) {
+        validator.validate(email, rawPassword);
+        <span class="type">String</span> hash = hasher.hash(rawPassword);
+        <span class="type">User</span> user = <span class="kw">new</span> <span class="type">User</span>(email, hash);
+        repository.save(user);
+        <span class="kw">return</span> user;
+    }
+}</pre>
+      </div>
+    </section>
+
+    <!-- Section 5: Real-World Examples -->
+    <section class="content-section">
+      <h2>🌍 5. Real-World Examples of SRP</h2>
+      <ul>
+        <li>
+          <strong>MVC / Layered Architecture (Spring Boot, Django, Rails):</strong>
+          <ul>
+            <li><code>Controller</code>: Handles HTTP routing, request deserialization, and status codes.</li>
+            <li><code>Service</code>: Encapsulates domain business rules and workflow orchestration.</li>
+            <li><code>Repository / DAO</code>: Handles SQL queries, ORM mapping, and database transactions.</li>
+          </ul>
+          Each layer exists so changes in REST API contracts don't break database queries, and vice versa.
+        </li>
+        <li>
+          <strong>Unix Philosophy ("Do One Thing and Do It Well"):</strong>
+          Command-line tools like <code>grep</code> (pattern matching), <code>sort</code> (ordering lines), and <code>wc</code> (counting) each have one focused responsibility and compose cleanly via pipes (<code>|</code>).
+        </li>
+        <li>
+          <strong>Payment Checkout Systems (Stripe / Razorpay Integrations):</strong>
+          Instead of a single <code>CheckoutManager</code>, production systems separate <code>CartPricingCalculator</code> (discounts/taxes), <code>FraudCheckService</code> (risk rules), <code>PaymentGatewayClient</code> (external HTTP calls), and <code>ReceiptDispatcher</code> (emails/webhooks).
+        </li>
+        <li>
+          <strong>Cross-Cutting Concerns via Decorators or AOP:</strong>
+          Logging, caching, and rate-limiting are extracted out of core business classes into Aspects, Filters, or Decorator wrappers so core domain classes stay focused purely on business logic.
+        </li>
+      </ul>
+    </section>
+
+    <!-- Section 6: When to Use / When NOT to Use -->
+    <section class="content-section">
+      <h2>🧭 6. When to Apply SRP vs. When NOT to Over-Split</h2>
+      <p>
+        Remember the golden note: <strong>SRP is a guideline, and it is subjective</strong>. The goal is <em>high cohesion</em>, not turning every single method into its own file.
+      </p>
+
+      <div class="info-box tip">
+        <div class="box-title">✅ When to Split / Apply SRP</div>
+        <p>
+          • A class imports unrelated libraries (e.g., <code>java.sql.*</code> alongside <code>javax.mail.*</code> and PDF rendering).<br>
+          • You find yourself using words like <strong>"and"</strong> or <strong>"Manager / Handler / Processor"</strong> to describe what a class does.<br>
+          • Two different teams or business stakeholders request edits to the same class file.<br>
+          • Writing unit tests requires excessive mocking of external I/O just to verify pure logic.
+        </p>
+      </div>
+
+      <div class="info-box important">
+        <div class="box-title">🛑 When NOT to Over-Apply SRP (Avoid "Class Explosion")</div>
+        <p>
+          • <strong>Never split cohesive operations that always change together:</strong> Splitting <code>UserValidator</code> into <code>EmailValidator</code>, <code>PasswordLengthValidator</code>, and <code>UsernameValidator</code> when there's only one small rule each creates needless boilerplate and indirection (<em>Shotgun Surgery</em>).<br>
+          • <strong>Don't split prematurely during prototyping:</strong> Wait until you clearly see distinct axes of change (YAGNI — <em>You Aren't Gonna Need It</em>).<br>
+          • <strong>Watch out for fragmented readability:</strong> If a developer has to jump across 12 tiny 10-line files to understand one simple flow, you've prioritized dogma over maintainability.
+        </p>
+      </div>
+
+      <div class="info-box note">
+        <div class="box-title">💡 Pro Tip: The "And" Test in LLD Interviews</div>
+        <p>
+          Describe your class out loud to the interviewer in one sentence. If you have to say <em>"This class validates the order <strong>AND</strong> calculates tax <strong>AND</strong> saves it to MySQL <strong>AND</strong> emails the user"</em> — every <strong>"AND"</strong> is usually a separate responsibility waiting to be extracted!
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 7: Interview Flashcards -->
+    <section class="content-section">
+      <h2>🎯 7. Common Interview Questions (Click to Reveal)</h2>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q1: Does SRP mean a class should only have a single method?</div>
+          <div class="answer">
+            <strong>No!</strong> SRP means a class should have a single <em>reason to change</em> (serve a single actor/concern), not a single method. A <code>BankAccount</code> or <code>Stack</code> class naturally has multiple cohesive methods (<code>deposit</code>, <code>withdraw</code>, <code>getBalance</code>) that all operate on the same domain concept and change for the same business reason.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q2: Why do people say SRP is subjective? How do you decide the right granularity in an interview?</div>
+          <div class="answer">
+            What counts as "one responsibility" depends on the <strong>axes of change</strong> in your specific project. For example, in a simple CRUD app, <code>UserValidator</code> can hold both email and password checks. In a high-security banking app where Compliance owns password rules and Growth owns email verification, those become two separate actors—so splitting them makes sense. Always justify splits by naming the <em>actor or requirement that could change independently</em>.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q3: How does SRP relate to Cohesion and Coupling?</div>
+          <div class="answer">
+            SRP directly increases <strong>Cohesion</strong> (everything inside a class belongs together and works toward one unified purpose) and reduces <strong>Coupling</strong> (changes to persistence or notifications don't ripple into business logic). High cohesion + loose coupling is the hallmark of maintainable OOP design.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q4: If you split a class into 4 classes, doesn't a coordinator class like InvoiceProcessingService violate SRP by knowing about all 4?</div>
+          <div class="answer">
+            Great nuance! An orchestrator/application service's <strong>single responsibility is workflow coordination</strong> (the sequence of steps for a use case). It delegates the <em>details</em> of calculation, persistence, and email to injected abstractions—it does not implement SQL queries or tax formulas itself.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Recap -->
+    <div class="recap-box">
+      <h3>🔑 Quick Recap — Single Responsibility Principle</h3>
+      <ul>
+        <li><strong>Core Rule:</strong> A class should have one, and only one, <strong>reason to change</strong> (one responsible actor/stakeholder).</li>
+        <li><strong>Guideline, Not Dogma:</strong> SRP is subjective—group things that change together for the same reason, separate things that change for different reasons.</li>
+        <li><strong>Methods ≠ Responsibilities:</strong> A class can have many methods as long as they all belong to one cohesive responsibility.</li>
+        <li><strong>Practical Heuristic:</strong> Separate <em>Domain State</em>, <em>Business Logic</em>, <em>Persistence (DB)</em>, <em>Formatting/UI</em>, and <em>External Notifications</em>.</li>
+        <li><strong>Interview Payoff:</strong> Leads to high cohesion, low coupling, parallel team development, and effortless unit testing without heavy mocks.</li>
+      </ul>
+    </div>
+
+    <!-- Prev / Next Navigation -->
+    <nav class="detail-nav" aria-label="Topic navigation">
+      <a href="../index.html" class="nav-btn prev">
+        <span class="nav-label">← Previous</span>
+        <span class="nav-title">Home — LLD Revision Hub</span>
+      </a>
+      <a href="ocp.html" class="nav-btn next">
+        <span class="nav-label">Next →</span>
+        <span class="nav-title">O — Open/Closed Principle (OCP)</span>
+      </a>
+    </nav>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>LLD Revision Hub — Built from your notes 📚 | Last updated: November 2026</p>
+  </footer>
+
+  <script src="../js/app.js"></script>
+  <script src="../js/audio-player.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Adapter Design Pattern — LLD Revision Hub</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" type="image/png" href="../icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#e94560">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="LLD Hub">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-content">
+      <a href="../index.html" class="nav-logo">
+        <span class="logo-icon">⚙️</span>
+        <span>LLD Hub</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="../index.html#solid">SOLID</a></li>
+        <li><a href="../index.html#creational">Creational</a></li>
+        <li><a href="../index.html#structural" class="active">Structural</a></li>
+        <li><a href="../index.html#behavioural">Behavioural</a></li>
+        <li><a href="../index.html#uml">UML</a></li>
+      </ul>
+      <button class="mobile-toggle" aria-label="Toggle navigation">☰</button>
+    </div>
+  </nav>
+
+  <!-- Detail Page Content -->
+  <main class="detail-page">
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+      <a href="../index.html">Home</a>
+      <span class="separator">&gt;</span>
+      <a href="../index.html#structural">Structural Design Patterns</a>
+      <span class="separator">&gt;</span>
+      <span class="current">Adapter Design Pattern</span>
+    </div>
+
+    <!-- Hero -->
+    <header class="detail-hero">
+      <span class="category-badge structural" style="background: rgba(52, 152, 219, 0.15); color: var(--structural);">
+        Structural Design Pattern
+      </span>
+      <h1>Adapter Design Pattern</h1>
+      <p class="subtitle">
+        <strong>Core Idea:</strong> <em>"To convert data and do the process — makes incompatible interfaces work together."</em>
+        The Adapter pattern (also called <strong>Wrapper</strong>) acts as a translator between two existing, incompatible classes so they can collaborate without modifying their source code.
+      </p>
+    </header>
+
+    <!-- Section 1: What and Why -->
+    <section class="content-section">
+      <h2>1. What is the Adapter Pattern &amp; Why Does It Exist?</h2>
+      <p>
+        In real-world software engineering, you rarely build everything from scratch. You constantly integrate with
+        <strong>third-party SDKs</strong>, <strong>legacy modules</strong>, <strong>external APIs</strong>, or
+        <strong>vendor libraries</strong> whose interfaces don't match what your application expects.
+      </p>
+      <p>
+        For example, your analytics dashboard may expect stock market data in <code>JSON</code>, while an external vendor library
+        only emits <code>XML</code>. Or your e-commerce checkout service expects a uniform <code>pay(orderId, double dollars)</code> method,
+        while Stripe's SDK expects <code>chargeCents(long amountInCents, String currency)</code> and a legacy PayPal client expects an XML payload.
+      </p>
+      <p>
+        You <strong>cannot</strong> (and should not) rewrite the third-party library, and you shouldn't pollute your core business logic
+        with vendor-specific hacks or data transformations. Instead, you create an <strong>Adapter</strong> — an intermediary object
+        that implements the interface your client expects, <strong>converts the data</strong> into the format the target service understands,
+        and <strong>delegates the work</strong> to it.
+      </p>
+
+      <div class="info-box note">
+        <div class="box-title">🔌 The Real-World Analogy: Power Plug Adapter</div>
+        <p>
+          Imagine travelling from India/Europe (2-pin round plug) to the US (flat 2-pin socket) with your laptop charger.
+          You don't cut the wire off your charger or break open the hotel wall socket. You buy a <strong>travel power adapter</strong>:
+          one side fits the wall socket (Adaptee), the other side accepts your laptop plug (Target Interface), and internally it bridges
+          the physical pins (and sometimes converts voltage). That is literally the Adapter pattern!
+        </p>
+      </div>
+
+      <h3>The Four Key Participants</h3>
+      <ul>
+        <li><strong>Client:</strong> Your application / business logic that wants to invoke an operation using a clean, standardized contract.</li>
+        <li><strong>Target Interface:</strong> The domain-specific interface the Client understands and depends on (e.g., <code>PaymentGateway</code>).</li>
+        <li><strong>Adaptee:</strong> The existing incompatible class, legacy module, or 3rd-party SDK that already has useful functionality, but has a mismatched interface or data format.</li>
+        <li><strong>Adapter:</strong> Implements the <code>Target</code> interface, holds a reference to the <code>Adaptee</code>, converts incoming arguments/data, calls the Adaptee, and optionally translates the return value back into what the Client expects.</li>
+      </ul>
+    </section>
+
+    <!-- Section 2: How It Works + Diagram -->
+    <section class="content-section">
+      <h2>2. How It Works (Step-by-Step Mechanics)</h2>
+      <p>
+        There are two ways to implement an Adapter: <strong>Object Adapter</strong> (uses composition — strongly preferred in Java and interviews)
+        and <strong>Class Adapter</strong> (uses multiple inheritance — only partially possible in Java via extending one concrete Adaptee class and implementing the Target interface).
+      </p>
+
+      <ol>
+        <li><strong>Identify the mismatch:</strong> Determine what interface the <code>Client</code> needs (<code>Target</code>) and what incompatible class actually provides the capability (<code>Adaptee</code>).</li>
+        <li><strong>Define or use the Target interface:</strong> Ensure the <code>Client</code> depends strictly on this abstraction (Dependency Inversion Principle).</li>
+        <li><strong>Create the Adapter class:</strong> Have it <code>implement Target</code> and wrap an instance of <code>Adaptee</code> via constructor injection (composition).</li>
+        <li><strong>Translate &amp; delegate:</strong> Inside the Target method, convert the Client's data/parameters into the Adaptee's expected format, invoke the Adaptee's method, and convert the response back if needed.</li>
+        <li><strong>Wire via DI / Factory:</strong> Pass the Adapter to the Client at runtime. The Client remains completely unaware that an Adaptee exists.</li>
+      </ol>
+
+      <div class="diagram-box">
+        <div class="diagram-content">+-------------------+          uses          +-----------------------------------+
+|      Client       | ---------------------> |       &lt;&lt;interface&gt;&gt; Target        |
+| (CheckoutService) |                        +-----------------------------------+
++-------------------+                        | + processPayment(orderId, usd)    |
+                                             +-----------------------------------+
+                                                               ^
+                                                               | implements
+                                                               |
+                                             +-----------------------------------+
+                                             |         StripeAdapter             |
+                                             +-----------------------------------+
+                                             | - stripeSdk: StripeApi   (has-a)  |
+                                             +-----------------------------------+
+                                             | + processPayment(orderId, usd):   |
+                                             |     1. cents = usd * 100          |
+                                             |     2. stripeSdk.charge(cents)    |
+                                             |     3. convert response -> Result |
+                                             +-----------------------------------+
+                                                               |
+                                                               | delegates to
+                                                               v
+                                             +-----------------------------------+
+                                             |       Adaptee (StripeApi)         |
+                                             +-----------------------------------+
+                                             | + chargeInCents(cents, curr, ref) |
+                                             +-----------------------------------+</div>
+        <div class="diagram-label">Figure: Object Adapter Pattern — Composition ("has-a" Adaptee) + Interface Implementation ("is-a" Target)</div>
+      </div>
+
+      <h3>Object Adapter vs. Class Adapter</h3>
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Aspect</th>
+            <th>Object Adapter (Composition)</th>
+            <th>Class Adapter (Inheritance)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Mechanism</strong></td>
+            <td>Implements <code>Target</code> and <em>contains</em> (wraps) an <code>Adaptee</code> instance.</td>
+            <td>Implements <code>Target</code> and <em>extends</em> the concrete <code>Adaptee</code> class.</td>
+          </tr>
+          <tr>
+            <td><strong>Java Support</strong></td>
+            <td>Fully supported and idiomatic; works even if <code>Adaptee</code> is <code>final</code> or an interface.</td>
+            <td>Limited in Java because Java does not allow extending multiple concrete classes.</td>
+          </tr>
+          <tr>
+            <td><strong>Flexibility</strong></td>
+            <td>Can adapt an Adaptee <em>and all its subclasses</em> at runtime via polymorphism.</td>
+            <td>Bound statically to one specific concrete <code>Adaptee</code> class at compile time.</td>
+          </tr>
+          <tr>
+            <td><strong>Encapsulation</strong></td>
+            <td>Exposes only <code>Target</code> methods; hides Adaptee's unrelated public methods from the client.</td>
+            <td>Inherits and exposes all public methods of <code>Adaptee</code>, potentially leaking internal APIs.</td>
+          </tr>
+          <tr>
+            <td><strong>Interview Verdict</strong></td>
+            <td><span class="keyword-green">Default choice</span> — follows "Favor composition over inheritance".</td>
+            <td>Rarely used; only if you specifically need to override protected Adaptee behavior.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Section 3: Bad vs Good Approach -->
+    <section class="content-section">
+      <h2>3. Bad Approach vs. Good Approach</h2>
+      <p>
+        Why not just handle the conversion inside your service class with an <code>if / else</code> block? Let's see what happens when you
+        skip the Adapter pattern and couple business logic directly to incompatible external SDKs.
+      </p>
+
+      <h3>❌ Bad Approach: Tight Coupling &amp; Scattered Data Conversion</h3>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Anti-Pattern (No Adapter)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">public class</span> <span class="type">CheckoutService</span> {
+    <span class="kw">private final</span> <span class="type">StripeSdk</span> stripeSdk = <span class="kw">new</span> <span class="type">StripeSdk</span>();
+    <span class="kw">private final</span> <span class="type">LegacyPayPalXmlClient</span> paypalClient = <span class="kw">new</span> <span class="type">LegacyPayPalXmlClient</span>();
+
+    <span class="comment">// Violates SRP &amp; OCP: CheckoutService knows every vendor's data format!</span>
+    <span class="kw">public void</span> <span class="fn">checkout</span>(<span class="type">String</span> provider, <span class="type">String</span> orderId, <span class="kw">double</span> amountUsd) {
+        <span class="kw">if</span> (<span class="str">"STRIPE"</span>.<span class="fn">equals</span>(provider)) {
+            <span class="kw">long</span> cents = Math.<span class="fn">round</span>(amountUsd * <span class="num">100</span>); <span class="comment">// conversion mixed into business logic</span>
+            <span class="type">String</span> txId = stripeSdk.<span class="fn">chargeInCents</span>(cents, <span class="str">"USD"</span>, orderId);
+            System.out.<span class="fn">println</span>(<span class="str">"Stripe charged: "</span> + txId);
+        } <span class="kw">else if</span> (<span class="str">"PAYPAL"</span>.<span class="fn">equals</span>(provider)) {
+            <span class="comment">// Building XML strings directly inside CheckoutService!</span>
+            <span class="type">String</span> xml = <span class="str">"&lt;pay&gt;&lt;order&gt;"</span> + orderId + <span class="str">"&lt;/order&gt;&lt;amt&gt;"</span> + amountUsd + <span class="str">"&lt;/amt&gt;&lt;/pay&gt;"</span>;
+            <span class="type">String</span> xmlResponse = paypalClient.<span class="fn">submitXmlPayment</span>(xml);
+            System.out.<span class="fn">println</span>(<span class="str">"PayPal response: "</span> + xmlResponse);
+        } <span class="kw">else</span> {
+            <span class="kw">throw new</span> <span class="type">IllegalArgumentException</span>(<span class="str">"Unsupported provider: "</span> + provider);
+        }
+    }
+}</pre>
+      </div>
+
+      <div class="info-box warning">
+        <div class="box-title">⚠️ Why the Bad Approach Fails in Production &amp; Interviews</div>
+        <p>
+          <strong>1. Violates Single Responsibility Principle (SRP):</strong> <code>CheckoutService</code> handles order checkout <em>and</em> dollar-to-cent math <em>and</em> XML serialization.<br>
+          <strong>2. Violates Open/Closed Principle (OCP):</strong> Adding Razorpay or Apple Pay forces modifying <code>CheckoutService</code>.<br>
+          <strong>3. Impossible to unit test cleanly:</strong> You cannot easily mock a single <code>PaymentGateway</code> contract; you have to stub every concrete vendor SDK.
+        </p>
+      </div>
+
+      <h3>✅ Good Approach: Clean Target Interface + Dedicated Adapters</h3>
+      <p>
+        With the Adapter pattern, <code>CheckoutService</code> depends only on <code>PaymentGateway</code>. Each adapter isolates the ugly
+        data conversion (USD &rarr; cents, DTO &rarr; XML, response codes &rarr; unified <code>PaymentResult</code>) in one dedicated class.
+      </p>
+    </section>
+
+    <!-- Section 4: Complete Java Code Example -->
+    <section class="content-section">
+      <h2>4. Complete Working Java Example</h2>
+      <p>
+        Below is a complete, interview-ready implementation demonstrating both <strong>interface adaptation</strong> and
+        <strong>data format conversion</strong> (matching the core rule: <em>"convert data and do the process"</em>).
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — PaymentGateway.java (Target Interface &amp; Unified Model)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="comment">// 1. Unified Result DTO expected by our application</span>
+<span class="kw">public class</span> <span class="type">PaymentResult</span> {
+    <span class="kw">private final boolean</span> success;
+    <span class="kw">private final</span> <span class="type">String</span> transactionId;
+    <span class="kw">private final</span> <span class="type">String</span> provider;
+
+    <span class="kw">public</span> <span class="fn">PaymentResult</span>(<span class="kw">boolean</span> success, <span class="type">String</span> transactionId, <span class="type">String</span> provider) {
+        <span class="kw">this</span>.success = success;
+        <span class="kw">this</span>.transactionId = transactionId;
+        <span class="kw">this</span>.provider = provider;
+    }
+
+    <span class="kw">public boolean</span> <span class="fn">isSuccess</span>() { <span class="kw">return</span> success; }
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getTransactionId</span>() { <span class="kw">return</span> transactionId; }
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getProvider</span>() { <span class="kw">return</span> provider; }
+
+    @Override
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">toString</span>() {
+        <span class="kw">return</span> <span class="str">"PaymentResult{success="</span> + success +
+               <span class="str">", txId='"</span> + transactionId + <span class="str">"', provider='"</span> + provider + <span class="str">"'}"</span>;
+    }
+}
+
+<span class="comment">// 2. Target Interface: What our Client (CheckoutService) expects</span>
+<span class="kw">public interface</span> <span class="type">PaymentGateway</span> {
+    <span class="type">PaymentResult</span> <span class="fn">pay</span>(<span class="type">String</span> orderId, <span class="kw">double</span> amountInDollars, <span class="type">String</span> currency);
+}</pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — ThirdPartySdks.java (Incompatible Adaptees)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="comment">// 3a. Adaptee #1: Modern SDK that expects amount in minor units (cents) &amp; lowercase currency</span>
+<span class="kw">public class</span> <span class="type">StripeSdk</span> {
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">chargeInCents</span>(<span class="kw">long</span> cents, <span class="type">String</span> isoCurrencyLower, <span class="type">String</span> metadataRef) {
+        System.out.<span class="fn">println</span>(<span class="str">"[StripeSdk] Charging "</span> + cents + <span class="str">" ("</span> + isoCurrencyLower + <span class="str">") for ref="</span> + metadataRef);
+        <span class="kw">return</span> <span class="str">"ch_stripe_"</span> + metadataRef;
+    }
+}
+
+<span class="comment">// 3b. Adaptee #2: Legacy Bank/PayPal Gateway that only speaks XML</span>
+<span class="kw">public class</span> <span class="type">LegacyPayPalXmlClient</span> {
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">submitXmlPayment</span>(<span class="type">String</span> xmlPayload) {
+        System.out.<span class="fn">println</span>(<span class="str">"[LegacyPayPal] Processing XML: "</span> + xmlPayload);
+        <span class="comment">// Returns an XML status response</span>
+        <span class="kw">return</span> <span class="str">"&lt;response&gt;&lt;status&gt;OK&lt;/status&gt;&lt;txId&gt;PP-98765&lt;/txId&gt;&lt;/response&gt;"</span>;
+    }
+}</pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Adapters.java (Object Adapters Converting Data &amp; Calls)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">import</span> java.util.Objects;
+
+<span class="comment">// 4a. Adapter for StripeSdk</span>
+<span class="kw">public class</span> <span class="type">StripePaymentAdapter</span> <span class="kw">implements</span> <span class="type">PaymentGateway</span> {
+    <span class="kw">private final</span> <span class="type">StripeSdk</span> stripeSdk;
+
+    <span class="kw">public</span> <span class="fn">StripePaymentAdapter</span>(<span class="type">StripeSdk</span> stripeSdk) {
+        <span class="kw">this</span>.stripeSdk = Objects.<span class="fn">requireNonNull</span>(stripeSdk, <span class="str">"stripeSdk must not be null"</span>);
+    }
+
+    @Override
+    <span class="kw">public</span> <span class="type">PaymentResult</span> <span class="fn">pay</span>(<span class="type">String</span> orderId, <span class="kw">double</span> amountInDollars, <span class="type">String</span> currency) {
+        <span class="comment">// Step 1: Convert data to Adaptee's format</span>
+        <span class="kw">if</span> (amountInDollars &lt;= <span class="num">0</span>) {
+            <span class="kw">throw new</span> <span class="type">IllegalArgumentException</span>(<span class="str">"Amount must be positive"</span>);
+        }
+        <span class="kw">long</span> cents = Math.<span class="fn">round</span>(amountInDollars * <span class="num">100</span>);
+        <span class="type">String</span> lowerCurrency = currency.<span class="fn">toLowerCase</span>();
+
+        <span class="comment">// Step 2: Do the process via Adaptee</span>
+        <span class="type">String</span> stripeChargeId = stripeSdk.<span class="fn">chargeInCents</span>(cents, lowerCurrency, orderId);
+
+        <span class="comment">// Step 3: Adapt response back to Target return type</span>
+        <span class="kw">boolean</span> ok = stripeChargeId != <span class="kw">null</span> &amp;&amp; !stripeChargeId.<span class="fn">isEmpty</span>();
+        <span class="kw">return new</span> <span class="type">PaymentResult</span>(ok, stripeChargeId, <span class="str">"STRIPE"</span>);
+    }
+}
+
+<span class="comment">// 4b. Adapter for LegacyPayPalXmlClient</span>
+<span class="kw">public class</span> <span class="type">PayPalXmlAdapter</span> <span class="kw">implements</span> <span class="type">PaymentGateway</span> {
+    <span class="kw">private final</span> <span class="type">LegacyPayPalXmlClient</span> xmlClient;
+
+    <span class="kw">public</span> <span class="fn">PayPalXmlAdapter</span>(<span class="type">LegacyPayPalXmlClient</span> xmlClient) {
+        <span class="kw">this</span>.xmlClient = Objects.<span class="fn">requireNonNull</span>(xmlClient, <span class="str">"xmlClient must not be null"</span>);
+    }
+
+    @Override
+    <span class="kw">public</span> <span class="type">PaymentResult</span> <span class="fn">pay</span>(<span class="type">String</span> orderId, <span class="kw">double</span> amountInDollars, <span class="type">String</span> currency) {
+        <span class="comment">// Step 1: Convert structured parameters -> XML request</span>
+        <span class="type">String</span> xmlRequest = <span class="type">String</span>.<span class="fn">format</span>(
+            <span class="str">"&lt;payment&gt;&lt;orderId&gt;%s&lt;/orderId&gt;&lt;amount&gt;%.2f&lt;/amount&gt;&lt;currency&gt;%s&lt;/currency&gt;&lt;/payment&gt;"</span>,
+            <span class="fn">escapeXml</span>(orderId), amountInDollars, <span class="fn">escapeXml</span>(currency)
+        );
+
+        <span class="comment">// Step 2: Delegate to legacy XML client</span>
+        <span class="type">String</span> xmlResponse = xmlClient.<span class="fn">submitXmlPayment</span>(xmlRequest);
+
+        <span class="comment">// Step 3: Parse XML response -> unified PaymentResult</span>
+        <span class="kw">boolean</span> success = xmlResponse.<span class="fn">contains</span>(<span class="str">"&lt;status&gt;OK&lt;/status&gt;"</span>);
+        <span class="type">String</span> txId = <span class="fn">extractTag</span>(xmlResponse, <span class="str">"txId"</span>);
+        <span class="kw">return new</span> <span class="type">PaymentResult</span>(success, txId, <span class="str">"PAYPAL_LEGACY"</span>);
+    }
+
+    <span class="kw">private</span> <span class="type">String</span> <span class="fn">escapeXml</span>(<span class="type">String</span> input) {
+        <span class="kw">return</span> input.<span class="fn">replace</span>(<span class="str">"&amp;"</span>, <span class="str">"&amp;amp;"</span>).<span class="fn">replace</span>(<span class="str">"&lt;"</span>, <span class="str">"&amp;lt;"</span>).<span class="fn">replace</span>(<span class="str">"&gt;"</span>, <span class="str">"&amp;gt;"</span>);
+    }
+
+    <span class="kw">private</span> <span class="type">String</span> <span class="fn">extractTag</span>(<span class="type">String</span> xml, <span class="type">String</span> tag) {
+        <span class="type">String</span> open = <span class="str">"&lt;"</span> + tag + <span class="str">"&gt;"</span>;
+        <span class="type">String</span> close = <span class="str">"&lt;/"</span> + tag + <span class="str">"&gt;"</span>;
+        <span class="kw">int</span> start = xml.<span class="fn">indexOf</span>(open);
+        <span class="kw">int</span> end = xml.<span class="fn">indexOf</span>(close);
+        <span class="kw">if</span> (start == -<span class="num">1</span> || end == -<span class="num">1</span> || end &lt;= start) <span class="kw">return</span> <span class="str">"UNKNOWN"</span>;
+        <span class="kw">return</span> xml.<span class="fn">substring</span>(start + open.<span class="fn">length</span>(), end);
+    }
+}</pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — CheckoutService.java &amp; Main.java (Clean Client)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="comment">// 5. Client depends ONLY on Target interface (PaymentGateway)</span>
+<span class="kw">public class</span> <span class="type">CheckoutService</span> {
+    <span class="kw">private final</span> <span class="type">PaymentGateway</span> paymentGateway;
+
+    <span class="kw">public</span> <span class="fn">CheckoutService</span>(<span class="type">PaymentGateway</span> paymentGateway) {
+        <span class="kw">this</span>.paymentGateway = paymentGateway;
+    }
+
+    <span class="kw">public</span> <span class="type">PaymentResult</span> <span class="fn">completeOrder</span>(<span class="type">String</span> orderId, <span class="kw">double</span> totalUsd) {
+        System.out.<span class="fn">println</span>(<span class="str">"CheckoutService: initiating payment for order "</span> + orderId);
+        <span class="type">PaymentResult</span> result = paymentGateway.<span class="fn">pay</span>(orderId, totalUsd, <span class="str">"USD"</span>);
+        System.out.<span class="fn">println</span>(<span class="str">"CheckoutService: result -&gt; "</span> + result);
+        <span class="kw">return</span> result;
+    }
+}
+
+<span class="comment">// 6. Demo runner</span>
+<span class="kw">public class</span> <span class="type">Main</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="comment">// Wire Stripe via its Adapter</span>
+        <span class="type">PaymentGateway</span> stripeGateway = <span class="kw">new</span> <span class="type">StripePaymentAdapter</span>(<span class="kw">new</span> <span class="type">StripeSdk</span>());
+        <span class="type">CheckoutService</span> stripeCheckout = <span class="kw">new</span> <span class="type">CheckoutService</span>(stripeGateway);
+        stripeCheckout.<span class="fn">completeOrder</span>(<span class="str">"ORD-101"</span>, <span class="num">49.99</span>);
+
+        System.out.<span class="fn">println</span>(<span class="str">"---"</span>);
+
+        <span class="comment">// Swap to Legacy XML PayPal without changing a single line of CheckoutService!</span>
+        <span class="type">PaymentGateway</span> paypalGateway = <span class="kw">new</span> <span class="type">PayPalXmlAdapter</span>(<span class="kw">new</span> <span class="type">LegacyPayPalXmlClient</span>());
+        <span class="type">CheckoutService</span> paypalCheckout = <span class="kw">new</span> <span class="type">CheckoutService</span>(paypalGateway);
+        paypalCheckout.<span class="fn">completeOrder</span>(<span class="str">"ORD-102"</span>, <span class="num">125.50</span>);
+    }
+}</pre>
+      </div>
+
+      <div class="info-box tip">
+        <div class="box-title">💡 Interview Bonus: Adapter + Strategy/Factory Combo</div>
+        <p>
+          In LLD machine-coding rounds (like designing a Payment Service or Notification System), Adapter is almost always paired with
+          <strong>Strategy</strong> and <strong>Factory</strong>: the <code>PaymentGateway</code> interface defines the strategy contract,
+          each third-party SDK gets an <strong>Adapter</strong> implementing that interface, and a <code>PaymentGatewayFactory</code> picks
+          which adapter to inject at runtime.
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 5: Real-World Examples -->
+    <section class="content-section">
+      <h2>5. Real-World Examples &amp; Standard Library Usage</h2>
+      <p>Mentioning concrete JDK and production examples in an interview instantly proves you understand where Adapter lives in practice:</p>
+      <ul>
+        <li>
+          <strong>Java Standard Library (<code>java.io</code> &amp; <code>java.util</code>):</strong>
+          <ul>
+            <li><code>new InputStreamReader(InputStream)</code> — adapts a byte-oriented <code>InputStream</code> (Adaptee) into a character-oriented <code>Reader</code> (Target).</li>
+            <li><code>new OutputStreamWriter(OutputStream)</code> — adapts a byte stream into a character <code>Writer</code>.</li>
+            <li><code>Arrays.asList(T... a)</code> — adapts a fixed Java array into a <code>List&lt;T&gt;</code> view.</li>
+            <li><code>Collections.list(Enumeration&lt;T&gt;)</code> — adapts legacy <code>Enumeration</code> APIs to modern <code>ArrayList</code>.</li>
+          </ul>
+        </li>
+        <li>
+          <strong>Payment &amp; Notification Gateways:</strong> Wrapping Razorpay, Stripe, Adyen, Twilio, or AWS SES behind a single internal <code>PaymentProvider</code> or <code>SmsSender</code> interface so vendor lock-in is eliminated.
+        </li>
+        <li>
+          <strong>Logging Frameworks (SLF4J):</strong> Bridges like <code>log4j-over-slf4j</code> or <code>jul-to-slf4j</code> adapt calls written against legacy logging APIs (<code>java.util.logging</code>, Log4j 1.x) into SLF4J's unified <code>Logger</code> interface.
+        </li>
+        <li>
+          <strong>Legacy ERP / SOAP-to-REST Data Conversion:</strong> A modern microservice expecting JSON DTOs uses an Adapter to serialize requests into SOAP XML, call an old banking mainframe, and parse the XML response back into clean domain objects.
+        </li>
+      </ul>
+    </section>
+
+    <!-- Section 6: Adapter vs Other Structural Patterns -->
+    <section class="content-section">
+      <h2>6. Adapter vs. Other Structural Patterns (Interview Favorite!)</h2>
+      <p>
+        Interviewers love asking how Adapter differs from Decorator, Proxy, Facade, and Bridge because all of them wrap another object.
+        The key differentiator is <strong>intent</strong> and <strong>whether the interface changes</strong>:
+      </p>
+
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Pattern</th>
+            <th>Changes Interface?</th>
+            <th>Primary Intent</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Adapter</strong></td>
+            <td><span class="keyword-blue">Yes</span> (Adaptee &rarr; Target)</td>
+            <td>Make two <em>incompatible</em> interfaces work together by translating calls &amp; converting data.</td>
+          </tr>
+          <tr>
+            <td><strong>Decorator</strong></td>
+            <td><strong>No</strong> (Same interface)</td>
+            <td>Dynamically add new responsibilities/behaviors to an object while keeping its exact interface.</td>
+          </tr>
+          <tr>
+            <td><strong>Proxy</strong></td>
+            <td><strong>No</strong> (Same interface)</td>
+            <td>Control access to the real object (lazy loading, auth, caching, rate limiting, logging).</td>
+          </tr>
+          <tr>
+            <td><strong>Facade</strong></td>
+            <td><span class="keyword-blue">Yes</span> (New simplified API)</td>
+            <td>Hide the complexity of an <em>entire subsystem</em> of multiple classes behind one simple entry point.</td>
+          </tr>
+          <tr>
+            <td><strong>Bridge</strong></td>
+            <td>Planned up-front</td>
+            <td>Decouple an abstraction from its implementation so both can evolve independently (2 orthogonal hierarchies).</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Section 7: When to Use / When NOT to Use -->
+    <section class="content-section">
+      <h2>7. When to Use &amp; When NOT to Use</h2>
+
+      <div class="info-box tip">
+        <div class="box-title">✅ When to Use Adapter</div>
+        <p>
+          • You want to use an existing class (or 3rd-party SDK / legacy module), but its method signatures or data formats don't match your system's interface.<br>
+          • You are integrating multiple external providers (payments, maps, cloud storage, auth) and want one clean, vendor-agnostic interface.<br>
+          • You want to obey the <strong>Open/Closed Principle</strong> — adapting legacy code without editing or breaking existing tested code.<br>
+          • You need a reusable wrapper that converts data formats (XML &harr; JSON, Celsius &harr; Fahrenheit, MPH &harr; KMPH) at system boundaries.
+        </p>
+      </div>
+
+      <div class="info-box important">
+        <div class="box-title">🚫 When NOT to Use Adapter</div>
+        <p>
+          • <strong>You own both sides of a brand-new codebase:</strong> If you can cleanly refactor the incompatible class directly without breaking callers, fix the interface instead of piling on adapters.<br>
+          • <strong>You need to simplify a complex multi-class workflow:</strong> Use <strong>Facade</strong> instead — Adapter translates a 1-to-1 interface mismatch, while Facade simplifies a multi-step subsystem.<br>
+          • <strong>You only want to add extra behavior (caching, encryption, logging):</strong> Use <strong>Decorator</strong> or <strong>Proxy</strong> since the interface doesn't need to change.<br>
+          • <strong>Over-adapting trivial utilities:</strong> Creating adapters around every minor helper class adds unnecessary boilerplate and indirection.
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 8: Interview Flashcards -->
+    <section class="content-section">
+      <h2>8. Common Interview Questions (Click to Reveal)</h2>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q1. What is the difference between Adapter and Facade? They both wrap existing code and expose a different interface!</div>
+          <div class="answer">
+            <strong>Adapter</strong> wraps an <em>existing incompatible object</em> (usually 1-to-1) so it conforms to a <strong>pre-defined Target interface</strong> that the client already expects (retrofitting compatibility).<br><br>
+            <strong>Facade</strong> defines a <em>brand-new simplified interface</em> over an <strong>entire subsystem of multiple classes</strong> (e.g., <code>OrderFacade.placeOrder()</code> coordinating inventory, payment, and shipping) purely to reduce complexity for the client.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q2. Why is Object Adapter preferred over Class Adapter in Java?</div>
+          <div class="answer">
+            An <strong>Object Adapter</strong> uses <em>composition</em> (holds an <code>Adaptee</code> field and implements <code>Target</code>), whereas a <strong>Class Adapter</strong> uses <em>inheritance</em> (extends <code>Adaptee</code> and implements <code>Target</code>).<br><br>
+            Object Adapter is preferred because: (1) Java does not support multiple class inheritance, (2) it works even if <code>Adaptee</code> is <code>final</code> or an interface, (3) it can adapt any subclass of <code>Adaptee</code> passed at runtime, and (4) it does not leak unrelated public methods of <code>Adaptee</code> to the client.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q3. How is Adapter different from Bridge if both use composition and delegation?</div>
+          <div class="answer">
+            The difference is <strong>timing and intent</strong>:<br>
+            • <strong>Adapter</strong> is applied <em>retroactively</em> (after classes already exist) to make two unrelated, incompatible interfaces work together.<br>
+            • <strong>Bridge</strong> is designed <em>up-front</em> before classes are written so an abstraction hierarchy (e.g., Uber Rides / Uber Eats) and an implementation hierarchy (Google Maps / Apple Maps) can vary independently.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Recap -->
+    <div class="recap-box">
+      <h3>🔑 Quick Recap — Adapter Design Pattern</h3>
+      <ul>
+        <li><strong>Core Purpose:</strong> Convert data and translate calls so two incompatible interfaces can work together without changing existing code.</li>
+        <li><strong>4 Components:</strong> <code>Client</code> &rarr; <code>Target</code> (interface) &larr; <code>Adapter</code> (translates &amp; delegates) &rarr; <code>Adaptee</code> (incompatible SDK/legacy class).</li>
+        <li><strong>Object Adapter &gt; Class Adapter:</strong> Always prefer composition (<code>has-a</code> Adaptee + <code>is-a</code> Target) in Java for flexibility and decoupling.</li>
+        <li><strong>SOLID Alignment:</strong> Upholds <strong>SRP</strong> (isolates data conversion out of business logic), <strong>OCP</strong> (add new adapters without modifying the client), and <strong>DIP</strong> (client depends on Target abstraction).</li>
+        <li><strong>Real-World JDK Examples:</strong> <code>InputStreamReader</code>, <code>OutputStreamWriter</code>, <code>Arrays.asList()</code>, <code>Collections.list()</code>.</li>
+        <li><strong>Interview Distinction:</strong> Adapter = <em>compatibility</em> (changes interface); Decorator = <em>add behavior</em> (same interface); Proxy = <em>control access</em> (same interface); Facade = <em>simplify subsystem</em>.</li>
+      </ul>
+    </div>
+
+    <!-- Prev / Next Navigation -->
+    <nav class="detail-nav">
+      <a href="template.html" class="nav-btn prev">
+        <span class="nav-label">&larr; Previous Topic</span>
+        <span class="nav-title">Template Method</span>
+      </a>
+      <a href="decorator.html" class="nav-btn next">
+        <span class="nav-label">Next Topic &rarr;</span>
+        <span class="nav-title">Decorator Pattern</span>
+      </a>
+    </nav>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>LLD Revision Hub — Built from your notes 📚 | Last updated: November 2026</p>
+  </footer>
+
+  <script src="../js/app.js"></script>
+  <script src="../js/audio-player.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>

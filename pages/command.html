@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Command Design Pattern — LLD Revision Hub</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" type="image/png" href="../icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#e94560">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="LLD Hub">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-content">
+      <a href="../index.html" class="nav-logo">
+        <span class="logo-icon">⚙️</span>
+        <span>LLD Hub</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="../index.html#solid">SOLID</a></li>
+        <li><a href="../index.html#creational">Creational</a></li>
+        <li><a href="../index.html#structural">Structural</a></li>
+        <li><a href="../index.html#behavioural" class="active">Behavioural</a></li>
+        <li><a href="../index.html#uml">UML</a></li>
+      </ul>
+      <button class="mobile-toggle" aria-label="Toggle navigation">☰</button>
+    </div>
+  </nav>
+
+  <!-- Detail Page Content -->
+  <div class="detail-page">
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+      <a href="../index.html">Home</a>
+      <span class="separator">&gt;</span>
+      <a href="../index.html#behavioural">Behavioural Design Patterns</a>
+      <span class="separator">&gt;</span>
+      <span class="current">Command Design Pattern</span>
+    </div>
+
+    <!-- Detail Hero -->
+    <div class="detail-hero">
+      <span class="category-badge" style="background: rgba(46, 204, 113, 0.15); color: var(--behavioural); border: 1px solid rgba(46, 204, 113, 0.35);">
+        Behavioural Design Pattern
+      </span>
+      <h1>Command Design Pattern</h1>
+      <p class="subtitle">
+        Encapsulate a request or command as a standalone object, allowing you to parameterize clients with different requests, queue or log operations, support undoable actions, and completely decouple the sender from the receiver.
+      </p>
+    </div>
+
+    <!-- Section 1: What & Why -->
+    <div class="content-section">
+      <h2>📌 What is the Command Pattern &amp; Why Does It Exist?</h2>
+      <p>
+        Normally, when Object A wants Object B to do something, Object A directly calls a method on Object B (e.g., <code>light.turnOn()</code> or <code>paymentService.refund(txId)</code>). That direct method call happens <strong>immediately</strong>, is <strong>hard-coded</strong> into the caller, and leaves <strong>no record</strong> that it ever occurred.
+      </p>
+      <p>
+        The <strong>Command Pattern</strong> turns a method call into a first-class <strong>object</strong>. Instead of the sender invoking a method directly on the receiver, the sender holds a reference to a <code>Command</code> object that wraps the target receiver, the method to invoke, and any required arguments—and simply calls <code>command.execute()</code>.
+      </p>
+
+      <div class="info-box note">
+        <div class="box-title">📝 Core Mental Model (From Your Notes)</div>
+        <p>
+          <strong>1. Encapsulate command/request as an object.</strong><br>
+          <strong>2. Pass command/request as a parameter.</strong><br>
+          <strong>3. Decouple the sender (Invoker) from the receiver (Executor) of the request.</strong>
+        </p>
+      </div>
+
+      <h3>What Problems Does It Solve?</h3>
+      <ul>
+        <li><strong>Tight Coupling Between UI/Caller and Business Logic:</strong> A button, menu item, shortcut key, or API scheduler shouldn't know whether clicking it saves a file, turns on an AC, or triggers a database migration.</li>
+        <li><strong>Undo / Redo Support:</strong> Direct method calls vanish once executed. Objects can store state, implement an <code>undo()</code> method, and sit inside a history stack.</li>
+        <li><strong>Deferred, Queued, or Scheduled Execution:</strong> Because a request is an object, you can put it in a <code>BlockingQueue</code>, send it over a network, retry it on failure, or run it on a background thread pool.</li>
+        <li><strong>Macro / Composite Operations:</strong> Multiple commands can be grouped into a single <code>MacroCommand</code> (e.g., "Goodnight Mode" turns off lights, locks doors, and sets the thermostat).</li>
+        <li><strong>Audit Logging &amp; Crash Recovery:</strong> Commands can be serialized to disk (Write-Ahead Log) and replayed after a crash to restore system state.</li>
+      </ul>
+    </div>
+
+    <!-- Section 2: Key Participants -->
+    <div class="content-section">
+      <h2>🧩 Key Participants (The 5 Roles)</h2>
+      <p>Every textbook and interview implementation of the Command Pattern revolves around five cleanly separated roles:</p>
+      <ul>
+        <li><strong>Command (Interface):</strong> Declares the execution contract—typically <code>execute()</code>, and optionally <code>undo()</code>.</li>
+        <li><strong>ConcreteCommand:</strong> Implements <code>Command</code>. Holds a reference to a specific <code>Receiver</code> and the parameters needed for the action. Its <code>execute()</code> method delegates the actual work to the receiver.</li>
+        <li><strong>Receiver:</strong> The domain object that knows <em>how</em> to perform the actual business work (e.g., <code>Light</code>, <code>Document</code>, <code>OrderService</code>). It has zero knowledge of the Command pattern.</li>
+        <li><strong>Invoker (Sender):</strong> Asks the command to carry out the request (e.g., <code>RemoteControl</code>, <code>ToolbarButton</code>, <code>ThreadPoolExecutor</code>). It only knows the <code>Command</code> interface—never the concrete command or receiver.</li>
+        <li><strong>Client:</strong> Creates the <code>ConcreteCommand</code>, wires it with the appropriate <code>Receiver</code>, and passes (parameterizes) the command into the <code>Invoker</code>.</li>
+      </ul>
+    </div>
+
+    <!-- Section 3: How It Works + Diagram -->
+    <div class="content-section">
+      <h2>⚙️ How It Works (Step-by-Step Mechanics)</h2>
+      <ol>
+        <li><strong>Define the Command Interface:</strong> Create a common interface with <code>execute()</code> (and <code>undo()</code> if reversibility is needed).</li>
+        <li><strong>Identify Receivers:</strong> Your existing domain classes (<code>Light</code>, <code>Thermostat</code>, <code>TextEditor</code>) stay focused purely on their own logic.</li>
+        <li><strong>Wrap Requests in Concrete Commands:</strong> Each action becomes a class (e.g., <code>LightOnCommand</code>) storing the receiver reference and any state needed to revert the action later.</li>
+        <li><strong>Parameterize the Invoker:</strong> The <code>Client</code> instantiates commands and hands them to the <code>Invoker</code> (e.g., <code>remote.setCommand(slot, lightOnCmd)</code>).</li>
+        <li><strong>Trigger Execution Decoupled:</strong> When an event happens (button press, job dequeued), the <code>Invoker</code> calls <code>command.execute()</code> and optionally pushes the command onto a history stack for undo/redo.</li>
+      </ol>
+
+      <div class="diagram-box">
+        <div class="diagram-content">+------------------+         creates &amp; wires         +-----------------------------------+
+|      Client      | ----------------------------&gt; |         ConcreteCommand           |
++------------------+                                 |-----------------------------------|
+        |                                            | - receiver: Receiver              |
+        | passes Command as parameter                | - prevState: State (for undo)     |
+        v                                            |-----------------------------------|
++------------------+       holds &amp; invokes           | + execute() { receiver.action(); }|
+|     Invoker      | ----------------------------&gt; | + undo()    { ... }               |
+|  (e.g. Remote)   |       &lt;&lt;interface&gt;&gt;             +-----------------------------------+
++------------------+       +-------------------+                       |
+| - slot: Command  |       |      Command      | &lt;|....................|
+| - undoStack      |       |-------------------|                       | delegates
+|------------------|       | + execute(): void |                       v
+| + pressButton()  |       | + undo(): void    |     +-----------------------------------+
+| + pressUndo()    |       +-------------------+     |             Receiver              |
++------------------+                                 |     (e.g. SmartLight, AC, TV)     |
+                                                     |-----------------------------------|
+                                                     | + turnOn() / turnOff() / setTemp()|
+                                                     +-----------------------------------+</div>
+        <div class="diagram-label">Figure: UML &amp; Interaction Flow — Invoker is completely decoupled from Receiver via the Command interface.</div>
+      </div>
+    </div>
+
+    <!-- Section 4: Bad vs Good Approach -->
+    <div class="content-section">
+      <h2>⚖️ Bad Approach vs. Good Approach</h2>
+      <p>
+        Imagine designing a programmable <strong>Smart Home Remote Control</strong> with 7 buttons and an Undo button. Let's compare the naive tightly-coupled design against the Command Pattern.
+      </p>
+
+      <h3>❌ Bad Approach: Invoker Tightly Coupled to Receivers</h3>
+      <p>
+        The <code>BadRemoteControl</code> directly holds references to every device type and uses giant <code>if-else</code> / <code>switch</code> blocks. Every time you buy a new smart gadget (like a <code>SmartGarageDoor</code>), you must crack open and modify <code>BadRemoteControl</code>—violating the <strong>Open/Closed Principle (OCP)</strong> and <strong>Single Responsibility Principle (SRP)</strong>. Supporting multi-step Undo becomes a nightmare of flags and state tracking inside the remote.
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Tightly Coupled (Avoid This)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">public class</span> <span class="type">BadRemoteControl</span> {
+    <span class="kw">private</span> <span class="type">Light</span> livingRoomLight;
+    <span class="kw">private</span> <span class="type">AirConditioner</span> ac;
+    <span class="kw">private</span> <span class="type">String</span> lastAction; <span class="comment">// Fragile undo tracking!</span>
+
+    <span class="kw">public void</span> <span class="fn">onButtonPressed</span>(<span class="type">String</span> slotType) {
+        <span class="kw">if</span> (<span class="str">"LIGHT_ON"</span>.<span class="fn">equals</span>(slotType)) {
+            livingRoomLight.<span class="fn">turnOn</span>();
+            lastAction = <span class="str">"LIGHT_ON"</span>;
+        } <span class="kw">else if</span> (<span class="str">"AC_COOL"</span>.<span class="fn">equals</span>(slotType)) {
+            ac.<span class="fn">setTemperature</span>(<span class="num">20</span>);
+            lastAction = <span class="str">"AC_COOL"</span>;
+        }
+        <span class="comment">// Adding a TV or Fan forces modifying this class every single time!</span>
+    }
+
+    <span class="kw">public void</span> <span class="fn">undoPressed</span>() {
+        <span class="kw">if</span> (<span class="str">"LIGHT_ON"</span>.<span class="fn">equals</span>(lastAction)) {
+            livingRoomLight.<span class="fn">turnOff</span>();
+        } <span class="kw">else if</span> (<span class="str">"AC_COOL"</span>.<span class="fn">equals</span>(lastAction)) {
+            <span class="comment">// What was the previous AC temperature?! Lost forever!</span>
+        }
+    }
+}</pre>
+      </div>
+
+      <h3>✅ Good Approach: Encapsulate Requests as Command Objects</h3>
+      <p>
+        Now the remote control only knows <code>Command</code>. It stores commands in slots and maintains an <code>undoStack</code> and <code>redoStack</code>. Adding a <code>GarageDoorOpenCommand</code> requires <strong>zero changes</strong> to <code>SmartRemoteControl</code>. Each command remembers the exact previous state needed to undo itself cleanly.
+      </p>
+    </div>
+
+    <!-- Section 5: Complete Working Java Code Example -->
+    <div class="content-section">
+      <h2>💻 Complete Interview-Ready Java Implementation</h2>
+      <p>
+        Below is a full, production-grade Java example demonstrating:
+        <strong>(1)</strong> The <code>Command</code> interface with <code>execute()</code> &amp; <code>undo()</code>,
+        <strong>(2)</strong> Stateful undo (restoring previous AC temperature),
+        <strong>(3)</strong> The <strong>Null Object Pattern</strong> (<code>NoCommand</code>) to eliminate <code>null</code> checks,
+        <strong>(4)</strong> A <strong>MacroCommand</strong> ("Movie Night" / "Party Mode"), and
+        <strong>(5)</strong> Full <strong>Multi-Level Undo &amp; Redo</strong> history stacks inside the Invoker.
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Complete Smart Home Command System</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">import</span> java.util.*;
+
+<span class="comment">// ==================== 1. COMMAND INTERFACE ====================</span>
+<span class="kw">interface</span> <span class="type">Command</span> {
+    <span class="kw">void</span> <span class="fn">execute</span>();
+    <span class="kw">void</span> <span class="fn">undo</span>();
+}
+
+<span class="comment">// Null Object Pattern: avoids null checks in Invoker slots</span>
+<span class="kw">class</span> <span class="type">NoCommand</span> <span class="kw">implements</span> <span class="type">Command</span> {
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">execute</span>() { <span class="comment">/* intentionally do nothing */</span> }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">undo</span>() { <span class="comment">/* intentionally do nothing */</span> }
+}
+
+<span class="comment">// ==================== 2. RECEIVERS (Domain Classes) ====================</span>
+<span class="kw">class</span> <span class="type">SmartLight</span> {
+    <span class="kw">private final</span> <span class="type">String</span> location;
+    <span class="kw">private boolean</span> isOn = <span class="kw">false</span>;
+
+    <span class="kw">public</span> <span class="fn">SmartLight</span>(<span class="type">String</span> location) {
+        <span class="kw">this</span>.location = location;
+    }
+
+    <span class="kw">public void</span> <span class="fn">turnOn</span>() {
+        isOn = <span class="kw">true</span>;
+        <span class="type">System</span>.out.<span class="fn">println</span>(location + <span class="str">" Light is ON"</span>);
+    }
+
+    <span class="kw">public void</span> <span class="fn">turnOff</span>() {
+        isOn = <span class="kw">false</span>;
+        <span class="type">System</span>.out.<span class="fn">println</span>(location + <span class="str">" Light is OFF"</span>);
+    }
+}
+
+<span class="kw">class</span> <span class="type">AirConditioner</span> {
+    <span class="kw">private int</span> temperature = <span class="num">24</span>; <span class="comment">// default 24°C</span>
+
+    <span class="kw">public void</span> <span class="fn">setTemperature</span>(<span class="kw">int</span> temp) {
+        <span class="kw">this</span>.temperature = temp;
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"AC temperature set to "</span> + temp + <span class="str">"°C"</span>);
+    }
+
+    <span class="kw">public int</span> <span class="fn">getTemperature</span>() {
+        <span class="kw">return</span> temperature;
+    }
+}
+
+<span class="comment">// ==================== 3. CONCRETE COMMANDS ====================</span>
+<span class="kw">class</span> <span class="type">LightOnCommand</span> <span class="kw">implements</span> <span class="type">Command</span> {
+    <span class="kw">private final</span> <span class="type">SmartLight</span> light;
+
+    <span class="kw">public</span> <span class="fn">LightOnCommand</span>(<span class="type">SmartLight</span> light) {
+        <span class="kw">this</span>.light = light;
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">execute</span>() {
+        light.<span class="fn">turnOn</span>();
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">undo</span>() {
+        light.<span class="fn">turnOff</span>();
+    }
+}
+
+<span class="kw">class</span> <span class="type">LightOffCommand</span> <span class="kw">implements</span> <span class="type">Command</span> {
+    <span class="kw">private final</span> <span class="type">SmartLight</span> light;
+
+    <span class="kw">public</span> <span class="fn">LightOffCommand</span>(<span class="type">SmartLight</span> light) {
+        <span class="kw">this</span>.light = light;
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">execute</span>() {
+        light.<span class="fn">turnOff</span>();
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">undo</span>() {
+        light.<span class="fn">turnOn</span>();
+    }
+}
+
+<span class="comment">// Stateful Command: captures previous state BEFORE mutating receiver</span>
+<span class="kw">class</span> <span class="type">SetAcTemperatureCommand</span> <span class="kw">implements</span> <span class="type">Command</span> {
+    <span class="kw">private final</span> <span class="type">AirConditioner</span> ac;
+    <span class="kw">private final int</span> targetTemp;
+    <span class="kw">private int</span> previousTemp;
+
+    <span class="kw">public</span> <span class="fn">SetAcTemperatureCommand</span>(<span class="type">AirConditioner</span> ac, <span class="kw">int</span> targetTemp) {
+        <span class="kw">this</span>.ac = ac;
+        <span class="kw">this</span>.targetTemp = targetTemp;
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">execute</span>() {
+        previousTemp = ac.<span class="fn">getTemperature</span>(); <span class="comment">// Save state for undo!</span>
+        ac.<span class="fn">setTemperature</span>(targetTemp);
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">undo</span>() {
+        ac.<span class="fn">setTemperature</span>(previousTemp);
+    }
+}
+
+<span class="comment">// Composite + Command: runs a batch of commands as a single unit</span>
+<span class="kw">class</span> <span class="type">MacroCommand</span> <span class="kw">implements</span> <span class="type">Command</span> {
+    <span class="kw">private final</span> <span class="type">List</span>&lt;<span class="type">Command</span>&gt; commands;
+
+    <span class="kw">public</span> <span class="fn">MacroCommand</span>(<span class="type">List</span>&lt;<span class="type">Command</span>&gt; commands) {
+        <span class="kw">this</span>.commands = <span class="type">List</span>.<span class="fn">copyOf</span>(commands);
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">execute</span>() {
+        <span class="kw">for</span> (<span class="type">Command</span> cmd : commands) {
+            cmd.<span class="fn">execute</span>();
+        }
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">undo</span>() {
+        <span class="comment">// Undo in REVERSE order so state unwinds cleanly</span>
+        <span class="kw">for</span> (<span class="kw">int</span> i = commands.<span class="fn">size</span>() - <span class="num">1</span>; i &gt;= <span class="num">0</span>; i--) {
+            commands.<span class="fn">get</span>(i).<span class="fn">undo</span>();
+        }
+    }
+}
+
+<span class="comment">// ==================== 4. INVOKER (With Undo/Redo Stacks) ====================</span>
+<span class="kw">class</span> <span class="type">SmartRemoteControl</span> {
+    <span class="kw">private final</span> <span class="type">Map</span>&lt;<span class="type">Integer</span>, <span class="type">Command</span>&gt; slots = <span class="kw">new</span> <span class="type">HashMap</span>&lt;&gt;();
+    <span class="kw">private final</span> <span class="type">Deque</span>&lt;<span class="type">Command</span>&gt; undoStack = <span class="kw">new</span> <span class="type">ArrayDeque</span>&lt;&gt;();
+    <span class="kw">private final</span> <span class="type">Deque</span>&lt;<span class="type">Command</span>&gt; redoStack = <span class="kw">new</span> <span class="type">ArrayDeque</span>&lt;&gt;();
+    <span class="kw">private static final</span> <span class="type">Command</span> NO_OP = <span class="kw">new</span> <span class="type">NoCommand</span>();
+
+    <span class="kw">public void</span> <span class="fn">setCommand</span>(<span class="kw">int</span> slot, <span class="type">Command</span> command) {
+        slots.<span class="fn">put</span>(slot, command);
+    }
+
+    <span class="kw">public void</span> <span class="fn">pressButton</span>(<span class="kw">int</span> slot) {
+        <span class="type">Command</span> cmd = slots.<span class="fn">getOrDefault</span>(slot, NO_OP);
+        cmd.<span class="fn">execute</span>();
+        <span class="kw">if</span> (cmd != NO_OP) {
+            undoStack.<span class="fn">push</span>(cmd);
+            redoStack.<span class="fn">clear</span>(); <span class="comment">// New action invalidates redo history</span>
+        }
+    }
+
+    <span class="kw">public void</span> <span class="fn">pressUndo</span>() {
+        <span class="kw">if</span> (undoStack.<span class="fn">isEmpty</span>()) {
+            <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"Nothing to undo."</span>);
+            <span class="kw">return</span>;
+        }
+        <span class="type">Command</span> lastCmd = undoStack.<span class="fn">pop</span>();
+        lastCmd.<span class="fn">undo</span>();
+        redoStack.<span class="fn">push</span>(lastCmd);
+    }
+
+    <span class="kw">public void</span> <span class="fn">pressRedo</span>() {
+        <span class="kw">if</span> (redoStack.<span class="fn">isEmpty</span>()) {
+            <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"Nothing to redo."</span>);
+            <span class="kw">return</span>;
+        }
+        <span class="type">Command</span> cmd = redoStack.<span class="fn">pop</span>();
+        cmd.<span class="fn">execute</span>();
+        undoStack.<span class="fn">push</span>(cmd);
+    }
+}
+
+<span class="comment">// ==================== 5. CLIENT (Wiring Everything) ====================</span>
+<span class="kw">public class</span> <span class="type">CommandPatternDemo</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="comment">// Receivers</span>
+        <span class="type">SmartLight</span> livingLight = <span class="kw">new</span> <span class="type">SmartLight</span>(<span class="str">"Living Room"</span>);
+        <span class="type">AirConditioner</span> bedroomAc = <span class="kw">new</span> <span class="type">AirConditioner</span>();
+
+        <span class="comment">// Commands</span>
+        <span class="type">Command</span> lightOn = <span class="kw">new</span> <span class="type">LightOnCommand</span>(livingLight);
+        <span class="type">Command</span> lightOff = <span class="kw">new</span> <span class="type">LightOffCommand</span>(livingLight);
+        <span class="type">Command</span> acCool = <span class="kw">new</span> <span class="type">SetAcTemperatureCommand</span>(bedroomAc, <span class="num">19</span>);
+
+        <span class="comment">// Macro Command: "Chill Mode"</span>
+        <span class="type">Command</span> chillMode = <span class="kw">new</span> <span class="type">MacroCommand</span>(<span class="type">List</span>.<span class="fn">of</span>(lightOff, acCool));
+
+        <span class="comment">// Invoker</span>
+        <span class="type">SmartRemoteControl</span> remote = <span class="kw">new</span> <span class="type">SmartRemoteControl</span>();
+        remote.<span class="fn">setCommand</span>(<span class="num">1</span>, lightOn);
+        remote.<span class="fn">setCommand</span>(<span class="num">2</span>, acCool);
+        remote.<span class="fn">setCommand</span>(<span class="num">3</span>, chillMode);
+
+        <span class="comment">// Execution + Undo/Redo</span>
+        remote.<span class="fn">pressButton</span>(<span class="num">1</span>);  <span class="comment">// Living Room Light is ON</span>
+        remote.<span class="fn">pressButton</span>(<span class="num">3</span>);  <span class="comment">// Living Room Light is OFF &amp; AC set to 19°C</span>
+        remote.<span class="fn">pressUndo</span>();     <span class="comment">// Reverts AC to 24°C, then turns Light back ON</span>
+        remote.<span class="fn">pressRedo</span>();     <span class="comment">// Re-applies Chill Mode!</span>
+    }
+}</pre>
+      </div>
+
+      <div class="info-box tip">
+        <div class="box-title">💡 Interview Pro Tip — Two Key Details in the Code Above</div>
+        <p>
+          <strong>1. Reverse-order Undo in MacroCommand:</strong> Always iterate backwards when undoing a batch of commands—if command 2 depended on command 1, unwinding in reverse restores exact state.<br>
+          <strong>2. Clearing <code>redoStack</code> on a new action:</strong> Just like in VS Code or Google Docs, once you undo and perform a brand-new action, the old redo branch is discarded.
+        </p>
+      </div>
+
+      <h3>Bonus Snippet: Command as a Queued Background Task</h3>
+      <p>
+        In backend LLD interviews (like designing a <strong>Task Scheduler</strong> or <strong>Async Job Processor</strong>), the Command pattern shines when requests are queued and executed asynchronously on worker threads:
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Queuing Commands in a Worker Pool</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">import</span> java.util.concurrent.*;
+
+<span class="kw">class</span> <span class="type">SendEmailCommand</span> <span class="kw">implements</span> <span class="type">Runnable</span> { <span class="comment">// Runnable IS Java's built-in Command!</span>
+    <span class="kw">private final</span> <span class="type">String</span> recipient;
+    <span class="kw">private final</span> <span class="type">String</span> body;
+
+    <span class="kw">public</span> <span class="fn">SendEmailCommand</span>(<span class="type">String</span> recipient, <span class="type">String</span> body) {
+        <span class="kw">this</span>.recipient = recipient;
+        <span class="kw">this</span>.body = body;
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">run</span>() {
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"Sending email to "</span> + recipient + <span class="str">": "</span> + body);
+    }
+}
+
+<span class="comment">// Invoker (ExecutorService) queues and runs commands without knowing what they do</span>
+<span class="type">ExecutorService</span> workerPool = <span class="type">Executors</span>.<span class="fn">newFixedThreadPool</span>(<span class="num">4</span>);
+workerPool.<span class="fn">submit</span>(<span class="kw">new</span> <span class="type">SendEmailCommand</span>(<span class="str">"user@example.com"</span>, <span class="str">"Welcome!"</span>));</pre>
+      </div>
+    </div>
+
+    <!-- Section 6: Real-World Examples -->
+    <div class="content-section">
+      <h2>🌍 Real-World &amp; Production Examples</h2>
+      <ul>
+        <li>
+          <strong>1. Text Editors &amp; IDEs (VS Code, IntelliJ, Google Docs):</strong> Every edit (<code>InsertTextCommand</code>, <code>DeleteLineCommand</code>, <code>FormatCodeCommand</code>) is encapsulated as a command object pushed onto an Undo/Redo stack, enabling seamless <code>Ctrl+Z</code> / <code>Ctrl+Y</code>.
+        </li>
+        <li>
+          <strong>2. Java's <code>Runnable</code> / <code>Callable</code> &amp; Thread Pools:</strong> <code>ExecutorService</code> is an Invoker. Your <code>Runnable</code> is a Command encapsulating the receiver and action, queued inside a <code>BlockingQueue</code> and executed later by worker threads.
+        </li>
+        <li>
+          <strong>3. Restaurant Order Tickets (Classic Analogy):</strong> The Customer (Client) gives an order to the Waiter (Invoker). The Waiter writes an Order Ticket (Command) and places it on the kitchen counter queue. The Chef (Receiver) picks up tickets and cooks them—Waiter and Chef are decoupled!
+        </li>
+        <li>
+          <strong>4. Database Write-Ahead Logs (WAL) &amp; CQRS / Event Sourcing:</strong> Financial ledgers and databases record state-changing commands/operations to an append-only log before applying them, allowing transactions to be rolled back, replicated, or replayed for crash recovery.
+        </li>
+      </ul>
+    </div>
+
+    <!-- Section 7: Pattern Comparison Table -->
+    <div class="content-section">
+      <h2>🔍 How Command Compares to Related Patterns</h2>
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Pattern</th>
+            <th>Core Intent</th>
+            <th>Key Difference from Command</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Command</strong></td>
+            <td>Encapsulates <em>what action to perform</em> and its receiver as an object.</td>
+            <td>Focuses on decoupling sender/receiver, queuing, logging, and undo/redo of requests.</td>
+          </tr>
+          <tr>
+            <td><strong>Strategy</strong></td>
+            <td>Encapsulates <em>how to perform</em> an algorithm interchangeably.</td>
+            <td>Strategy swaps algorithms (e.g., QuickSort vs MergeSort) for the <em>same</em> goal; Command wraps diverse actions with different receivers &amp; lifecycle (queue/undo).</td>
+          </tr>
+          <tr>
+            <td><strong>Chain of Responsibility</strong></td>
+            <td>Passes a request along a chain of handlers until one handles it.</td>
+            <td>CoR routes a request dynamically across multiple potential handlers; Command binds a specific action to its target receiver.</td>
+          </tr>
+          <tr>
+            <td><strong>Memento</strong></td>
+            <td>Captures and externalizes an object's internal state snapshot.</td>
+            <td>Often paired <em>with</em> Command! Command handles the <em>action</em>, while Memento stores heavy internal state snapshots when computing reverse logic in <code>undo()</code> is too complex.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Section 8: When to Use / When NOT to Use -->
+    <div class="content-section">
+      <h2>🎯 When to Use vs. When NOT to Use</h2>
+
+      <div class="info-box tip">
+        <div class="box-title">✅ When to Use the Command Pattern</div>
+        <p>
+          • You need to parameterize UI elements, shortcuts, or API endpoints with actions.<br>
+          • You need <strong>Undo / Redo</strong>, transactional rollback, or operation history.<br>
+          • You need to <strong>queue, schedule, delay, or retry</strong> operations across threads or services.<br>
+          • You want to compose complex <strong>Macro</strong> workflows out of simple atomic actions.
+        </p>
+      </div>
+
+      <div class="info-box warning">
+        <div class="box-title">⚠️ When NOT to Use the Command Pattern</div>
+        <p>
+          • For simple, direct, synchronous calls where you don't need queuing, logging, undo, or decoupling—wrapping every trivial getter/setter in a Command class causes <strong>class explosion</strong> and unnecessary boilerplate.<br>
+          • When a single lightweight functional callback / Java lambda (<code>() -&gt; service.doWork()</code>) suffices and you don't need stateful metadata like <code>undo()</code> or serialization.
+        </p>
+      </div>
+    </div>
+
+    <!-- Section 9: Common Interview Questions (Flashcards) -->
+    <div class="content-section">
+      <h2>🧠 Common Interview Questions (Click to Reveal)</h2>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q1: Both Strategy and Command encapsulate behavior inside objects. How do you distinguish them in an interview?</div>
+          <div class="answer">
+            <strong>Strategy</strong> defines <em>different ways to do the same task</em> (e.g., <code>CreditCardPayment</code> vs <code>UpiPayment</code>) and is usually stateless from a history standpoint.<br>
+            <strong>Command</strong> turns a <em>specific request</em> (including receiver + parameters + state) into a data object so it can be stored, queued, logged, delayed, or undone.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q2: How do you handle Undo when a command mutates complex state that can't easily be reversed mathematically?</div>
+          <div class="answer">
+            Combine <strong>Command + Memento</strong>! Before executing the action, the Command asks the Receiver to generate a lightweight <code>Memento</code> (snapshot) and stores it inside the Command instance. On <code>undo()</code>, the Command hands that Memento back to the Receiver via <code>receiver.restore(memento)</code>—preserving encapsulation without exposing the Receiver's private fields.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q3: What is the purpose of <code>NoCommand</code> in the Command Pattern, and how do you avoid class explosion?</div>
+          <div class="answer">
+            <code>NoCommand</code> is an application of the <strong>Null Object Pattern</strong>—it lets the Invoker initialize unassigned slots safely without writing repetitive <code>if (cmd != null)</code> checks.<br>
+            To avoid class explosion for simple non-undoable actions, Java 8+ allows passing <strong>lambdas or method references</strong> (e.g., <code>remote.setCommand(1, light::turnOn)</code>) whenever <code>Command</code> is a functional interface.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Recap -->
+    <div class="recap-box">
+      <h3>🔑 Quick Recap</h3>
+      <ul>
+        <li><strong>Core Principle:</strong> Turn a request/method call into a standalone object containing the receiver and arguments.</li>
+        <li><strong>Decoupling:</strong> The Invoker only depends on the <code>Command</code> interface—never on concrete receivers or their methods.</li>
+        <li><strong>Superpowers:</strong> Unlocks multi-level <strong>Undo/Redo</strong>, <strong>Task Queuing</strong>, <strong>Audit Logging</strong>, <strong>Retries</strong>, and <strong>Macro Commands</strong>.</li>
+        <li><strong>Key Design Tip:</strong> Capture previous state inside <code>execute()</code> before mutating the receiver, and undo <code>MacroCommand</code>s in reverse order.</li>
+        <li><strong>Java Built-in Example:</strong> <code>Runnable</code> + <code>ExecutorService</code> is the textbook JDK implementation of Command.</li>
+      </ul>
+    </div>
+
+    <!-- Prev / Next Navigation -->
+    <div class="detail-nav">
+      <a href="observer.html" class="nav-btn prev">
+        <span class="nav-label">← Previous Topic</span>
+        <span class="nav-title">Observer Pattern</span>
+      </a>
+      <a href="chain-of-responsibility.html" class="nav-btn next">
+        <span class="nav-label">Next Topic →</span>
+        <span class="nav-title">Chain of Responsibility</span>
+      </a>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <p>LLD Revision Hub — Built from your notes 📚 | Last updated: November 2026</p>
+  </div>
+
+  <script src="../js/app.js"></script>
+  <script src="../js/audio-player.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>

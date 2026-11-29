@@ -1,0 +1,51 @@
+Hey there! Welcome to your audio revision session on the Factory Design Pattern. Pop in your earphones, keep your pace steady, and let's break down one of the absolute most important Low Level Design topics you'll face in Indian tech interviews.
+
+So basically, what problem is the Factory Design Pattern trying to solve? Think of it this way: in object-oriented programming, every time you use the new keyword directly inside your business logic, you're actually hardcoding a dependency. Whenever your service class directly creates a new EmailNotification or a new MySQLConnection, it becomes tightly coupled to that exact concrete class, its constructor parameters, and all its setup steps.
+
+The Factory pattern fixes this by pulling object creation logic out of your business code and putting it into a dedicated factory component. Your client code simply asks for an object through an interface or an abstract type, without knowing or caring which exact class gets created or how it's wired up.
+
+Here is a massive interview tip right off the bat: the Factory pattern is genuinely VVIP for machine-coding and LLD rounds. Whether you're designing a Parking Lot, a Notification Service, a Payment Gateway, a Ride Booking app, or a Logger, you're going to have multiple implementations of an interface. Bringing in a Factory right from minute one immediately shows your interviewer that you understand Single Responsibility, Open-Closed Principle, and Dependency Inversion.
+
+Now, when an interviewer says "use a Factory pattern," they usually expect you to pick the right flavour among three variants. Let's walk through all three.
+
+First is Simple Factory. This is a design idiom, not an official Gang of Four pattern, though it's used everywhere in practice. It's basically one helper class or method that wraps the if-else or switch logic to create similar objects and hides that complexity from the client.
+
+Second is Factory Method, which is an official Gang of Four pattern. Here, you define an abstract method for creating an object, but you delegate the actual instantiation to subclasses. That way, adding a new product means adding a new subclass rather than touching existing factory code.
+
+Third is Abstract Factory, another Gang of Four pattern. Think of this as a "Factory of Factories." Instead of making just one type of object, it produces entire families of related or dependent objects without exposing their concrete classes.
+
+Let's visualize how each of these three works mechanically, just like looking at a UML diagram in your head.
+
+In a Simple Factory, picture three layers. At the top, you have the Client and a NotificationFactory sitting side by side. Below them is a Notification interface, and underneath that interface are three concrete classes: EmailNotification, SMSNotification, and PushNotification. The Client asks the factory for a notification of a certain type. The factory creates the right concrete object, hides all the messy setup, and hands it back as a Notification interface. So the Client only ever talks to the factory and the interface.
+
+Now let's picture the diagram for Factory Method. At the top, you have an abstract base class called NotificationCreator. It contains a core business method, say notifyUser, which calls an abstract factory method called createNotification and then sends the message. This base creator points directly to the Notification interface. Underneath NotificationCreator, two subclasses branch out: EmailCreator and SMSCreator. Each subclass overrides createNotification to return its own concrete product. At runtime, polymorphism kicks in, and the base workflow runs using whatever product the chosen subclass builds.
+
+Next, picture the diagram for Abstract Factory, say for a cross-platform UI toolkit. At the top sits an interface called GUIFactory with two methods: createButton and createCheckbox. Two concrete factories implement it: WinFactory for Windows and MacFactory for macOS. Below WinFactory are WinButton and WinCheckbox. Below MacFactory are MacButton and MacCheckbox. And both buttons implement a common Button interface, while both checkboxes implement a common Checkbox interface. Because WinFactory only builds Windows components and MacFactory only builds macOS components, you guarantee that the UI elements created together always match.
+
+Let's see why this matters in real code by comparing a bad approach versus a good approach. Imagine an e-commerce OrderService that sends order confirmations via Email, SMS, or Push notifications. In the bad approach, OrderService has a big if-else block checking string channels. For email, it creates an EmailNotification with an SMTP host and port; for SMS, it passes a Twilio API key; for push, a Firebase token. The problem? OrderService now knows way too much, violates Open-Closed Principle every time a new channel arrives, and this exact if-else logic gets copy-pasted into PaymentService, AuthService, and RefundService.
+
+In the good approach, OrderService receives a NotificationFactory through its constructor. When placing an order, it simply passes an enum like NotificationType to the factory, gets back a Notification interface, and calls send. Why does this win? Single Responsibility, because OrderService only cares about orders; Dependency Inversion, because it depends on the interface rather than Twilio or SMTP; and testability, because you can easily inject a mock factory in unit tests.
+
+Notice also that using an enum for the type in a Simple Factory is much safer than magic strings. And here's a neat interview bonus: someone might point out that even a Simple Factory's switch statement violates Open-Closed Principle when you add a new product. You can solve that cleanly using a Registry Map pattern, where you store a map from the enum type to a Supplier lambda or constructor reference. That turns object creation into an O of 1 map lookup with zero if-else branches!
+
+Of course, if you have fifteen notification channels or third-party plugins, Factory Method scales even better. The base NotificationCreator handles common steps like logging and auditing before and after sending, while each concrete creator like WhatsAppNotificationCreator just focuses on returning its specific object. Zero edits to existing code.
+
+And when does Abstract Factory shine? Anytime mixing products from different families causes subtle bugs. For example, in a payment gateway integration supporting Stripe, Razorpay, and PayPal, an Abstract Factory called PaymentGatewayFactory can create a matching PaymentProcessor, RefundHandler, and WebhookVerifier. You will never accidentally verify a Stripe webhook using a Razorpay secret! Similarly, in Cloud SDKs for AWS, GCP, or Azure, a CloudStorageFactory ensures your BlobStore, AccessPolicy, and SignedUrlGenerator all belong to the same cloud provider.
+
+You've actually seen these patterns inside the Java JDK itself. Calendar dot getInstance, NumberFormat dot getInstance, and Executors dot newFixedThreadPool are classic factory methods hiding complex setup. Collection dot iterator is a textbook Factory Method where ArrayList and HashSet each return their own concrete Iterator. And DocumentBuilderFactory or a JDBC Connection producing Statement and PreparedStatement objects behave like Abstract Factories.
+
+Now, equally important for interviews: when should you NOT use a Factory? Don't build a factory for a simple value object like a User with a name and age, or for a class that will only ever have one implementation—that violates KISS and YAGNI. Also, don't force a Factory when an object has ten optional parameters configured step-by-step, like an HTTP request or a SQL query; that's a job for the Builder pattern. And be careful with Abstract Factory if you constantly add new product types to the factory interface itself, because every concrete factory class will break and need updating.
+
+Before we wrap up, let's test ourselves with four rapid-fire interview questions you're very likely to hear.
+
+First common question: What is the key difference between Factory Method and Abstract Factory? The answer is that Factory Method uses inheritance—a subclass overrides one method to create a single product. Abstract Factory uses composition—an object implements a factory interface with multiple creation methods to produce an entire family of related products.
+
+Second question: How does Factory Method satisfy the Open-Closed Principle while Simple Factory often violates it? In a basic Simple Factory, adding a new class means editing the existing switch or if-else block, unless you use a dynamic registry map. In Factory Method, you just add a new creator subclass without touching existing creator or client code.
+
+Third question: When should you choose Builder over Factory? Use Factory when you have multiple implementations of an interface and need to decide which class to instantiate. Use Builder when you are constructing one complex object step-by-step with many optional fields. And remember, you can even combine them—a Factory can return a pre-configured Builder!
+
+Fourth question: How do you avoid a huge if-else chain in a Simple Factory? Exactly what we mentioned earlier—use a Registry Map mapping the type key to a constructor lambda or Supplier, giving you clean O of 1 lookups.
+
+Here is your crisp recap for the road. The core goal of the Factory pattern is to decouple object creation from usage so you program to an interface, not a concrete class. Simple Factory centralizes creation in one place and hides complexity. Factory Method uses subclasses to delegate creation in an Open-Closed-friendly way. Abstract Factory is a Factory of Factories that guarantees compatible families of related products. And as a pro tip, concrete factories inside an Abstract Factory are often implemented as Singletons and can internally use Factory Methods or Prototypes.
+
+That's a wrap on Factory patterns. Keep moving, stay sharp, and you're going to crush that LLD round!

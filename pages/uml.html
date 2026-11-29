@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UML Relationships — LLD Revision Hub</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" type="image/png" href="../icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#e94560">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="LLD Hub">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-content">
+      <a href="../index.html" class="nav-logo">
+        <span class="logo-icon">⚙️</span>
+        <span>LLD Hub</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="../index.html#solid">SOLID</a></li>
+        <li><a href="../index.html#creational">Creational</a></li>
+        <li><a href="../index.html#structural">Structural</a></li>
+        <li><a href="../index.html#behavioural">Behavioural</a></li>
+        <li><a href="../index.html#uml" class="active">UML</a></li>
+      </ul>
+      <button class="mobile-toggle">☰</button>
+    </div>
+  </nav>
+
+  <!-- Detail Page Content -->
+  <div class="detail-page">
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+      <a href="../index.html">Home</a>
+      <span class="separator">›</span>
+      <a href="../index.html#uml">UML</a>
+      <span class="separator">›</span>
+      <span class="current">UML Relationships</span>
+    </div>
+
+    <!-- Detail Hero -->
+    <div class="detail-hero">
+      <span class="category-badge" style="background: rgba(155, 89, 182, 0.15); color: var(--uml);">UML &amp; Modeling</span>
+      <h1>UML Relationships</h1>
+      <p class="subtitle">Master the visual language of Low-Level Design: <strong>"Is-a"</strong> (Inheritance &amp; Realization), <strong>"Has-a"</strong> (Aggregation vs. Composition), and <strong>Association</strong> (Unidirectional vs. Bidirectional) — plus how each translates directly into clean Java code.</p>
+    </div>
+
+    <!-- Section 1: What & Why -->
+    <div class="content-section">
+      <h2>🎯 What Are UML Relationships &amp; Why Do They Matter?</h2>
+      <p><strong>UML (Unified Modeling Language)</strong> is the industry-standard visual vocabulary used by software engineers to blueprint object-oriented systems before writing a single line of code. In Low-Level Design (LLD) interviews, <strong>UML Class Diagrams</strong> are how you communicate your class structure, ownership boundaries, and dependencies clearly on a whiteboard.</p>
+      <p>Knowing the syntax is only half the battle — what interviewers truly test is whether you understand the <strong>semantic difference</strong> between relationships: Does a class <em>own</em> another object's lifecycle, merely <em>borrow</em> it, or <em>extend</em> its identity? Choosing the wrong relationship leads to rigid hierarchies, memory leaks, or broken domain invariants.</p>
+
+      <h3>What Problem Does It Solve?</h3>
+      <ul>
+        <li><strong>Eliminates Ambiguity:</strong> Saying "<code>Order</code> has <code>OrderItem</code>s" is vague. UML forces you to decide: can an <code>OrderItem</code> exist without an <code>Order</code> (<strong>Composition</strong>), or does it live independently like a <code>Product</code> in a <code>Cart</code> (<strong>Aggregation</strong>)?</li>
+        <li><strong>Reveals Coupling &amp; Ownership:</strong> Visually exposes circular dependencies (<strong>Bidirectional Association</strong>) and overly deep class trees (<strong>Inheritance</strong>) before they are baked into production code.</li>
+        <li><strong>Direct Code Mapping:</strong> Every UML arrow maps cleanly to a concrete Java construct — <code>extends</code>, <code>implements</code>, field references, constructor instantiation, or method parameters.</li>
+        <li><strong>Accelerates Design Reviews &amp; Interviews:</strong> A single well-drawn diagram with accurate arrows and multiplicities communicates 500 lines of boilerplate in 30 seconds.</li>
+      </ul>
+
+      <div class="info-box note">
+        <div class="box-title">📝 From Your Revision Notes</div>
+        <p><strong>"Is a"</strong> relationship: Inheritance. <strong>"Has a"</strong> relationship: Aggregation, Composition. <strong>Association:</strong> Unidirectional, Bidirectional. — Every LLD pattern (Strategy, Decorator, Composite, Bridge, Observer) is built by combining these exact building blocks.</p>
+      </div>
+    </div>
+
+    <!-- Section 2: How It Works -->
+    <div class="content-section">
+      <h2>⚙️ How It Works: The 6 Core UML Relationships</h2>
+      <p>In UML Class Diagrams, relationships connect classes (boxes) using specific line styles and arrowheads. Think of them on a spectrum from <strong>weakest coupling</strong> (Dependency) to <strong>strongest coupling</strong> (Composition &amp; Inheritance).</p>
+
+      <div class="diagram-box">
+        <div class="diagram-content">+-----------------------------------------------------------------------+
+|                    UML CLASS RELATIONSHIPS CHEAT SHEET                |
++-----------------------------------------------------------------------+
+
+1. DEPENDENCY ("uses temporarily" — method param / local var)
+   [Client] - - - - - - - - - - - &gt; [Service]        (Dashed, open arrow)
+
+2. ASSOCIATION ("knows-a" / interacts with)
+   Unidirectional:  [Order] ──────────────────&gt; [PaymentGateway]
+   Bidirectional:   [Teacher] ────────────────  [Student]  (or &lt;────&gt;)
+                              1..*          *
+
+3. AGGREGATION ("has-a" — WEAK ownership, independent lifecycle)
+   [Playlist] ◇──────────────────────── [Song]       (Hollow diamond at whole)
+   "If Playlist is deleted, Song still exists in the catalog."
+
+4. COMPOSITION ("part-of" — STRONG ownership, dependent lifecycle)
+   [Order] ◆─────────────────────────── [OrderItem]  (Filled diamond at whole)
+   "If Order is deleted, its OrderItems are destroyed too."
+
+5. INHERITANCE / GENERALIZATION ("is-a" — class extends class)
+   [Car] ───────────────────────────▷ [Vehicle]      (Solid line, hollow triangle)
+
+6. REALIZATION / IMPLEMENTATION ("can-do" — class implements interface)
+   [CreditCard] - - - - - - - - - - ▷ &lt;&lt;Payment&gt;&gt;    (Dashed line, hollow triangle)</div>
+        <div class="diagram-label">Figure 1: Visual syntax of all UML class diagram arrows (diamond/triangle always points to the parent or "whole").</div>
+      </div>
+
+      <h3>1. Association ("Knows-a" — Unidirectional vs. Bidirectional)</h3>
+      <p><strong>Association</strong> is a structural link between two independent classes that need to communicate or collaborate. Neither class owns the other's lifecycle; they simply hold references to each other.</p>
+      <ul>
+        <li><strong>Unidirectional Association (<code>A ───&gt; B</code>):</strong> Class <code>A</code> holds a reference to Class <code>B</code> and can call methods on <code>B</code>, while <code>B</code> has zero knowledge that <code>A</code> exists. This keeps coupling low and prevents circular dependencies.</li>
+        <li><strong>Bidirectional Association (<code>A ─── B</code>):</strong> Both <code>A</code> and <code>B</code> hold references to each other and can navigate in either direction. Useful when both sides frequently query each other, but harder to maintain because updates must keep both pointers synchronized.</li>
+        <li><strong>Multiplicity Labels:</strong> Placed near the ends of an association line to specify cardinality — <code>1</code> (exactly one), <code>0..1</code> (optional), <code>*</code> or <code>0..*</code> (zero or more), <code>1..*</code> (one or more).</li>
+      </ul>
+
+      <h3>2. Aggregation ("Has-a" — Weak Ownership)</h3>
+      <p><strong>Aggregation</strong> is a specialized form of association representing a <strong>whole–part</strong> relationship where the "part" can exist completely independently of the "whole".</p>
+      <ul>
+        <li><strong>Symbol:</strong> A <strong>hollow diamond (◇)</strong> attached to the <em>whole</em> (container) class.</li>
+        <li><strong>Lifecycle Rule:</strong> Parts are typically created <em>outside</em> the container and passed in via constructor or setter (Dependency Injection). Destroying the whole leaves the parts intact and shareable across multiple wholes.</li>
+        <li><strong>Example:</strong> A <code>Department</code> has <code>Professor</code>s. If the department closes, the professors still exist and can be reassigned to another department.</li>
+      </ul>
+
+      <h3>3. Composition ("Part-of" — Strong "Has-a")</h3>
+      <p><strong>Composition</strong> is a strict <strong>whole–part</strong> relationship where the whole has <strong>exclusive ownership</strong> over the parts and controls their entire lifecycle.</p>
+      <ul>
+        <li><strong>Symbol:</strong> A <strong>filled (solid) diamond (◆)</strong> attached to the <em>whole</em> class.</li>
+        <li><strong>Lifecycle Rule:</strong> Parts are created <em>inside</em> the whole (or strictly owned without leaking mutable references) and cannot be shared with other wholes. When the whole is destroyed, every part dies with it.</li>
+        <li><strong>Example:</strong> A <code>House</code> is composed of <code>Room</code>s, or an <code>Order</code> is composed of <code>OrderItem</code>s. A specific <code>OrderItem</code> (line item #2 of Order #101) makes no sense outside that order.</li>
+      </ul>
+
+      <h3>4. Inheritance / Generalization ("Is-a")</h3>
+      <p><strong>Inheritance</strong> models a specialization hierarchy where a subclass inherits state and behavior from a superclass (<code>extends</code> in Java). It represents the strongest static coupling in OOP.</p>
+      <ul>
+        <li><strong>Symbol:</strong> A <strong>solid line with a hollow triangle (──▷)</strong> pointing from the child (subclass) to the parent (superclass).</li>
+        <li><strong>Rule of Thumb:</strong> Only use inheritance when the subclass genuinely satisfies the <strong>Liskov Substitution Principle (LSP)</strong> — anywhere a parent is expected, the child works seamlessly without surprises.</li>
+      </ul>
+
+      <h3>5. Realization &amp; Dependency (Completing the Picture)</h3>
+      <ul>
+        <li><strong>Realization (<code>- - -▷</code>):</strong> A class implements an interface contract (<code>implements</code> in Java). Think of it as <em>"can-do"</em> or <em>"behaves-like"</em> (e.g., <code>StripeGateway</code> implements <code>PaymentProcessor</code>).</li>
+        <li><strong>Dependency (<code>- - -&gt;</code>):</strong> A transient "uses-a" relationship where Class <code>A</code> uses Class <code>B</code> only inside a method signature, return type, or local variable — without storing <code>B</code> as an instance field.</li>
+      </ul>
+
+      <div class="diagram-box">
+        <div class="diagram-content">                    &lt;&lt;interface&gt;&gt;
+                    PaymentMethod
+                          △
+                          ┆  (Realization)
+          ┌───────────────┴───────────────┐
+     CreditCard                       UPIPayment
+
+     [Customer] 1 ──────────&gt; 0..* [Order]          (Unidirectional Assoc.)
+                                      ◆
+                                      │ 1..*        (Composition: Order owns items)
+                                      ▼
+                                 [OrderItem] ◇────&gt; [Product]
+                                                    (Aggregation: Product exists
+                                                     even if Order is cancelled)</div>
+        <div class="diagram-label">Figure 2: Putting it all together in an E-Commerce domain diagram.</div>
+      </div>
+    </div>
+
+    <!-- Section 3: Comparison Table -->
+    <div class="content-section">
+      <h2>📊 Side-by-Side Comparison</h2>
+      <p>Interviewers frequently ask you to contrast <strong>Association vs. Aggregation vs. Composition</strong>, or <strong>Inheritance vs. Composition</strong>. Keep this table top of mind:</p>
+
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Relationship</th>
+            <th>Phrase</th>
+            <th>UML Notation</th>
+            <th>Part Exists Without Whole?</th>
+            <th>Java Implementation</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Dependency</strong></td>
+            <td>Uses-a (temporary)</td>
+            <td>Dashed arrow <code>- - -&gt;</code></td>
+            <td>Yes (unrelated)</td>
+            <td>Method parameter, local variable, static call</td>
+          </tr>
+          <tr>
+            <td><strong>Association</strong></td>
+            <td>Knows-a / Interacts</td>
+            <td>Solid line <code>───&gt;</code> or <code>───</code></td>
+            <td>Yes (independent)</td>
+            <td>Instance field referencing another object</td>
+          </tr>
+          <tr>
+            <td><strong>Aggregation</strong></td>
+            <td>Has-a (weak)</td>
+            <td>Hollow diamond <code>◇───</code></td>
+            <td><strong>Yes</strong> (injected &amp; shareable)</td>
+            <td>Field initialized via constructor/setter from outside</td>
+          </tr>
+          <tr>
+            <td><strong>Composition</strong></td>
+            <td>Part-of (strong has-a)</td>
+            <td>Filled diamond <code>◆───</code></td>
+            <td><strong>No</strong> (created &amp; owned inside)</td>
+            <td><code>private final</code> field instantiated inside constructor</td>
+          </tr>
+          <tr>
+            <td><strong>Inheritance</strong></td>
+            <td>Is-a</td>
+            <td>Solid + hollow triangle <code>──▷</code></td>
+            <td>N/A (compile-time hierarchy)</td>
+            <td><code>class Dog extends Animal</code></td>
+          </tr>
+          <tr>
+            <td><strong>Realization</strong></td>
+            <td>Can-do / Contract</td>
+            <td>Dashed + hollow triangle <code>- -▷</code></td>
+            <td>N/A (interface contract)</td>
+            <td><code>class Card implements Payment</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Section 4: Code Examples -->
+    <div class="content-section">
+      <h2>💻 Complete Java Code Examples</h2>
+
+      <h3>Example 1: Association — Unidirectional vs. Bidirectional</h3>
+      <p>Notice how <strong>Unidirectional Association</strong> keeps <code>PaymentGateway</code> completely decoupled from <code>Order</code>, whereas <strong>Bidirectional Association</strong> requires synchronization helper methods (<code>enrollIn</code> / <code>addStudent</code>) and careful <code>toString()</code> handling to avoid infinite recursion.</p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Association (Unidirectional &amp; Bidirectional)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">import</span> java.util.ArrayList;
+<span class="kw">import</span> java.util.Collections;
+<span class="kw">import</span> java.util.List;
+
+<span class="comment">// ====================================================================</span>
+<span class="comment">// 1. UNIDIRECTIONAL ASSOCIATION: CheckoutService ---&gt; PaymentGateway</span>
+<span class="comment">// CheckoutService knows PaymentGateway; PaymentGateway knows nothing</span>
+<span class="comment">// about CheckoutService.</span>
+<span class="comment">// ====================================================================</span>
+<span class="kw">class</span> <span class="type">PaymentGateway</span> {
+    <span class="kw">public boolean</span> <span class="fn">charge</span>(<span class="type">String</span> accountId, <span class="kw">double</span> amount) {
+        System.out.<span class="fn">println</span>(<span class="str">"Charging $"</span> + amount + <span class="str">" to "</span> + accountId);
+        <span class="kw">return true</span>;
+    }
+}
+
+<span class="kw">class</span> <span class="type">CheckoutService</span> {
+    <span class="kw">private final</span> <span class="type">PaymentGateway</span> gateway; <span class="comment">// Unidirectional reference</span>
+
+    <span class="kw">public</span> <span class="fn">CheckoutService</span>(<span class="type">PaymentGateway</span> gateway) {
+        <span class="kw">this</span>.gateway = gateway;
+    }
+
+    <span class="kw">public void</span> <span class="fn">checkout</span>(<span class="type">String</span> accountId, <span class="kw">double</span> total) {
+        gateway.<span class="fn">charge</span>(accountId, total);
+    }
+}
+
+<span class="comment">// ====================================================================</span>
+<span class="comment">// 2. BIDIRECTIONAL ASSOCIATION: Student &lt;---&gt; Course (Many-to-Many)</span>
+<span class="comment">// Both sides hold references to each other and stay synchronized.</span>
+<span class="comment">// ====================================================================</span>
+<span class="kw">class</span> <span class="type">Course</span> {
+    <span class="kw">private final</span> <span class="type">String</span> title;
+    <span class="kw">private final</span> <span class="type">List</span>&lt;<span class="type">Student</span>&gt; enrolledStudents = <span class="kw">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+
+    <span class="kw">public</span> <span class="fn">Course</span>(<span class="type">String</span> title) { <span class="kw">this</span>.title = title; }
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getTitle</span>() { <span class="kw">return</span> title; }
+
+    <span class="comment">// Package-private sync helper to prevent infinite mutual recursion</span>
+    <span class="kw">void</span> <span class="fn">internalAddStudent</span>(<span class="type">Student</span> student) {
+        <span class="kw">if</span> (!enrolledStudents.<span class="fn">contains</span>(student)) {
+            enrolledStudents.<span class="fn">add</span>(student);
+        }
+    }
+
+    <span class="kw">public</span> <span class="type">List</span>&lt;<span class="type">Student</span>&gt; <span class="fn">getEnrolledStudents</span>() {
+        <span class="kw">return</span> Collections.<span class="fn">unmodifiableList</span>(enrolledStudents);
+    }
+}
+
+<span class="kw">class</span> <span class="type">Student</span> {
+    <span class="kw">private final</span> <span class="type">String</span> name;
+    <span class="kw">private final</span> <span class="type">List</span>&lt;<span class="type">Course</span>&gt; courses = <span class="kw">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+
+    <span class="kw">public</span> <span class="fn">Student</span>(<span class="type">String</span> name) { <span class="kw">this</span>.name = name; }
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getName</span>() { <span class="kw">return</span> name; }
+
+    <span class="kw">public void</span> <span class="fn">enroll</span>(<span class="type">Course</span> course) {
+        <span class="kw">if</span> (!courses.<span class="fn">contains</span>(course)) {
+            courses.<span class="fn">add</span>(course);
+            course.<span class="fn">internalAddStudent</span>(<span class="kw">this</span>); <span class="comment">// Keeps both sides in sync!</span>
+        }
+    }
+
+    <span class="kw">public</span> <span class="type">List</span>&lt;<span class="type">Course</span>&gt; <span class="fn">getCourses</span>() {
+        <span class="kw">return</span> Collections.<span class="fn">unmodifiableList</span>(courses);
+    }
+}</pre>
+      </div>
+
+      <h3>Example 2: Aggregation vs. Composition in Java</h3>
+      <p>Look closely at <strong>where objects are instantiated</strong> and <strong>whether references are shared</strong>. In Aggregation, <code>Song</code> is created independently and passed into <code>Playlist</code>. In Composition, <code>Order</code> creates and exclusively owns its <code>OrderItem</code>s — you cannot pull an <code>OrderItem</code> out and attach it to another <code>Order</code>.</p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Aggregation (Weak Has-a) vs. Composition (Strong Has-a)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">import</span> java.util.ArrayList;
+<span class="kw">import</span> java.util.Collections;
+<span class="kw">import</span> java.util.List;
+
+<span class="comment">// ====================================================================</span>
+<span class="comment">// AGGREGATION: Playlist ◇─── Song</span>
+<span class="comment">// Songs exist independently and can belong to many playlists at once.</span>
+<span class="comment">// ====================================================================</span>
+<span class="kw">class</span> <span class="type">Song</span> {
+    <span class="kw">private final</span> <span class="type">String</span> title;
+    <span class="kw">private final</span> <span class="type">String</span> artist;
+
+    <span class="kw">public</span> <span class="fn">Song</span>(<span class="type">String</span> title, <span class="type">String</span> artist) {
+        <span class="kw">this</span>.title = title;
+        <span class="kw">this</span>.artist = artist;
+    }
+
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getTitle</span>() { <span class="kw">return</span> title; }
+}
+
+<span class="kw">class</span> <span class="type">Playlist</span> {
+    <span class="kw">private final</span> <span class="type">String</span> name;
+    <span class="kw">private final</span> <span class="type">List</span>&lt;<span class="type">Song</span>&gt; songs = <span class="kw">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+
+    <span class="kw">public</span> <span class="fn">Playlist</span>(<span class="type">String</span> name) { <span class="kw">this</span>.name = name; }
+
+    <span class="comment">// Song is created OUTSIDE and passed in — Playlist does not own its lifecycle</span>
+    <span class="kw">public void</span> <span class="fn">addSong</span>(<span class="type">Song</span> song) {
+        songs.<span class="fn">add</span>(song);
+    }
+
+    <span class="kw">public</span> <span class="type">List</span>&lt;<span class="type">Song</span>&gt; <span class="fn">getSongs</span>() {
+        <span class="kw">return</span> Collections.<span class="fn">unmodifiableList</span>(songs);
+    }
+}
+
+<span class="comment">// ====================================================================</span>
+<span class="comment">// COMPOSITION: Order ◆─── OrderItem</span>
+<span class="comment">// OrderItem is created INSIDE Order and has no independent existence.</span>
+<span class="comment">// ====================================================================</span>
+<span class="kw">class</span> <span class="type">Order</span> {
+    <span class="kw">private final</span> <span class="type">String</span> orderId;
+    <span class="kw">private final</span> <span class="type">List</span>&lt;<span class="type">OrderItem</span>&gt; items = <span class="kw">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+
+    <span class="kw">public</span> <span class="fn">Order</span>(<span class="type">String</span> orderId) {
+        <span class="kw">this</span>.orderId = orderId;
+    }
+
+    <span class="comment">// Order controls creation &amp; ownership of OrderItem</span>
+    <span class="kw">public void</span> <span class="fn">addItem</span>(<span class="type">String</span> sku, <span class="kw">int</span> quantity, <span class="kw">double</span> unitPrice) {
+        <span class="kw">if</span> (quantity &lt;= <span class="num">0</span>) <span class="kw">throw new</span> <span class="type">IllegalArgumentException</span>(<span class="str">"Quantity must be &gt; 0"</span>);
+        items.<span class="fn">add</span>(<span class="kw">new</span> <span class="type">OrderItem</span>(sku, quantity, unitPrice));
+    }
+
+    <span class="kw">public double</span> <span class="fn">calculateTotal</span>() {
+        <span class="kw">return</span> items.<span class="fn">stream</span>().<span class="fn">mapToDouble</span>(<span class="type">OrderItem</span>::subtotal).<span class="fn">sum</span>();
+    }
+
+    <span class="comment">// Private/inner class reinforces strict Composition ownership</span>
+    <span class="kw">public static final class</span> <span class="type">OrderItem</span> {
+        <span class="kw">private final</span> <span class="type">String</span> sku;
+        <span class="kw">private final int</span> quantity;
+        <span class="kw">private final double</span> unitPrice;
+
+        <span class="kw">private</span> <span class="fn">OrderItem</span>(<span class="type">String</span> sku, <span class="kw">int</span> quantity, <span class="kw">double</span> unitPrice) {
+            <span class="kw">this</span>.sku = sku;
+            <span class="kw">this</span>.quantity = quantity;
+            <span class="kw">this</span>.unitPrice = unitPrice;
+        }
+
+        <span class="kw">public double</span> <span class="fn">subtotal</span>() { <span class="kw">return</span> quantity * unitPrice; }
+    }
+}</pre>
+      </div>
+
+      <h3>Example 3: Inheritance ("Is-a") + Realization + Composition Together</h3>
+      <p>In real LLD interviews (like designing a Parking Lot or Vehicle Rental System), you combine <strong>Inheritance</strong> for shared identity, <strong>Realization</strong> for pluggable capabilities, and <strong>Composition</strong> for owned parts:</p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Combining Is-a, Can-do, and Strong Has-a</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="comment">// REALIZATION ("can-do"): Capability interface</span>
+<span class="kw">interface</span> <span class="type">Refuelable</span> {
+    <span class="kw">void</span> <span class="fn">refuel</span>();
+}
+
+<span class="comment">// COMPOSITION part: Owned exclusively by a Vehicle</span>
+<span class="kw">final class</span> <span class="type">Engine</span> {
+    <span class="kw">private final int</span> horsepower;
+
+    <span class="kw">public</span> <span class="fn">Engine</span>(<span class="kw">int</span> horsepower) { <span class="kw">this</span>.horsepower = horsepower; }
+    <span class="kw">public void</span> <span class="fn">ignite</span>() { System.out.<span class="fn">println</span>(<span class="str">"Engine ("</span> + horsepower + <span class="str">" HP) started."</span>); }
+}
+
+<span class="comment">// INHERITANCE ("is-a"): Base abstraction</span>
+<span class="kw">abstract class</span> <span class="type">Vehicle</span> {
+    <span class="kw">private final</span> <span class="type">String</span> licensePlate;
+    <span class="kw">protected final</span> <span class="type">Engine</span> engine; <span class="comment">// Composition: Vehicle ◆─── Engine</span>
+
+    <span class="kw">protected</span> <span class="fn">Vehicle</span>(<span class="type">String</span> licensePlate, <span class="kw">int</span> horsepower) {
+        <span class="kw">this</span>.licensePlate = licensePlate;
+        <span class="kw">this</span>.engine = <span class="kw">new</span> <span class="type">Engine</span>(horsepower); <span class="comment">// Created &amp; owned by Vehicle</span>
+    }
+
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getLicensePlate</span>() { <span class="kw">return</span> licensePlate; }
+    <span class="kw">public abstract void</span> <span class="fn">drive</span>();
+}
+
+<span class="comment">// Car IS-A Vehicle AND CAN-DO Refuelable</span>
+<span class="kw">class</span> <span class="type">Car</span> <span class="kw">extends</span> <span class="type">Vehicle</span> <span class="kw">implements</span> <span class="type">Refuelable</span> {
+    <span class="kw">public</span> <span class="fn">Car</span>(<span class="type">String</span> plate, <span class="kw">int</span> hp) {
+        <span class="kw">super</span>(plate, hp);
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">drive</span>() {
+        engine.<span class="fn">ignite</span>();
+        System.out.<span class="fn">println</span>(<span class="str">"Car "</span> + <span class="fn">getLicensePlate</span>() + <span class="str">" is driving."</span>);
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">refuel</span>() {
+        System.out.<span class="fn">println</span>(<span class="str">"Refueling car "</span> + <span class="fn">getLicensePlate</span>());
+    }
+}</pre>
+      </div>
+    </div>
+
+    <!-- Section 5: Bad vs Good Approach -->
+    <div class="content-section">
+      <h2>⚖️ Bad vs. Good Approach</h2>
+      <p>The #1 mistake candidates make in LLD interviews is defaulting to <strong>Inheritance ("is-a")</strong> everywhere just to reuse a few methods, or making every relationship <strong>Bidirectional</strong> "just in case". Look at why that breaks down:</p>
+
+      <h3>Pitfall 1: Abusing Inheritance Instead of Composition ("Has-a")</h3>
+      <p>Suppose you need a <code>Stack</code> or a <code>LoggingList</code>, or a <code>PremiumUser</code> vs <code>Admin</code> role. Inheriting from a concrete class exposes all of its methods and locks you into a single rigid hierarchy at compile time.</p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — ❌ BAD: Inheritance Used Only for Code Reuse</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">import</span> java.util.ArrayList;
+
+<span class="comment">// BAD: Extending ArrayList means "CustomStack IS-A ArrayList".</span>
+<span class="comment">// Callers can now call stack.add(0, item) or stack.remove(2),</span>
+<span class="comment">// completely violating Stack's LIFO invariant!</span>
+<span class="kw">class</span> <span class="type">BadStack</span>&lt;<span class="type">T</span>&gt; <span class="kw">extends</span> <span class="type">ArrayList</span>&lt;<span class="type">T</span>&gt; {
+    <span class="kw">public void</span> <span class="fn">push</span>(<span class="type">T</span> item) { <span class="fn">add</span>(item); }
+
+    <span class="kw">public</span> <span class="type">T</span> <span class="fn">pop</span>() {
+        <span class="kw">if</span> (<span class="fn">isEmpty</span>()) <span class="kw">throw new</span> <span class="type">IllegalStateException</span>(<span class="str">"Empty stack"</span>);
+        <span class="kw">return</span> <span class="fn">remove</span>(<span class="fn">size</span>() - <span class="num">1</span>);
+    }
+}</pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — ✅ GOOD: Composition Encapsulates the Storage</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">import</span> java.util.ArrayList;
+<span class="kw">import</span> java.util.List;
+
+<span class="comment">// GOOD: CustomStack HAS-A List (Composition).</span>
+<span class="comment">// Only push/pop/peek are exposed. Internal storage can swap to</span>
+<span class="comment">// LinkedList or ArrayDeque later without breaking any caller!</span>
+<span class="kw">class</span> <span class="type">GoodStack</span>&lt;<span class="type">T</span>&gt; {
+    <span class="kw">private final</span> <span class="type">List</span>&lt;<span class="type">T</span>&gt; storage = <span class="kw">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+
+    <span class="kw">public void</span> <span class="fn">push</span>(<span class="type">T</span> item) {
+        storage.<span class="fn">add</span>(item);
+    }
+
+    <span class="kw">public</span> <span class="type">T</span> <span class="fn">pop</span>() {
+        <span class="kw">if</span> (storage.<span class="fn">isEmpty</span>()) <span class="kw">throw new</span> <span class="type">IllegalStateException</span>(<span class="str">"Empty stack"</span>);
+        <span class="kw">return</span> storage.<span class="fn">remove</span>(storage.<span class="fn">size</span>() - <span class="num">1</span>);
+    }
+
+    <span class="kw">public boolean</span> <span class="fn">isEmpty</span>() {
+        <span class="kw">return</span> storage.<span class="fn">isEmpty</span>();
+    }
+}</pre>
+      </div>
+
+      <h3>Pitfall 2: Unnecessary Bidirectional Association</h3>
+      <ul>
+        <li><strong>❌ Bad:</strong> Giving <code>Product</code> a <code>List&lt;Order&gt;</code> AND giving <code>Order</code> a <code>List&lt;Product&gt;</code>. Now <code>Product</code> (a catalog entity) is tightly coupled to <code>Order</code>, deleting an order risks stale references in <code>Product</code>, and auto-generated <code>toString()</code> / JSON serialization triggers a <code>StackOverflowError</code>!</li>
+        <li><strong>✅ Good:</strong> Default to <strong>Unidirectional Association</strong> (<code>Order ───&gt; Product</code>). If you ever need "all orders containing product X", query an <code>OrderRepository</code> by <code>productId</code> instead of polluting the domain model with circular pointers.</li>
+      </ul>
+    </div>
+
+    <!-- Section 6: Real-World Examples -->
+    <div class="content-section">
+      <h2>🌍 Real-World &amp; LLD Interview Examples</h2>
+      <p>Here is how top interview problems map directly onto UML relationships:</p>
+      <ul>
+        <li><strong>1. Design a Parking Lot:</strong>
+          <ul>
+            <li><code>ParkingLot ◆─── ParkingFloor ◆─── ParkingSpot</code> (<strong>Composition</strong>: floors and spots have no meaning outside that parking lot).</li>
+            <li><code>ParkingSpot ──── Vehicle</code> (<strong>Association</strong>: a spot temporarily holds a vehicle; the vehicle drives away intact).</li>
+            <li><code>Car</code>, <code>Truck</code>, <code>Bike ───▷ Vehicle</code> (<strong>Inheritance</strong>: all are types of vehicles).</li>
+          </ul>
+        </li>
+        <li><strong>2. Design Spotify / Music Player:</strong>
+          <ul>
+            <li><code>Playlist ◇─── Song</code> (<strong>Aggregation</strong>: deleting a user's playlist never deletes the underlying songs from Spotify's catalog).</li>
+            <li><code>User ───&gt; PlaybackStrategy</code> (<strong>Association + Realization</strong>: swap shuffle/repeat/sequential playback at runtime).</li>
+          </ul>
+        </li>
+        <li><strong>3. Design Chess:</strong>
+          <ul>
+            <li><code>Board ◆─── Square</code> (<strong>Composition</strong>: an 8×8 board exclusively owns its 64 squares).</li>
+            <li><code>Square ◇─── Piece</code> (<strong>Aggregation</strong>: a piece sits on a square, moves to another square, or gets captured without destroying the square).</li>
+            <li><code>Rook</code>, <code>Knight</code>, <code>Queen ───▷ Piece</code> (<strong>Inheritance</strong>: polymorphic movement rules).</li>
+          </ul>
+        </li>
+        <li><strong>4. Design a University / Hospital Management System:</strong>
+          <ul>
+            <li><code>University ◆─── Department</code> (<strong>Composition</strong>: a department cannot exist without its university).</li>
+            <li><code>Department ◇─── Professor</code> (<strong>Aggregation</strong>: professors exist independently and can move between departments or universities).</li>
+            <li><code>Doctor &lt;───&gt; Patient</code> (<strong>Bidirectional Association</strong>: doctors track their patients and patients can view their assigned doctors).</li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Section 7: When to Use / When NOT to Use -->
+    <div class="content-section">
+      <h2>🧭 Decision Rules: When to Use &amp; When NOT to Use</h2>
+
+      <div class="info-box tip">
+        <div class="box-title">💡 The "Can It Survive?" Litmus Test (Aggregation vs. Composition)</div>
+        <p>Ask: <em>"If I delete the parent object, should the child object also cease to exist?"</em><br>
+        • <strong>YES → Composition (◆):</strong> <code>Invoice ◆── LineItem</code>, <code>Car ◆── Engine</code> (in a car domain), <code>Document ◆── Paragraph</code>.<br>
+        • <strong>NO → Aggregation (◇):</strong> <code>Library ◇── Book</code>, <code>Team ◇── Player</code>, <code>Cart ◇── Product</code>.</p>
+      </div>
+
+      <div class="info-box important">
+        <div class="box-title">🚨 Favor Composition ("Has-a") Over Inheritance ("Is-a")</div>
+        <p><strong>Use Inheritance ONLY when:</strong> (1) There is a genuine, permanent taxonomic "is-a" relationship, AND (2) Liskov Substitution holds 100%, AND (3) the hierarchy stays shallow (1–2 levels).<br>
+        <strong>Do NOT use Inheritance when:</strong> You only want to reuse helper code, or when a role/behavior can change at runtime (e.g., <code>Guest</code> becoming <code>Member</code>, or <code>Duck</code> changing its <code>FlyBehavior</code>). Use <strong>Composition + Interfaces</strong> instead!</p>
+      </div>
+
+      <div class="info-box warning">
+        <div class="box-title">⚠️ Avoid Bidirectional Associations by Default</div>
+        <p>Only make an association <strong>bidirectional</strong> when both classes genuinely need fast, in-memory navigation to each other (e.g., doubly-linked nodes, parent–child UI trees, or closely paired domain entities). Otherwise, stick to <strong>unidirectional</strong> arrows to keep dependencies acyclic and easy to test.</p>
+      </div>
+    </div>
+
+    <!-- Section 8: Common Interview Questions (Flashcards) -->
+    <div class="content-section">
+      <h2>🧠 Test Yourself: Common Interview Questions</h2>
+      <p>Click each flashcard to reveal the interview-ready answer.</p>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q1. What is the exact difference between Aggregation and Composition, both conceptually and in Java code?</div>
+          <div class="answer">Both represent a <strong>"has-a"</strong> relationship, but differ in <strong>lifecycle ownership</strong>.<br><br>
+          • <strong>Aggregation (hollow diamond ◇):</strong> Weak ownership. The part can exist independently and be shared across multiple containers. In Java, the part is created outside and injected via constructor/setter.<br>
+          • <strong>Composition (filled diamond ◆):</strong> Strong ownership ("part-of"). The whole exclusively owns the part; deleting the whole destroys the part. In Java, the part is typically instantiated inside the whole's constructor (or stored as a private/non-shared object).</div>
+          <div class="hint">Click to reveal</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q2. Why do senior engineers say "Favor Composition over Inheritance"?</div>
+          <div class="answer">Inheritance creates rigid, compile-time coupling: a class can only extend one superclass in Java, inherits unnecessary or fragile parent internals, and can easily violate LSP if overridden carelessly.<br><br>
+          Composition ("has-a") delegates work to an interface reference held as a field. This lets you swap behavior dynamically at runtime (Strategy/Decorator patterns), compose multiple capabilities cleanly, and unit-test with mocks effortlessly.</div>
+          <div class="hint">Click to reveal</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q3. What is the difference between Unidirectional and Bidirectional Association, and what pitfalls come with Bidirectional Association?</div>
+          <div class="answer">In a <strong>Unidirectional Association</strong> (<code>A ───&gt; B</code>), only <code>A</code> holds a reference to <code>B</code>. In a <strong>Bidirectional Association</strong> (<code>A ─── B</code>), both hold references to each other.<br><br>
+          <strong>Pitfalls of Bidirectional:</strong> Tight circular coupling (harder to test/deploy independently), state synchronization bugs if one side updates without updating the other, and accidental infinite recursion in <code>toString()</code>, <code>equals()</code>, <code>hashCode()</code>, or JSON serialization.</div>
+          <div class="hint">Click to reveal</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q4. How is Dependency different from Association in UML and in Java?</div>
+          <div class="answer"><strong>Association (solid line)</strong> is a long-lived structural relationship where Class <code>A</code> stores a reference to Class <code>B</code> as an <strong>instance field</strong>.<br><br>
+          <strong>Dependency (dashed arrow)</strong> is a short-lived, temporary "uses-a" relationship where Class <code>A</code> only references Class <code>B</code> as a <strong>method parameter, local variable, or return type</strong> without retaining it on the object.</div>
+          <div class="hint">Click to reveal</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 9: Quick Recap -->
+    <div class="recap-box">
+      <h3>🔑 Quick Recap</h3>
+      <ul>
+        <li><strong>Inheritance ("Is-a", <code>──▷</code>):</strong> Subclass extends superclass. Use only when true specialization and Liskov Substitution (LSP) hold.</li>
+        <li><strong>Realization ("Can-do", <code>- -▷</code>):</strong> Class implements an interface contract — the foundation of loose coupling and Dependency Inversion.</li>
+        <li><strong>Aggregation ("Has-a" weak, <code>◇──</code>):</strong> Container holds parts created outside; parts survive if the container is destroyed (e.g., <code>Playlist</code> &amp; <code>Song</code>).</li>
+        <li><strong>Composition ("Part-of" strong, <code>◆──</code>):</strong> Container creates and exclusively owns parts; destroying the container destroys the parts (e.g., <code>Order</code> &amp; <code>OrderItem</code>).</li>
+        <li><strong>Association (<code>───&gt;</code> / <code>───</code>):</strong> Collaborating classes; prefer <strong>Unidirectional</strong> over <strong>Bidirectional</strong> unless two-way in-memory navigation is strictly needed.</li>
+        <li><strong>Dependency (<code>- - -&gt;</code>):</strong> Temporary usage inside a method without storing an instance field.</li>
+        <li><strong>Golden LLD Rule:</strong> Favor <strong>Composition + Interfaces</strong> over deep Inheritance hierarchies.</li>
+      </ul>
+    </div>
+
+    <!-- Navigation Buttons -->
+    <div class="detail-nav">
+      <a href="kiss-yagni-dry.html" class="nav-btn prev">
+        <span class="nav-label">← Previous</span>
+        <span class="nav-title">KISS, YAGNI, DRY</span>
+      </a>
+      <a href="factory.html" class="nav-btn next">
+        <span class="nav-label">Next →</span>
+        <span class="nav-title">Factory Pattern</span>
+      </a>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <p>LLD Revision Hub — Built from your notes 📚 | Last updated: November 2026</p>
+  </div>
+
+  <script src="../js/app.js"></script>
+  <script src="../js/audio-player.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>

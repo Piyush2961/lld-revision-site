@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KISS, YAGNI &amp; DRY Principles — LLD Revision Hub</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" type="image/png" href="../icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#e94560">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="LLD Hub">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-content">
+      <a href="../index.html" class="nav-logo">
+        <span class="logo-icon">⚙️</span>
+        <span>LLD Hub</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="../index.html#solid">SOLID</a></li>
+        <li><a href="../index.html#principles" class="active">Principles</a></li>
+        <li><a href="../index.html#creational">Creational</a></li>
+        <li><a href="../index.html#structural">Structural</a></li>
+        <li><a href="../index.html#behavioural">Behavioural</a></li>
+        <li><a href="../index.html#uml">UML</a></li>
+      </ul>
+      <button class="mobile-toggle" aria-label="Toggle navigation menu">☰</button>
+    </div>
+  </nav>
+
+  <!-- Main Detail Content -->
+  <main class="detail-page">
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+      <a href="../index.html">Home</a>
+      <span class="separator">&gt;</span>
+      <a href="../index.html#principles">Design Principles</a>
+      <span class="separator">&gt;</span>
+      <span class="current">KISS, YAGNI &amp; DRY Principles</span>
+    </div>
+
+    <!-- Detail Hero -->
+    <header class="detail-hero">
+      <span class="category-badge principles" style="background: rgba(26, 188, 156, 0.15); color: var(--principles);">Design Principles</span>
+      <h1>KISS, YAGNI &amp; DRY Principles</h1>
+      <p class="subtitle">
+        The pragmatic trio of software craftsmanship: write code that is straightforward to read (<strong>KISS</strong>), build only what is actually required right now (<strong>YAGNI</strong>), and keep every piece of knowledge in a single authoritative place (<strong>DRY</strong>).
+      </p>
+    </header>
+
+    <!-- Section 1: What and Why -->
+    <section class="content-section">
+      <h2>1. What &amp; Why: The Pragmatic Trio Explained</h2>
+      <p>
+        While <strong>SOLID</strong> principles give us structural rules for object-oriented architecture, <strong>KISS</strong>, <strong>YAGNI</strong>, and <strong>DRY</strong> act as our everyday engineering compass. In Low-Level Design (LLD) interviews, candidates often fail not because they don't know design patterns, but because they drown a 45-minute problem in unnecessary factories, speculative interfaces, or duplicated business logic.
+      </p>
+
+      <h3>💡 KISS — Keep It Simple, Stupid</h3>
+      <p>
+        Coined by aircraft engineer Kelly Johnson at Lockheed Skunk Works in 1960, <strong>KISS</strong> states that most systems work best if they are kept simple rather than made complicated. Complexity is the #1 enemy of maintainability, readability, and debugging.
+      </p>
+      <ul>
+        <li><strong>Problem it solves:</strong> Clever one-liners, deeply nested conditionals, over-abstracted class hierarchies for trivial logic, and high cognitive load for teammates reading your code six months later.</li>
+        <li><strong>Core mindset:</strong> Write code for humans first and compilers second. Simple code has fewer bugs, faster onboarding, and easier unit testing.</li>
+      </ul>
+
+      <h3>✂️ YAGNI — You Aren't Gonna Need It</h3>
+      <p>
+        Popularized by Extreme Programming (XP) co-founder Ron Jeffries, <strong>YAGNI</strong> warns developers never to add functionality, abstractions, or infrastructure until it is actually needed — not when you merely <em>foresee</em> that you might need it someday.
+      </p>
+      <ul>
+        <li><strong>Problem it solves:</strong> Speculative generality ("What if we switch from PostgreSQL to MongoDB, add multi-tenant plugins, and support GraphQL next year?"), wasted engineering hours, dead code paths, and rigid premature abstractions built on guesses rather than real requirements.</li>
+        <li><strong>Core mindset:</strong> Solve today's problem cleanly. Refactor when tomorrow's requirement actually arrives — because future requirements rarely look the way you guessed today.</li>
+      </ul>
+
+      <h3>🔁 DRY — Don't Repeat Yourself</h3>
+      <p>
+        Formulated by Andy Hunt and Dave Thomas in <em>The Pragmatic Programmer</em> (1999), <strong>DRY</strong> states: <em>"Every piece of knowledge must have a single, unambiguous, authoritative representation within a system."</em>
+      </p>
+      <ul>
+        <li><strong>Problem it solves:</strong> Copy-pasted validation rules, duplicated pricing formulas, and scattered business constants across multiple classes. When a rule changes, copy-pasted code causes <strong>Shotgun Surgery</strong> — you fix it in two places, forget the third, and ship a silent production bug.</li>
+        <li><strong>Crucial nuance:</strong> DRY is about duplicating <strong>knowledge/business logic</strong>, not merely similar-looking lines of code. Two functions that look identical today but represent completely independent business rules that evolve separately should <em>not</em> be forced together.</li>
+      </ul>
+
+      <div class="info-box note">
+        <div class="box-title">📌 How They Work Together in LLD Interviews</div>
+        <p>
+          Think of them as checks and balances: <strong>YAGNI</strong> stops you from building unused features, <strong>KISS</strong> stops you from over-complicating the features you <em>do</em> build, and <strong>DRY</strong> stops you from scattering the same logic across multiple classes. Together, they keep your LLD solution lean, clean, and interview-ready.
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 2: Comparison Table -->
+    <section class="content-section">
+      <h2>2. Side-by-Side Comparison</h2>
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Principle</th>
+            <th>Core Rule</th>
+            <th>Primary Enemy</th>
+            <th>Violation Symptom</th>
+            <th>Danger if Taken Too Far</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>KISS</strong><br><small>Keep It Simple, Stupid</small></td>
+            <td>Prefer the simplest design that clearly satisfies requirements.</td>
+            <td>Accidental complexity &amp; "clever" code.</td>
+            <td>5 layers of indirection to compute a discount; unreadable nested lambdas.</td>
+            <td>Procedural "big ball of mud" scripts with zero modularity.</td>
+          </tr>
+          <tr>
+            <td><strong>YAGNI</strong><br><small>You Aren't Gonna Need It</small></td>
+            <td>Implement things only when you actually need them now.</td>
+            <td>Speculative over-engineering.</td>
+            <td>Unused config flags, empty plugin hooks, abstract factories with 1 implementation.</td>
+            <td>Short-sighted hacks (hardcoded values, tight coupling) that block obvious growth.</td>
+          </tr>
+          <tr>
+            <td><strong>DRY</strong><br><small>Don't Repeat Yourself</small></td>
+            <td>Single source of truth for every piece of domain knowledge.</td>
+            <td>Duplicated logic &amp; inconsistent fixes.</td>
+            <td>Same tax formula or email regex copy-pasted across 4 services.</td>
+            <td>Wrong abstractions — coupling unrelated concepts just because their code looks alike.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Section 3: How It Works + ASCII Diagram -->
+    <section class="content-section">
+      <h2>3. How It Works: The Pragmatic Decision Loop</h2>
+      <p>
+        In practice, these three principles form a continuous design filter whenever you write a new class, method, or module in an LLD interview or production codebase:
+      </p>
+      <ol>
+        <li><strong>Filter 1 — Scope Check (YAGNI):</strong> Look at the requirement. Is this class, parameter, interface, or caching layer needed for the <em>current</em> specification? If not, delete it from your mental design.</li>
+        <li><strong>Filter 2 — Simplicity Check (KISS):</strong> For the requirements that remain, pick the clearest data structures, control flow (e.g., early returns instead of deep <code>if-else</code> nesting), and smallest set of classes that cleanly express the domain.</li>
+        <li><strong>Filter 3 — Knowledge Check (DRY):</strong> Inspect where domain rules live. If the same business rule (tax rate, status transition, validation invariant) appears in two or more places <em>for the same domain reason</em>, extract it into one authoritative helper, value object, or service.</li>
+        <li><strong>Filter 4 — Balance Check (Rule of Three):</strong> Don't prematurely abstract on the first duplication if you aren't sure the two cases share the same reason to change. Wait until a pattern repeats cleanly (often 3 times, or clearly shares domain ownership), then extract a simple abstraction.</li>
+      </ol>
+
+      <div class="diagram-box">
+        <div class="diagram-content">                  +-----------------------------------+
+                  |   New Feature / LLD Requirement   |
+                  +-----------------+-----------------+
+                                    |
+                                    v
+                  +-----------------------------------+
+                  |  1. YAGNI: Is it needed TODAY?    |
+                  +--------+-----------------+--------+
+                           | NO              | YES
+                           v                 v
+               [ Skip / Defer It ]   +-----------------------------------+
+                                     |  2. KISS: Simplest clear design?  |
+                                     +--------+-----------------+--------+
+                                              | NO              | YES
+                                              v                 v
+                                   [ Remove Over-     +------------------------------+
+                                     Engineering ]    | 3. DRY: Same rule repeated?  |
+                                                      +-------+--------------+-------+
+                                                              | YES          | NO
+                                                              v              v
+                                                  [ Extract Single     [ Ship Clean,
+                                                    Source of Truth ]    Maintainable Code ]</div>
+        <div class="diagram-label">Figure: The YAGNI → KISS → DRY Engineering Filter for LLD Interviews and Production Code</div>
+      </div>
+    </section>
+
+    <!-- Section 4: Bad vs Good Approaches -->
+    <section class="content-section">
+      <h2>4. Bad vs. Good Approach (In Java)</h2>
+      <p>
+        Let's examine concrete violations of each principle and how refactoring fixes them immediately.
+      </p>
+
+      <h3>A. KISS Violation vs. Clean Refactor</h3>
+      <p>
+        <strong>Bad:</strong> Deeply nested conditionals, redundant boolean comparisons, and cryptic bit-tricks or stream gymnastics that force the reader to trace every branch mentally.
+      </p>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Bad (Violates KISS)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">public class</span> <span class="type">ShippingEligibility</span> {
+    <span class="kw">public boolean</span> <span class="fn">isEligibleForFreeShipping</span>(<span class="type">Order</span> order) {
+        <span class="kw">if</span> (order != <span class="kw">null</span>) {
+            <span class="kw">if</span> (!order.<span class="fn">getItems</span>().<span class="fn">isEmpty</span>()) {
+                <span class="kw">if</span> (order.<span class="fn">getCustomer</span>() != <span class="kw">null</span>) {
+                    <span class="kw">if</span> (order.<span class="fn">getCustomer</span>().<span class="fn">isPrimeMember</span>() == <span class="kw">true</span>) {
+                        <span class="kw">return true</span>;
+                    } <span class="kw">else</span> {
+                        <span class="kw">if</span> (order.<span class="fn">getTotalAmount</span>() &gt;= <span class="num">50.0</span>) {
+                            <span class="kw">return true</span>;
+                        } <span class="kw">else</span> {
+                            <span class="kw">return false</span>;
+                        }
+                    }
+                } <span class="kw">else</span> {
+                    <span class="kw">return false</span>;
+                }
+            } <span class="kw">else</span> {
+                <span class="kw">return false</span>;
+            }
+        } <span class="kw">else</span> {
+            <span class="kw">return false</span>;
+        }
+    }
+}</pre>
+      </div>
+
+      <p>
+        <strong>Good:</strong> Use <strong>guard clauses (early returns)</strong> and express the business condition directly. Zero nesting, readable in 3 seconds.
+      </p>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Good (Follows KISS)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">public class</span> <span class="type">ShippingEligibility</span> {
+    <span class="kw">private static final double</span> FREE_SHIPPING_THRESHOLD = <span class="num">50.0</span>;
+
+    <span class="kw">public boolean</span> <span class="fn">isEligibleForFreeShipping</span>(<span class="type">Order</span> order) {
+        <span class="kw">if</span> (order == <span class="kw">null</span> || order.<span class="fn">getItems</span>().<span class="fn">isEmpty</span>() || order.<span class="fn">getCustomer</span>() == <span class="kw">null</span>) {
+            <span class="kw">return false</span>;
+        }
+        <span class="kw">return</span> order.<span class="fn">getCustomer</span>().<span class="fn">isPrimeMember</span>()
+            || order.<span class="fn">getTotalAmount</span>() &gt;= FREE_SHIPPING_THRESHOLD;
+    }
+}</pre>
+      </div>
+
+      <h3>B. YAGNI Violation vs. Clean Refactor</h3>
+      <p>
+        <strong>Bad:</strong> The requirement is simply: <em>"Send an email notification when a user signs up."</em> A candidate builds a speculative generic pipeline with priority queues, plugin registries, retry policies, and template engines for SMS/Push/Slack that weren't asked for.
+      </p>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Bad (Violates YAGNI)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="comment">// Over-engineered for a single "send welcome email" requirement</span>
+<span class="kw">interface</span> <span class="type">NotificationChannelPlugin</span>&lt;<span class="type">T</span> <span class="kw">extends</span> <span class="type">AbstractPayload</span>&gt; {
+    <span class="type">DeliveryReceipt</span> <span class="fn">dispatch</span>(<span class="type">T</span> payload, <span class="type">RetryStrategy</span> retry, <span class="type">ChannelPriority</span> priority);
+}
+<span class="kw">interface</span> <span class="type">RetryStrategy</span> { <span class="kw">long</span> <span class="fn">nextBackoffMs</span>(<span class="kw">int</span> attempt); }
+<span class="kw">enum</span> <span class="type">ChannelPriority</span> { LOW, MEDIUM, HIGH, CRITICAL }
+<span class="kw">class</span> <span class="type">PluginRegistryFactory</span> { <span class="comment">/* 80 lines of dynamic reflection &amp; unused hooks */</span> }</pre>
+      </div>
+
+      <p>
+        <strong>Good:</strong> Define a clean, minimal interface that satisfies today's requirement while keeping the door open if another channel is needed later. No dead abstractions, no speculative enums.
+      </p>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Good (Follows YAGNI)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">public interface</span> <span class="type">NotificationSender</span> {
+    <span class="kw">void</span> <span class="fn">send</span>(<span class="type">String</span> recipientEmail, <span class="type">String</span> subject, <span class="type">String</span> body);
+}
+
+<span class="kw">public class</span> <span class="type">EmailNotificationSender</span> <span class="kw">implements</span> <span class="type">NotificationSender</span> {
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">send</span>(<span class="type">String</span> recipientEmail, <span class="type">String</span> subject, <span class="type">String</span> body) {
+        <span class="type">System</span>.out.<span class="fn">printf</span>(<span class="str">"Sending email to %s | %s%n"</span>, recipientEmail, subject);
+    }
+}</pre>
+      </div>
+
+      <h3>C. DRY Violation vs. Clean Refactor</h3>
+      <p>
+        <strong>Bad:</strong> The same discount and tax calculation logic is copy-pasted across <code>CartController</code>, <code>InvoiceGenerator</code>, and <code>SubscriptionBillingService</code>. When tax changes from 18% to 20%, updating only two files causes mismatched invoices.
+      </p>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Bad (Violates DRY)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">class</span> <span class="type">CartService</span> {
+    <span class="kw">double</span> <span class="fn">calculateCheckoutTotal</span>(<span class="kw">double</span> subtotal, <span class="kw">boolean</span> isVip) {
+        <span class="kw">double</span> discounted = isVip ? subtotal * <span class="num">0.90</span> : subtotal;
+        <span class="kw">return</span> discounted + (discounted * <span class="num">0.18</span>); <span class="comment">// Duplicated rule #1</span>
+    }
+}
+
+<span class="kw">class</span> <span class="type">InvoiceService</span> {
+    <span class="kw">double</span> <span class="fn">computeInvoiceAmount</span>(<span class="kw">double</span> subtotal, <span class="kw">boolean</span> isVip) {
+        <span class="kw">double</span> discounted = isVip ? subtotal * <span class="num">0.90</span> : subtotal;
+        <span class="kw">return</span> discounted + (discounted * <span class="num">0.18</span>); <span class="comment">// Duplicated rule #2</span>
+    }
+}</pre>
+      </div>
+
+      <p>
+        <strong>Good:</strong> Extract a single authoritative <code>PricingCalculator</code> so the discount and tax rules live in exactly one place.
+      </p>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Good (Follows DRY)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">public class</span> <span class="type">PricingCalculator</span> {
+    <span class="kw">private static final double</span> VIP_DISCOUNT_RATE = <span class="num">0.10</span>;
+    <span class="kw">private static final double</span> TAX_RATE = <span class="num">0.18</span>;
+
+    <span class="kw">public double</span> <span class="fn">calculateTotal</span>(<span class="kw">double</span> subtotal, <span class="kw">boolean</span> isVip) {
+        <span class="kw">double</span> discount = isVip ? subtotal * VIP_DISCOUNT_RATE : <span class="num">0.0</span>;
+        <span class="kw">double</span> taxableAmount = subtotal - discount;
+        <span class="kw">return</span> taxableAmount * (<span class="num">1.0</span> + TAX_RATE);
+    }
+}</pre>
+      </div>
+    </section>
+
+    <!-- Section 5: Complete Working Java Example -->
+    <section class="content-section">
+      <h2>5. Complete Interview-Ready Java Example</h2>
+      <p>
+        Imagine an LLD interview prompt: <strong>"Design a clean Order Checkout &amp; Receipt module for an e-commerce store."</strong> Below is a complete, runnable Java program demonstrating <strong>KISS</strong> (flat, readable methods and immutable models), <strong>YAGNI</strong> (only the required pricing and receipt features, no speculative distributed event bus), and <strong>DRY</strong> (centralized validation and money/pricing rules shared by checkout and receipt printing).
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Complete OrderCheckoutDemo.java</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">import</span> java.math.BigDecimal;
+<span class="kw">import</span> java.math.RoundingMode;
+<span class="kw">import</span> java.util.List;
+<span class="kw">import</span> java.util.Objects;
+
+<span class="kw">public class</span> <span class="type">OrderCheckoutDemo</span> {
+
+    <span class="comment">// Simple immutable domain model (KISS)</span>
+    <span class="kw">static final class</span> <span class="type">LineItem</span> {
+        <span class="kw">private final</span> <span class="type">String</span> name;
+        <span class="kw">private final</span> <span class="type">BigDecimal</span> unitPrice;
+        <span class="kw">private final int</span> quantity;
+
+        <span class="type">LineItem</span>(<span class="type">String</span> name, <span class="type">BigDecimal</span> unitPrice, <span class="kw">int</span> quantity) {
+            <span class="comment">// DRY: shared invariant guards</span>
+            <span class="kw">if</span> (name == <span class="kw">null</span> || name.<span class="fn">isBlank</span>()) {
+                <span class="kw">throw new</span> <span class="type">IllegalArgumentException</span>(<span class="str">"Item name cannot be blank"</span>);
+            }
+            <span class="kw">if</span> (unitPrice == <span class="kw">null</span> || unitPrice.<span class="fn">compareTo</span>(<span class="type">BigDecimal</span>.ZERO) &lt; <span class="num">0</span>) {
+                <span class="kw">throw new</span> <span class="type">IllegalArgumentException</span>(<span class="str">"Unit price cannot be negative"</span>);
+            }
+            <span class="kw">if</span> (quantity &lt;= <span class="num">0</span>) {
+                <span class="kw">throw new</span> <span class="type">IllegalArgumentException</span>(<span class="str">"Quantity must be positive"</span>);
+            }
+            <span class="kw">this</span>.name = name;
+            <span class="kw">this</span>.unitPrice = unitPrice;
+            <span class="kw">this</span>.quantity = quantity;
+        }
+
+        <span class="type">BigDecimal</span> <span class="fn">lineTotal</span>() {
+            <span class="kw">return</span> unitPrice.<span class="fn">multiply</span>(<span class="type">BigDecimal</span>.<span class="fn">valueOf</span>(quantity));
+        }
+
+        <span class="type">String</span> <span class="fn">getName</span>() { <span class="kw">return</span> name; }
+        <span class="kw">int</span> <span class="fn">getQuantity</span>() { <span class="kw">return</span> quantity; }
+    }
+
+    <span class="comment">// Single source of truth for all price breakdowns (DRY)</span>
+    <span class="kw">static final class</span> <span class="type">PriceBreakdown</span> {
+        <span class="kw">final</span> <span class="type">BigDecimal</span> subtotal;
+        <span class="kw">final</span> <span class="type">BigDecimal</span> discount;
+        <span class="kw">final</span> <span class="type">BigDecimal</span> tax;
+        <span class="kw">final</span> <span class="type">BigDecimal</span> grandTotal;
+
+        <span class="type">PriceBreakdown</span>(<span class="type">BigDecimal</span> subtotal, <span class="type">BigDecimal</span> discount, <span class="type">BigDecimal</span> tax) {
+            <span class="kw">this</span>.subtotal = <span class="fn">round</span>(subtotal);
+            <span class="kw">this</span>.discount = <span class="fn">round</span>(discount);
+            <span class="kw">this</span>.tax = <span class="fn">round</span>(tax);
+            <span class="kw">this</span>.grandTotal = <span class="fn">round</span>(subtotal.<span class="fn">subtract</span>(discount).<span class="fn">add</span>(tax));
+        }
+
+        <span class="kw">private static</span> <span class="type">BigDecimal</span> <span class="fn">round</span>(<span class="type">BigDecimal</span> value) {
+            <span class="kw">return</span> value.<span class="fn">setScale</span>(<span class="num">2</span>, <span class="type">RoundingMode</span>.HALF_UP);
+        }
+    }
+
+    <span class="comment">// KISS + DRY: Clear pricing calculator without speculative strategy hierarchies (YAGNI)</span>
+    <span class="kw">static final class</span> <span class="type">OrderPricingService</span> {
+        <span class="kw">private static final</span> <span class="type">BigDecimal</span> VIP_DISCOUNT_RATE = <span class="kw">new</span> <span class="type">BigDecimal</span>(<span class="str">"0.10"</span>);
+        <span class="kw">private static final</span> <span class="type">BigDecimal</span> TAX_RATE = <span class="kw">new</span> <span class="type">BigDecimal</span>(<span class="str">"0.18"</span>);
+
+        <span class="type">PriceBreakdown</span> <span class="fn">calculate</span>(<span class="type">List</span>&lt;<span class="type">LineItem</span>&gt; items, <span class="kw">boolean</span> isVipCustomer) {
+            <span class="type">Objects</span>.<span class="fn">requireNonNull</span>(items, <span class="str">"Items list cannot be null"</span>);
+            <span class="kw">if</span> (items.<span class="fn">isEmpty</span>()) {
+                <span class="kw">throw new</span> <span class="type">IllegalArgumentException</span>(<span class="str">"Order must contain at least one item"</span>);
+            }
+
+            <span class="type">BigDecimal</span> subtotal = items.<span class="fn">stream</span>()
+                .<span class="fn">map</span>(<span class="type">LineItem</span>::lineTotal)
+                .<span class="fn">reduce</span>(<span class="type">BigDecimal</span>.ZERO, <span class="type">BigDecimal</span>::add);
+
+            <span class="type">BigDecimal</span> discount = isVipCustomer
+                ? subtotal.<span class="fn">multiply</span>(VIP_DISCOUNT_RATE)
+                : <span class="type">BigDecimal</span>.ZERO;
+
+            <span class="type">BigDecimal</span> taxable = subtotal.<span class="fn">subtract</span>(discount);
+            <span class="type">BigDecimal</span> tax = taxable.<span class="fn">multiply</span>(TAX_RATE);
+
+            <span class="kw">return new</span> <span class="type">PriceBreakdown</span>(subtotal, discount, tax);
+        }
+    }
+
+    <span class="comment">// Reuses PriceBreakdown instead of recalculating totals (DRY)</span>
+    <span class="kw">static final class</span> <span class="type">ReceiptPrinter</span> {
+        <span class="type">String</span> <span class="fn">formatReceipt</span>(<span class="type">List</span>&lt;<span class="type">LineItem</span>&gt; items, <span class="type">PriceBreakdown</span> breakdown) {
+            <span class="type">StringBuilder</span> sb = <span class="kw">new</span> <span class="type">StringBuilder</span>(<span class="str">"=== ORDER RECEIPT ===\n"</span>);
+            <span class="kw">for</span> (<span class="type">LineItem</span> item : items) {
+                sb.<span class="fn">append</span>(<span class="type">String</span>.<span class="fn">format</span>(<span class="str">"%s x%d = $%s%n"</span>,
+                    item.<span class="fn">getName</span>(), item.<span class="fn">getQuantity</span>(), item.<span class="fn">lineTotal</span>()));
+            }
+            sb.<span class="fn">append</span>(<span class="type">String</span>.<span class="fn">format</span>(<span class="str">"Subtotal : $%s%n"</span>, breakdown.subtotal));
+            sb.<span class="fn">append</span>(<span class="type">String</span>.<span class="fn">format</span>(<span class="str">"Discount : -$%s%n"</span>, breakdown.discount));
+            sb.<span class="fn">append</span>(<span class="type">String</span>.<span class="fn">format</span>(<span class="str">"Tax      : $%s%n"</span>, breakdown.tax));
+            sb.<span class="fn">append</span>(<span class="type">String</span>.<span class="fn">format</span>(<span class="str">"TOTAL    : $%s%n"</span>, breakdown.grandTotal));
+            <span class="kw">return</span> sb.<span class="fn">toString</span>();
+        }
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">List</span>&lt;<span class="type">LineItem</span>&gt; cart = <span class="type">List</span>.<span class="fn">of</span>(
+            <span class="kw">new</span> <span class="type">LineItem</span>(<span class="str">"Mechanical Keyboard"</span>, <span class="kw">new</span> <span class="type">BigDecimal</span>(<span class="str">"120.00"</span>), <span class="num">1</span>),
+            <span class="kw">new</span> <span class="type">LineItem</span>(<span class="str">"USB-C Cable"</span>, <span class="kw">new</span> <span class="type">BigDecimal</span>(<span class="str">"15.00"</span>), <span class="num">2</span>)
+        );
+
+        <span class="type">OrderPricingService</span> pricingService = <span class="kw">new</span> <span class="type">OrderPricingService</span>();
+        <span class="type">ReceiptPrinter</span> printer = <span class="kw">new</span> <span class="type">ReceiptPrinter</span>();
+
+        <span class="type">PriceBreakdown</span> breakdown = pricingService.<span class="fn">calculate</span>(cart, <span class="kw">true</span>);
+        <span class="type">System</span>.out.<span class="fn">println</span>(printer.<span class="fn">formatReceipt</span>(cart, breakdown));
+    }
+}</pre>
+      </div>
+    </section>
+
+    <!-- Section 6: Real-World Examples -->
+    <section class="content-section">
+      <h2>6. Practical Real-World Use Cases</h2>
+      <ul>
+        <li>
+          <strong>1. Rate Limiter / Cache Layer in an LLD Interview (YAGNI + KISS):</strong> When asked to design an in-memory cache or URL shortener, start with a clean <code>ConcurrentHashMap</code> and simple eviction policy rather than inventing a custom distributed consensus ring or multi-region replication layer that wasn't asked for. Mention how you <em>could</em> extend it later, then keep the implementation simple.
+        </li>
+        <li>
+          <strong>2. Centralized Input Validation &amp; Error Responses in REST APIs (DRY):</strong> Instead of writing null/email/range checks and JSON error formatting inside 25 separate controllers, use a shared validation layer (or Bean Validation annotations) and a global exception handler (<code>@ControllerAdvice</code> in Spring). Every endpoint gets consistent HTTP status codes and payloads from one place.
+        </li>
+        <li>
+          <strong>3. Payment Gateway Integration (YAGNI vs. Premature Abstraction):</strong> If your startup only integrates Stripe today, don't build a 12-class <code>AbstractPaymentOrchestratorFactory</code> anticipating PayPal, Crypto, and Razorpay with complex routing rules. Use one clean <code>PaymentClient</code> interface (so swapping is easy later) with one straightforward <code>StripePaymentClient</code> implementation.
+        </li>
+        <li>
+          <strong>4. Configuration &amp; Feature Constants (DRY + KISS):</strong> Defining retry counts, timeouts, or API paths in one central config class or environment configuration prevents subtle bugs where a timeout is updated to 5000ms in the HTTP client but left at 2000ms in the circuit breaker.
+        </li>
+      </ul>
+    </section>
+
+    <!-- Section 7: When to Use / When NOT to Use -->
+    <section class="content-section">
+      <h2>7. When to Apply vs. When NOT to Over-Apply</h2>
+
+      <div class="info-box tip">
+        <div class="box-title">✅ When to Apply Strictly</div>
+        <p>
+          Always apply <strong>KISS</strong> to control flow, naming, and class responsibilities; apply <strong>YAGNI</strong> whenever you catch yourself writing code "just in case we need it next quarter"; and apply <strong>DRY</strong> to domain invariants, financial/tax formulas, state machine rules, and security checks.
+        </p>
+      </div>
+
+      <div class="info-box warning">
+        <div class="box-title">⚠️ When NOT to Blindly Apply DRY (Avoid Hasty Abstractions — AHA)</div>
+        <p>
+          <strong>Duplication is far cheaper than the wrong abstraction.</strong> Suppose <code>UserRegistrationValidator</code> and <code>AdminInviteValidator</code> both happen to check <code>email != null &amp;&amp; age &gt;= 18</code> right now. Merging them into a single shared <code>PersonValidator</code> creates accidental coupling: when admin rules change to require <code>age &gt;= 21</code> and corporate domains, you end up adding ugly boolean flags (<code>isAdmin</code>) inside the shared helper. Follow the <strong>Rule of Three</strong> (or Sandi Metz's <em>"prefer duplication over the wrong abstraction"</em>) and only merge code that shares the <strong>same domain reason to change</strong>.
+        </p>
+      </div>
+
+      <div class="info-box important">
+        <div class="box-title">🚨 When YAGNI Does NOT Apply</div>
+        <p>
+          YAGNI is <strong>not</strong> an excuse to skip security, basic error handling, logging, clean interfaces, or hard-to-reverse architectural foundations (such as database primary keys, timezone-aware UTC timestamps, or password hashing). Fixing missing security or broken data schemas retroactively is expensive; skipping speculative <em>features</em> is cheap.
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 8: Common Interview Questions (Flashcards) -->
+    <section class="content-section">
+      <h2>8. Common Interview Questions (Test Yourself)</h2>
+      <p>Click each flashcard below to reveal the interview-ready answer.</p>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q1: Can DRY ever conflict with KISS or SRP? How do you resolve that conflict in an interview?</div>
+          <div class="answer">
+            Yes! Aggressive DRY can violate both KISS and SRP when you force two unrelated modules into a shared, flag-ridden "god helper" just because a few lines of code look similar. Resolve it by distinguishing <strong>coincidental duplication</strong> (looks alike today, changes for different business reasons — keep separate for KISS/SRP) from <strong>knowledge duplication</strong> (same business rule repeated — unify for DRY).
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q2: How do you balance YAGNI with the Open/Closed Principle (OCP) in Low-Level Design?</div>
+          <div class="answer">
+            They complement each other when timed properly. <strong>YAGNI</strong> says: don't build 5 concrete payment strategies or a plugin loader if only credit cards are required today. <strong>OCP</strong> says: wrap the core contract behind a clean abstraction (like a simple <code>PaymentProcessor</code> interface) when variation is an explicit requirement or natural seam, so adding a second implementation later takes minimal effort without rewriting callers.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q3: Does DRY only apply to copy-pasted lines of code?</div>
+          <div class="answer">
+            No. DRY is about <strong>single source of truth for knowledge</strong>. Copy-pasted comments that drift out of sync with code, magic numbers (like <code>0.18</code> tax rate) hardcoded in multiple classes, duplicate SQL/validation schemas, or manual deployment checklists that should be automated scripts are all DRY violations. Conversely, two identical DTO classes for different API versions may be intentional decoupling, not a DRY violation.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 9: Quick Recap -->
+    <div class="recap-box">
+      <h3>🔑 Quick Recap</h3>
+      <ul>
+        <li><strong>KISS (Keep It Simple, Stupid):</strong> Favor clarity, flat control flow (guard clauses), and straightforward designs over clever or over-engineered code.</li>
+        <li><strong>YAGNI (You Aren't Gonna Need It):</strong> Build only what current requirements demand — avoid speculative features, unused hooks, and premature abstractions.</li>
+        <li><strong>DRY (Don't Repeat Yourself):</strong> Every piece of domain knowledge should have a single, unambiguous source of truth to prevent Shotgun Surgery bugs.</li>
+        <li><strong>Know the Nuance:</strong> Don't merge unrelated code just because it looks identical (<em>wrong abstraction is worse than duplication</em>), and never use YAGNI as an excuse to skip security, clean boundaries, or basic data integrity.</li>
+        <li><strong>Interview Edge:</strong> Start with the simplest working design (KISS + YAGNI), eliminate repeated business rules (DRY), and cleanly explain where you would introduce patterns <em>if</em> requirements expand.</li>
+      </ul>
+    </div>
+
+    <!-- Prev / Next Navigation -->
+    <nav class="detail-nav" aria-label="Topic navigation">
+      <a href="dip.html" class="nav-btn prev">
+        <span class="nav-label">← Previous</span>
+        <span class="nav-title">Dependency Inversion</span>
+      </a>
+      <a href="uml.html" class="nav-btn next">
+        <span class="nav-label">Next →</span>
+        <span class="nav-title">UML Relationships</span>
+      </a>
+    </nav>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>LLD Revision Hub — Built from your notes 📚 | Last updated: November 2026</p>
+  </footer>
+
+  <script src="../js/app.js"></script>
+  <script src="../js/audio-player.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>

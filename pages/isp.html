@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interface Segregation Principle (ISP) — LLD Revision Hub</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" type="image/png" href="../icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#e94560">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="LLD Hub">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-content">
+      <a href="../index.html" class="nav-logo">
+        <span class="logo-icon">⚙️</span>
+        <span>LLD Hub</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="../index.html#solid" class="active">SOLID</a></li>
+        <li><a href="../index.html#creational">Creational</a></li>
+        <li><a href="../index.html#structural">Structural</a></li>
+        <li><a href="../index.html#behavioural">Behavioural</a></li>
+        <li><a href="../index.html#uml">UML</a></li>
+      </ul>
+      <button class="mobile-toggle" aria-label="Toggle navigation menu">☰</button>
+    </div>
+  </nav>
+
+  <!-- Main Detail Content -->
+  <main class="detail-page">
+
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../index.html">Home</a>
+      <span class="separator">&gt;</span>
+      <a href="../index.html#solid">SOLID Principles</a>
+      <span class="separator">&gt;</span>
+      <span class="current">Interface Segregation Principle (ISP)</span>
+    </nav>
+
+    <!-- Hero -->
+    <header class="detail-hero">
+      <span class="category-badge solid" style="background: rgba(243, 156, 18, 0.15); color: var(--solid);">SOLID Principles</span>
+      <h1>I — Interface Segregation Principle (ISP)</h1>
+      <p class="subtitle">
+        "Clients should not be forced to depend upon interfaces that they do not use." — Split large, bloated ("fat") interfaces into smaller, client-specific role interfaces so classes only implement the behaviors they genuinely support.
+      </p>
+    </header>
+
+    <!-- Section 1: What & Why -->
+    <section class="content-section">
+      <h2>📌 What is ISP &amp; Why Does It Exist?</h2>
+      <p>
+        The <strong>Interface Segregation Principle (ISP)</strong> is the fourth letter (<strong>"I"</strong>) of the SOLID principles, coined by Robert C. Martin (Uncle Bob) while consulting at Xerox. Xerox had built a new multipurpose printer system whose software relied on a single gigantic <code>Job</code> interface/class used by every task—printing, stapling, faxing, and scanning. Every time a tiny change was made to the stapling logic, every other subsystem (including simple print jobs) had to be recompiled, retested, and redeployed because they all depended on the same massive interface.
+      </p>
+      <p>
+        In essence: <strong>prefer many small, focused, client-specific interfaces over one giant, general-purpose ("fat" or "polluted") interface</strong>. A class should never be forced to implement methods it doesn't need, write empty stub methods, or throw <code>UnsupportedOperationException</code> just to satisfy an overly broad contract.
+      </p>
+
+      <div class="info-box note">
+        <div class="box-title">📝 Core Note</div>
+        <p>
+          <strong>Smaller, more specific interfaces. Don't force a class to implement a method that is not needed.</strong> Think from the <em>client's perspective</em>: what exact capabilities does a consumer actually call? Design your interfaces around those cohesive roles.
+        </p>
+      </div>
+
+      <h3>What Problems Do "Fat" Interfaces Cause?</h3>
+      <ul>
+        <li><strong>Forced Dummy Implementations &amp; Runtime Traps:</strong> Implementing classes are forced to either leave methods empty (silently doing nothing) or throw <code>UnsupportedOperationException</code>, which turns compile-time safety into runtime crashes and often violates the <em>Liskov Substitution Principle (LSP)</em>.</li>
+        <li><strong>Unnecessary Coupling &amp; Ripple Effects:</strong> If Interface <code>A</code> has 10 methods and Client <code>X</code> only calls 1 of them, Client <code>X</code> is still coupled to the other 9 methods. If another client forces a signature change in one of those 9 methods, Client <code>X</code> and all other implementations are impacted.</li>
+        <li><strong>Misleading Contracts:</strong> A caller receiving an object typed as <code>SmartDevice</code> expects all its methods to work. Discovering at runtime that <code>scan()</code> throws an exception breaks developer trust and forces defensive <code>instanceof</code> checks everywhere.</li>
+        <li><strong>Bloated Test Doubles:</strong> Unit testing becomes painful because mocks and fakes must stub out dozens of irrelevant methods that the code under test never even touches.</li>
+      </ul>
+    </section>
+
+    <!-- Section 2: How It Works + Diagram -->
+    <section class="content-section">
+      <h2>⚙️ How ISP Works: Step-by-Step Mechanics</h2>
+      <p>
+        Applying ISP is a systematic refactoring and design process centered on <strong>capabilities (roles)</strong> rather than concrete machine types:
+      </p>
+      <ol>
+        <li><strong>Identify Distinct Client Needs:</strong> Group the methods of a large interface by <em>who calls them</em> and <em>which capabilities belong together</em> (e.g., printing vs. scanning vs. faxing).</li>
+        <li><strong>Split into Cohesive Role Interfaces:</strong> Break the fat interface into smaller, single-capability interfaces (e.g., <code>Printable</code>, <code>Scannable</code>, <code>Faxable</code>).</li>
+        <li><strong>Compose Capabilities in Concrete Classes:</strong> Because Java allows a class to implement <strong>multiple interfaces</strong>, rich classes (like an enterprise all-in-one printer) implement all relevant interfaces, while simple classes (like a basic laser printer) implement only what they support.</li>
+        <li><strong>Program Clients to Minimal Interfaces:</strong> A billing service or document archiver only accepts the exact narrow interface it requires (e.g., <code>Scannable</code>), never a bloated super-interface.</li>
+      </ol>
+
+      <div class="diagram-box">
+        <div class="diagram-content">BEFORE (Fat / Polluted Interface — Violates ISP)
++---------------------------------------------------+
+|            &lt;&lt;interface&gt;&gt; Machine                  |
++---------------------------------------------------+
+| + print(doc)                                      |
+| + scan(doc)                                       |
+| + fax(doc)                                        |
+| + staple(doc)                                     |
++---------------------------------------------------+
+         ^                                ^
+         |                                |
++------------------+             +----------------------+
+| AllInOnePrinter  |             | BasicLaserPrinter    |
++------------------+             +----------------------+
+| + print()  [OK]  |             | + print()   [OK]     |
+| + scan()   [OK]  |             | + scan()    [THROWS!]|
+| + fax()    [OK]  |             | + fax()     [THROWS!]|
+| + staple() [OK]  |             | + staple()  [NO-OP!] |
++------------------+             +----------------------+
+
+===================================================================
+
+AFTER (Segregated Role Interfaces — Follows ISP)
++---------------+   +---------------+   +---------------+
+| &lt;&lt;interface&gt;&gt; |   | &lt;&lt;interface&gt;&gt; |   | &lt;&lt;interface&gt;&gt; |
+|   Printer     |   |   Scanner     |   |     Fax       |
++---------------+   +---------------+   +---------------+
+| + print(doc)  |   | + scan(doc)   |   | + fax(doc)    |
++---------------+   +---------------+   +---------------+
+     ^       ^             ^                   ^
+     |       |_____________|___________________|
+     |                     |
++------------------+   +--------------------------------+
+|BasicLaserPrinter |   |        AllInOnePrinter         |
++------------------+   +--------------------------------+
+| + print(doc)     |   | + print(doc)                   |
++------------------+   | + scan(doc)                    |
+                       | + fax(doc)                     |
+                       +--------------------------------+</div>
+        <div class="diagram-label">Figure: Splitting a bloated Machine interface into cohesive capability interfaces so BasicLaserPrinter is never forced to stub or throw on scan() and fax().</div>
+      </div>
+    </section>
+
+    <!-- Section 3: Bad vs Good Approach -->
+    <section class="content-section">
+      <h2>⚖️ Bad vs. Good Approach</h2>
+      <p>
+        A classic interview scenario is modeling workers or restaurant staff, or modeling smart office devices. Let's look at a <strong>Restaurant / Worker</strong> example first to see the anti-pattern vs. the clean ISP-compliant design.
+      </p>
+
+      <h3>❌ The Bad Way: One Fat Interface for All Workers</h3>
+      <p>
+        Here, a single <code>RestaurantEmployee</code> interface bundles kitchen, service, and billing duties. Every role is forced to implement methods that make zero sense for it.
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="comment">// ❌ VIOLATION: Fat interface forces every employee to implement unrelated duties</span>
+<span class="kw">public interface</span> <span class="type">RestaurantEmployee</span> {
+    <span class="kw">void</span> <span class="fn">washDishes</span>();
+    <span class="kw">void</span> <span class="fn">serveCustomers</span>();
+    <span class="kw">void</span> <span class="fn">cookFood</span>();
+    <span class="kw">void</span> <span class="fn">processBill</span>();
+}
+
+<span class="kw">public class</span> <span class="type">Waiter</span> <span class="kw">implements</span> <span class="type">RestaurantEmployee</span> {
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">serveCustomers</span>() {
+        System.out.<span class="fn">println</span>(<span class="str">"Serving food to the table."</span>);
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">processBill</span>() {
+        System.out.<span class="fn">println</span>(<span class="str">"Collecting payment from customer."</span>);
+    }
+
+    <span class="comment">// Forced to implement methods the Waiter does NOT do!</span>
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">washDishes</span>() {
+        <span class="kw">throw new</span> <span class="type">UnsupportedOperationException</span>(<span class="str">"Waiters don't wash dishes!"</span>);
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">cookFood</span>() {
+        <span class="kw">throw new</span> <span class="type">UnsupportedOperationException</span>(<span class="str">"Waiters don't cook food!"</span>);
+    }
+}</pre>
+      </div>
+
+      <h3>✅ The Good Way: Segregated Role Interfaces</h3>
+      <p>
+        Split <code>RestaurantEmployee</code> into focused role interfaces. Now each staff member implements only the responsibilities they actually perform—and a multi-skilled employee (like a small cafe barista) can cleanly implement multiple interfaces!
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="comment">// ✅ GOOD: Small, cohesive, role-specific interfaces</span>
+<span class="kw">public interface</span> <span class="type">Server</span> {
+    <span class="kw">void</span> <span class="fn">serveCustomers</span>();
+}
+
+<span class="kw">public interface</span> <span class="type">Cashier</span> {
+    <span class="kw">void</span> <span class="fn">processBill</span>();
+}
+
+<span class="kw">public interface</span> <span class="type">Chef</span> {
+    <span class="kw">void</span> <span class="fn">cookFood</span>();
+}
+
+<span class="kw">public interface</span> <span class="type">Dishwasher</span> {
+    <span class="kw">void</span> <span class="fn">washDishes</span>();
+}
+
+<span class="comment">// Waiter only implements what a Waiter actually does</span>
+<span class="kw">public class</span> <span class="type">Waiter</span> <span class="kw">implements</span> <span class="type">Server</span>, <span class="type">Cashier</span> {
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">serveCustomers</span>() {
+        System.out.<span class="fn">println</span>(<span class="str">"Serving food to the table."</span>);
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">processBill</span>() {
+        System.out.<span class="fn">println</span>(<span class="str">"Collecting payment from customer."</span>);
+    }
+}
+
+<span class="comment">// HeadChef only cooks — zero dummy methods, zero exceptions</span>
+<span class="kw">public class</span> <span class="type">HeadChef</span> <span class="kw">implements</span> <span class="type">Chef</span> {
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">cookFood</span>() {
+        System.out.<span class="fn">println</span>(<span class="str">"Preparing gourmet dishes."</span>);
+    }
+}</pre>
+      </div>
+
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Aspect</th>
+            <th>Fat Interface (Violates ISP)</th>
+            <th>Segregated Interfaces (Follows ISP)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Method Relevance</strong></td>
+            <td>Classes inherit irrelevant methods and write stubs or throw exceptions.</td>
+            <td>Every implemented method is meaningful and genuinely supported.</td>
+          </tr>
+          <tr>
+            <td><strong>Compile-Time Safety</strong></td>
+            <td>Passing a <code>Waiter</code> to a kitchen scheduler compiles, then crashes at runtime.</td>
+            <td>Kitchen scheduler only accepts <code>Chef</code>; passing a <code>Waiter</code> fails at compile time.</td>
+          </tr>
+          <tr>
+            <td><strong>Change Blast Radius</strong></td>
+            <td>Adding <code>cleanGrill()</code> breaks <code>Waiter</code>, <code>Cashier</code>, and tests.</td>
+            <td>Adding <code>cleanGrill()</code> to <code>Chef</code> only affects <code>Chef</code> implementations.</td>
+          </tr>
+          <tr>
+            <td><strong>LSP Compliance</strong></td>
+            <td>Frequently violated via <code>UnsupportedOperationException</code>.</td>
+            <td>Naturally preserved—every subtype honors its contract completely.</td>
+          </tr>
+          <tr>
+            <td><strong>Testability</strong></td>
+            <td>Mocks require stubbing unused methods.</td>
+            <td>Tests mock only the 1–2 methods the client actually calls.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Section 4: Complete Interview-Ready Java Example -->
+    <section class="content-section">
+      <h2>💻 Complete Working Java Example: Office Document System</h2>
+      <p>
+        In an LLD interview (e.g., <em>Design an Office Automation / Smart Printer System</em>), interviewers want to see how segregated interfaces work together with <strong>client services</strong> and <strong>capability composition</strong>—including what to do if a client truly needs a combined interface (interface inheritance).
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">import</span> java.util.List;
+
+<span class="comment">// 1. Domain Model</span>
+<span class="kw">class</span> <span class="type">Document</span> {
+    <span class="kw">private final</span> <span class="type">String</span> title;
+    <span class="kw">private final</span> <span class="type">String</span> content;
+
+    <span class="kw">public</span> <span class="fn">Document</span>(<span class="type">String</span> title, <span class="type">String</span> content) {
+        <span class="kw">this</span>.title = title;
+        <span class="kw">this</span>.content = content;
+    }
+
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getTitle</span>() { <span class="kw">return</span> title; }
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getContent</span>() { <span class="kw">return</span> content; }
+}
+
+<span class="comment">// 2. Segregated Role Interfaces (Small &amp; Focused)</span>
+<span class="kw">interface</span> <span class="type">Printer</span> {
+    <span class="kw">void</span> <span class="fn">print</span>(<span class="type">Document</span> doc);
+}
+
+<span class="kw">interface</span> <span class="type">Scanner</span> {
+    <span class="type">Document</span> <span class="fn">scan</span>();
+}
+
+<span class="kw">interface</span> <span class="type">Fax</span> {
+    <span class="kw">void</span> <span class="fn">fax</span>(<span class="type">Document</span> doc, <span class="type">String</span> recipientNumber);
+}
+
+<span class="comment">// Optional: Composite interface ONLY for clients that genuinely require both</span>
+<span class="kw">interface</span> <span class="type">Photocopier</span> <span class="kw">extends</span> <span class="type">Printer</span>, <span class="type">Scanner</span> {
+    <span class="kw">default void</span> <span class="fn">photocopy</span>() {
+        <span class="type">Document</span> scanned = <span class="fn">scan</span>();
+        <span class="fn">print</span>(scanned);
+    }
+}
+
+<span class="comment">// 3. Concrete Devices Implement Only Supported Capabilities</span>
+<span class="kw">class</span> <span class="type">BasicLaserPrinter</span> <span class="kw">implements</span> <span class="type">Printer</span> {
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">print</span>(<span class="type">Document</span> doc) {
+        System.out.<span class="fn">println</span>(<span class="str">"[LaserPrinter] Printing: "</span> + doc.<span class="fn">getTitle</span>());
+    }
+}
+
+<span class="kw">class</span> <span class="type">PortableScanner</span> <span class="kw">implements</span> <span class="type">Scanner</span> {
+    <span class="kw">@Override</span>
+    <span class="kw">public</span> <span class="type">Document</span> <span class="fn">scan</span>() {
+        System.out.<span class="fn">println</span>(<span class="str">"[PortableScanner] Scanning physical page..."</span>);
+        <span class="kw">return new</span> <span class="type">Document</span>(<span class="str">"Scanned_Contract.pdf"</span>, <span class="str">"Signed terms..."</span>);
+    }
+}
+
+<span class="kw">class</span> <span class="type">EnterpriseAllInOne</span> <span class="kw">implements</span> <span class="type">Photocopier</span>, <span class="type">Fax</span> {
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">print</span>(<span class="type">Document</span> doc) {
+        System.out.<span class="fn">println</span>(<span class="str">"[AllInOne] High-speed duplex printing: "</span> + doc.<span class="fn">getTitle</span>());
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public</span> <span class="type">Document</span> <span class="fn">scan</span>() {
+        System.out.<span class="fn">println</span>(<span class="str">"[AllInOne] 600 DPI ADF scanning..."</span>);
+        <span class="kw">return new</span> <span class="type">Document</span>(<span class="str">"Invoice_2026.pdf"</span>, <span class="str">"Amount: $450.00"</span>);
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">fax</span>(<span class="type">Document</span> doc, <span class="type">String</span> recipientNumber) {
+        System.out.<span class="fn">println</span>(<span class="str">"[AllInOne] Faxing "</span> + doc.<span class="fn">getTitle</span>() + <span class="str">" to "</span> + recipientNumber);
+    }
+}
+
+<span class="comment">// 4. Client Services Depend Only on the Narrow Interface They Need</span>
+<span class="kw">class</span> <span class="type">PrintDispatchService</span> {
+    <span class="kw">public void</span> <span class="fn">dispatchBatch</span>(<span class="type">Printer</span> printer, <span class="type">List</span>&lt;<span class="type">Document</span>&gt; docs) {
+        <span class="kw">for</span> (<span class="type">Document</span> doc : docs) {
+            printer.<span class="fn">print</span>(doc); <span class="comment">// Guaranteed to work for ANY Printer!</span>
+        }
+    }
+}
+
+<span class="kw">class</span> <span class="type">DigitalArchiveService</span> {
+    <span class="kw">public void</span> <span class="fn">archivePage</span>(<span class="type">Scanner</span> scanner) {
+        <span class="type">Document</span> doc = scanner.<span class="fn">scan</span>();
+        System.out.<span class="fn">println</span>(<span class="str">"[Archive] Saved to cloud: "</span> + doc.<span class="fn">getTitle</span>());
+    }
+}
+
+<span class="comment">// 5. Demo Runner</span>
+<span class="kw">public class</span> <span class="type">ISPDemo</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">BasicLaserPrinter</span> basicPrinter = <span class="kw">new</span> <span class="type">BasicLaserPrinter</span>();
+        <span class="type">PortableScanner</span> portableScanner = <span class="kw">new</span> <span class="type">PortableScanner</span>();
+        <span class="type">EnterpriseAllInOne</span> hub = <span class="kw">new</span> <span class="type">EnterpriseAllInOne</span>();
+
+        <span class="type">PrintDispatchService</span> printService = <span class="kw">new</span> <span class="type">PrintDispatchService</span>();
+        <span class="type">DigitalArchiveService</span> archiveService = <span class="kw">new</span> <span class="type">DigitalArchiveService</span>();
+
+        <span class="type">Document</span> report = <span class="kw">new</span> <span class="type">Document</span>(<span class="str">"Q4_Report.pdf"</span>, <span class="str">"Revenue up 20%"</span>);
+
+        <span class="comment">// Both BasicLaserPrinter and EnterpriseAllInOne work seamlessly as Printer</span>
+        printService.<span class="fn">dispatchBatch</span>(basicPrinter, List.<span class="fn">of</span>(report));
+        printService.<span class="fn">dispatchBatch</span>(hub, List.<span class="fn">of</span>(report));
+
+        <span class="comment">// Both PortableScanner and EnterpriseAllInOne work seamlessly as Scanner</span>
+        archiveService.<span class="fn">archivePage</span>(portableScanner);
+        archiveService.<span class="fn">archivePage</span>(hub);
+
+        <span class="comment">// Photocopier &amp; Fax capabilities on the AllInOne</span>
+        hub.<span class="fn">photocopy</span>();
+        hub.<span class="fn">fax</span>(report, <span class="str">"+1-555-0199"</span>);
+
+        <span class="comment">// Compile-time safety:</span>
+        <span class="comment">// archiveService.archivePage(basicPrinter); // ❌ Does NOT compile!</span>
+    }
+}</pre>
+      </div>
+
+      <div class="info-box tip">
+        <div class="box-title">💡 Interview Pro Tip: Notice the Compile-Time Guarantee</div>
+        <p>
+          In the example above, calling <code>archiveService.archivePage(basicPrinter)</code> is caught <strong>by the compiler</strong> rather than crashing in production with an <code>UnsupportedOperationException</code>. Mentioning "shifting capability errors from runtime to compile time" is a huge green flag in LLD interviews.
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 5: Real-World Examples -->
+    <section class="content-section">
+      <h2>🌍 Real-World Examples of ISP</h2>
+
+      <h3>1. Java Standard Library</h3>
+      <p>
+        Java itself heavily applies ISP across its core packages. Instead of one giant <code>ObjectCapabilities</code> interface, Java gives you small, orthogonal marker and single-purpose interfaces:
+      </p>
+      <ul>
+        <li><code>Comparable&lt;T&gt;</code> (sorting), <code>Serializable</code> (byte serialization), <code>AutoCloseable</code> (try-with-resources cleanup), and <code>Iterable&lt;T&gt;</code> (for-each loops) are all separate. A class implements only what it needs.</li>
+        <li>In <code>java.io</code>, <code>Closeable</code>, <code>Flushable</code>, and <code>Readable</code> are distinct interfaces—an input stream is <code>Closeable</code> and <code>Readable</code>, without being forced to implement <code>flush()</code>.</li>
+      </ul>
+
+      <h3>2. Payment Gateways &amp; Checkout Systems</h3>
+      <p>
+        Not all payment methods support the same operations. Credit cards support instant payments, refunds, and recurring subscriptions. Cash on Delivery (COD) supports payment collection on delivery, but <strong>cannot</strong> run automated recurring subscriptions or instant online card refunds. Splitting <code>PaymentProcessor</code> into <code>OneTimePayable</code>, <code>Refundable</code>, and <code>SubscriptionBillable</code> prevents COD or gift-card handlers from throwing exceptions on <code>chargeRecurring()</code>.
+      </p>
+
+      <h3>3. Repository / Data Access Layer (CQRS Pattern)</h3>
+      <p>
+        A classic monolithic <code>Repository&lt;T, ID&gt;</code> has <code>findById</code>, <code>findAll</code>, <code>save</code>, <code>update</code>, and <code>deleteById</code>. An analytics dashboard or audit report service only needs to <strong>read</strong> data, yet it receives write/delete permissions if it depends on the full repository. Splitting into <code>ReadRepository&lt;T, ID&gt;</code> and <code>WriteRepository&lt;T, ID&gt;</code> enforces least privilege and keeps read replicas safe.
+      </p>
+
+      <h3>4. Smart Home IoT Ecosystem</h3>
+      <p>
+        If a smart home controller has one <code>SmartDevice</code> interface with <code>turnOn()</code>, <code>setBrightness()</code>, <code>setTemperature()</code>, and <code>lockDoor()</code>, then a <code>SmartBulb</code> has to stub out <code>lockDoor()</code> and <code>setTemperature()</code>. Instead, ISP models capabilities as <code>Switchable</code>, <code>Dimmable</code>, <code>TemperatureAdjustable</code>, and <code>Lockable</code>. A smart ceiling fan might implement <code>Switchable</code> and <code>Dimmable</code> (if it has a light), while a smart thermostat implements <code>Switchable</code> and <code>TemperatureAdjustable</code>.
+      </p>
+    </section>
+
+    <!-- Section 6: ISP vs SRP vs LSP -->
+    <section class="content-section">
+      <h2>🔍 How ISP Relates to SRP, LSP, and Adapter</h2>
+      <p>
+        Interviewers frequently ask how ISP differs from SRP or how it connects to LSP and structural patterns. Keep this comparison crisp:
+      </p>
+
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Principle / Pattern</th>
+            <th>Primary Focus</th>
+            <th>How It Connects to ISP</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>SRP (Single Responsibility)</strong></td>
+            <td>Class/module cohesion — one reason to change (one actor).</td>
+            <td>SRP is about <em>implementation</em> cohesion; ISP is about <em>interface/client</em> cohesion. A class can follow SRP internally yet still implement a fat interface—or follow ISP by exposing multiple small interfaces to different actors.</td>
+          </tr>
+          <tr>
+            <td><strong>LSP (Liskov Substitution)</strong></td>
+            <td>Behavioral substitutability of subtypes.</td>
+            <td>Violating ISP almost always triggers an LSP violation: when a class is forced to implement a method it doesn't support and throws <code>UnsupportedOperationException</code>, it breaks substitution.</td>
+          </tr>
+          <tr>
+            <td><strong>Adapter Pattern</strong></td>
+            <td>Translating an incompatible interface into what a client expects.</td>
+            <td>When you <em>cannot</em> modify a third-party fat interface, wrap it in an Adapter that exposes only the segregated interface your client needs.</td>
+          </tr>
+          <tr>
+            <td><strong>Facade Pattern</strong></td>
+            <td>Providing a simplified unified interface over complex subsystems.</td>
+            <td>A Facade narrows down a complex API for a specific client workflow, aligning with ISP's goal of minimizing unnecessary client dependencies.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Section 7: When to Use / When NOT to Use -->
+    <section class="content-section">
+      <h2>🧭 When to Use vs. When NOT to Over-Segregate</h2>
+
+      <div class="info-box tip">
+        <div class="box-title">✅ When to Apply ISP</div>
+        <p>
+          • You see classes implementing an interface with <strong>empty methods</strong>, <code>return null;</code>, or <code>throw new UnsupportedOperationException()</code>.<br>
+          • Different clients use <strong>disjoint subsets</strong> of a large interface (e.g., Admin clients vs. Guest clients).<br>
+          • Adding a method for one client forces unrelated classes and unit tests to recompile or break.<br>
+          • You are designing plugin architectures, strategy interfaces, or capability-based APIs (e.g., <code>Flyable</code>, <code>Swimmable</code>).
+        </p>
+      </div>
+
+      <div class="info-box warning">
+        <div class="box-title">⚠️ When NOT to Over-Segregate (Anti-Pattern: Interface Explosion)</div>
+        <p>
+          • <strong>Don't create a 1-method interface for every single method blindly!</strong> If <code>UserValidator</code> has <code>validateEmail()</code>, <code>validateAge()</code>, and <code>validateName()</code> that are <em>always</em> used together by the same registration client, splitting them into three interfaces adds boilerplate without reducing coupling.<br>
+          • <strong>High cohesion beats tiny size:</strong> ISP is about <em>client-driven cohesion</em>, not raw method count. An interface with 4–5 tightly coupled methods (like <code>List</code> or <code>Queue</code>) is completely valid if every client uses them as a unit.<br>
+          • <strong>Legacy / External Code:</strong> Don't break public APIs of widely consumed libraries overnight; instead, introduce smaller role interfaces and use the <em>Adapter</em> pattern or interface composition during migration.
+        </p>
+      </div>
+
+      <div class="info-box important">
+        <div class="box-title">🚨 Key Rule of Thumb: Role Interfaces vs. Header Interfaces</div>
+        <p>
+          Avoid <strong>Header Interfaces</strong> (extracting an interface that blindly mirrors every public method of one concrete class). Instead, design <strong>Role Interfaces</strong> driven by what a <em>caller</em> actually needs. Multiple callers with different needs = multiple role interfaces.
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 8: Common Interview Questions (Flashcards) -->
+    <section class="content-section">
+      <h2>🎯 Common Interview Questions (Click to Reveal)</h2>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q1: What is the difference between SRP and ISP? Aren't both about splitting things up?</div>
+          <div class="answer">
+            <strong>SRP</strong> focuses on the <em>internal design of a class/module</em> ("one reason to change / one actor"), whereas <strong>ISP</strong> focuses on the <em>client-facing contract (interfaces)</em> ("don't force clients or implementers to depend on methods they don't use"). For example, a single cohesive <code>AccountService</code> might satisfy SRP, or conversely, a large class could implement three separate role interfaces (<code>Readable</code>, <code>Writable</code>, <code>Auditable</code>) so each client only sees the slice it needs.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q2: How does violating ISP often lead to violating LSP (Liskov Substitution Principle)?</div>
+          <div class="answer">
+            When a fat interface forces a class to implement an unsupported method (e.g., <code>BasicPrinter.fax()</code> or <code>ReadOnlyList.add()</code>), the developer usually throws <code>UnsupportedOperationException</code>. Now, if client code receives a reference typed as that interface and calls <code>fax()</code> or <code>add()</code>, substituting that concrete class breaks the program—violating LSP. Segregating the interface removes the unsupported method from that class's contract altogether.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q3: You're integrating a third-party library with a bloated 20-method interface that you can't edit. How do you uphold ISP in your codebase?</div>
+          <div class="answer">
+            Use the <strong>Adapter Pattern</strong> (or a thin Facade). Define a small, clean, domain-specific interface in your own codebase (e.g., <code>PaymentGateway</code> with just <code>charge()</code>), and create an Adapter class that implements your small interface by delegating to the bloated third-party object. Your business logic stays completely decoupled from the 19 unused third-party methods.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q4: Can an interface have multiple methods and still follow ISP?</div>
+          <div class="answer">
+            <strong>Yes!</strong> ISP does <em>not</em> mean "one method per interface." It means all methods in an interface should be cohesive and genuinely needed by the clients of that interface. For example, a <code>Stack&lt;T&gt;</code> interface with <code>push()</code>, <code>pop()</code>, and <code>peek()</code> follows ISP because stack clients naturally need all three operations together.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 9: Quick Recap -->
+    <section class="content-section">
+      <div class="recap-box">
+        <h3>🔑 Quick Recap — Interface Segregation Principle</h3>
+        <ul>
+          <li><strong>Definition:</strong> Clients should not be forced to depend on interfaces they do not use; classes should not be forced to implement methods they do not need.</li>
+          <li><strong>Smell to Spot:</strong> Empty method bodies, <code>return null</code> stubs, or <code>throw new UnsupportedOperationException()</code> in interface implementations.</li>
+          <li><strong>Solution:</strong> Split fat, general-purpose interfaces into small, cohesive <strong>role interfaces</strong> (e.g., <code>Printer</code>, <code>Scanner</code>, <code>Fax</code>).</li>
+          <li><strong>Composition Power:</strong> Rich classes can implement multiple small interfaces (or extend combined interfaces where appropriate), while simple classes implement only what they support.</li>
+          <li><strong>Balance:</strong> Avoid over-fragmenting cohesive methods that are always used together; design interfaces from the <em>client's perspective</em>.</li>
+          <li><strong>Synergy:</strong> Following ISP prevents LSP violations, reduces coupling, shrinks test mocks, and turns runtime errors into compile-time guarantees.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Prev / Next Navigation -->
+    <nav class="detail-nav" aria-label="Topic navigation">
+      <a href="lsp.html" class="nav-btn prev">
+        <span class="nav-label">← Previous</span>
+        <span class="nav-title">Liskov Substitution Principle (LSP)</span>
+      </a>
+      <a href="dip.html" class="nav-btn next">
+        <span class="nav-label">Next →</span>
+        <span class="nav-title">Dependency Inversion Principle (DIP)</span>
+      </a>
+    </nav>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>LLD Revision Hub — Built from your notes 📚 | Last updated: November 2026</p>
+  </footer>
+
+  <script src="../js/app.js"></script>
+  <script src="../js/audio-player.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>

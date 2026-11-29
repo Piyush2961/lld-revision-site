@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Factory Design Pattern — LLD Revision Hub</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" type="image/png" href="../icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#e94560">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="LLD Hub">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-content">
+      <a href="../index.html" class="nav-logo">
+        <span class="logo-icon">⚙️</span>
+        <span>LLD Hub</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="../index.html#solid">SOLID</a></li>
+        <li><a href="../index.html#creational" class="active">Creational</a></li>
+        <li><a href="../index.html#behavioural">Behavioural</a></li>
+        <li><a href="../index.html#structural">Structural</a></li>
+        <li><a href="../index.html#uml">UML</a></li>
+      </ul>
+      <button class="mobile-toggle">☰</button>
+    </div>
+  </nav>
+
+  <!-- Main Detail Content -->
+  <div class="detail-page">
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+      <a href="../index.html">Home</a>
+      <span class="separator">&gt;</span>
+      <a href="../index.html#creational">Creational Design Patterns</a>
+      <span class="separator">&gt;</span>
+      <span class="current">Factory Design Pattern</span>
+    </div>
+
+    <!-- Detail Hero -->
+    <div class="detail-hero">
+      <span class="category-badge" style="background: rgba(233, 69, 96, 0.15); color: var(--creational);">Creational Design Pattern • VVIP</span>
+      <h1>Factory Design Pattern</h1>
+      <p class="subtitle">
+        Encapsulate object creation and decouple client code from concrete classes. Master all three flavours asked in LLD interviews:
+        <strong>Simple Factory</strong>, <strong>Factory Method</strong>, and <strong>Abstract Factory</strong>.
+      </p>
+    </div>
+
+    <!-- Section 1: What & Why -->
+    <div class="content-section">
+      <h2>🎯 1. What &amp; Why — The Core Problem</h2>
+      <p>
+        In object-oriented programming, the <code>new</code> keyword is a form of <strong>hardcoding</strong>. Whenever a client class directly writes
+        <code>new EmailNotification()</code> or <code>new MySQLConnection()</code>, it becomes tightly coupled to that exact concrete class, its constructor signature, and its initialization steps.
+      </p>
+      <p>
+        The <strong>Factory Design Pattern</strong> solves this by moving object creation logic out of business logic and into a dedicated factory component.
+        The client simply asks for an object via an interface or abstract type, without knowing—or caring—<em>which</em> concrete class is instantiated or <em>how</em> it is wired up.
+      </p>
+
+      <div class="info-box important">
+        <div class="box-title">🔥 Why This Is [VVIP] for Interviews</div>
+        <p>
+          In almost every machine-coding or LLD round (Parking Lot, Notification Service, Payment Gateway, Ride Booking, Logger), you will have multiple implementations of an interface. Using a Factory demonstrates mastery of <strong>Single Responsibility (SRP)</strong>, <strong>Open/Closed (OCP)</strong>, and <strong>Dependency Inversion (DIP)</strong> right from minute one.
+        </p>
+      </div>
+
+      <h3>The Three Flavours of Factory</h3>
+      <p>Interviewers often say "use a Factory pattern," expecting you to pick the right level of abstraction among these three:</p>
+      <ul>
+        <li>
+          <strong>1. Simple Factory (Design Idiom):</strong> A single helper class/method that encapsulates the <code>if-else</code> or <code>switch</code> creation logic for similar objects, hiding construction complexity from the client. <em>(Not an official GoF pattern, but heavily used in practice.)</em>
+        </li>
+        <li>
+          <strong>2. Factory Method (GoF Pattern):</strong> Defines an interface/abstract method for creating an object, but <strong>delegates the actual instantiation to subclasses</strong>. Adding a new product requires adding a new subclass rather than modifying existing factory code.
+        </li>
+        <li>
+          <strong>3. Abstract Factory (GoF Pattern):</strong> A <strong>"Factory of Factories"</strong> that produces entire <strong>families of related or dependent objects</strong> (e.g., Windows Button + Windows Checkbox, or Stripe Payment + Stripe Refund) without specifying their concrete classes.
+        </li>
+      </ul>
+    </div>
+
+    <!-- Section 2: How It Works + Diagrams -->
+    <div class="content-section">
+      <h2>⚙️ 2. How It Works — Step-by-Step Mechanics</h2>
+
+      <h3>A. Simple Factory (Centralized Creation)</h3>
+      <ol>
+        <li>Define a common <strong>Product interface</strong> (e.g., <code>Notification</code>).</li>
+        <li>Create multiple <strong>Concrete Products</strong> (<code>EmailNotification</code>, <code>SMSNotification</code>, <code>PushNotification</code>).</li>
+        <li>Create a <strong>Factory class</strong> with a static (or instance) method <code>createNotification(type)</code> that decides which concrete class to instantiate and returns the interface type.</li>
+        <li>The <strong>Client</strong> calls the factory method and interacts solely with the <code>Notification</code> interface.</li>
+      </ol>
+
+      <div class="diagram-box">
+        <div class="diagram-content" style="display: inline-block; text-align: left; max-width: 100%; overflow-x: auto;">
++----------------+       asks for type       +------------------------+
+|     Client     | ------------------------&gt; |   NotificationFactory  |
+|                |                           +------------------------+
+| uses interface | &lt;------------------------ | + create(type):        |
++----------------+    returns Notification   |     Notification       |
+        |                                    +------------------------+
+        | depends on                                      |
+        v                                                 | instantiates
++--------------------+                                    v
+|  &lt;&lt;interface&gt;&gt;     | &lt;----------------------------------+
+|   Notification     |
++--------------------+
+| + send(msg)        |
++--------------------+
+         ^
+         | implements
+   +-----+------------------+-------------------+
+   |                        |                   |
++------------------+ +----------------+ +------------------+
+| EmailNotification| | SMSNotification| | PushNotification |
++------------------+ +----------------+ +------------------+</div>
+        <div class="diagram-label">Figure 1: Simple Factory — Encapsulates creation logic in one place and hides concrete classes from the client.</div>
+      </div>
+
+      <h3>B. Factory Method (Subclass Delegation)</h3>
+      <ol>
+        <li>Define a <strong>Product interface</strong> and its concrete implementations.</li>
+        <li>Create an abstract <strong>Creator</strong> class containing an abstract <strong>factory method</strong> (<code>createNotification()</code>) and core business logic (<code>notifyUser()</code>) that uses the product interface.</li>
+        <li>Create <strong>Concrete Creators</strong> (<code>EmailCreator</code>, <code>SMSCreator</code>) that override <code>createNotification()</code> to return a specific concrete product.</li>
+        <li>At runtime, the client picks a creator subclass and calls <code>notifyUser()</code>; polymorphism ensures the right product is built without modifying the base creator.</li>
+      </ol>
+
+      <div class="diagram-box">
+        <div class="diagram-content" style="display: inline-block; text-align: left; max-width: 100%; overflow-x: auto;">
++-------------------------------+         creates        +--------------------+
+|   &lt;&lt;abstract&gt;&gt;                | --------------------&gt;  |   &lt;&lt;interface&gt;&gt;    |
+|   NotificationCreator         |                        |   Notification     |
++-------------------------------+                        +--------------------+
+| + notifyUser(msg) {           |                        | + send(msg)        |
+|     n = createNotification(); |                        +--------------------+
+|     n.send(msg);              |                                 ^
+|   }                           |                                 |
+| # createNotification()*       |  &lt;-- Factory Method             |
++-------------------------------+                                 |
+         ^                                                        |
+         | extends                                                |
+   +-----+------------------------+                               |
+   |                              |                               |
++---------------------+  +---------------------+                  |
+|    EmailCreator     |  |     SMSCreator      |                  |
++---------------------+  +---------------------+                  |
+| # createNotification|  | # createNotification|                  |
+|   return new Email()|  |   return new SMS()  |                  |
++---------------------+  +---------------------+                  |
+          |                        |                              |
+          +----&gt; instantiates -----+----&gt; [EmailNotification / SMSNotification]</div>
+        <div class="diagram-label">Figure 2: Factory Method — Delegates object creation to subclasses while keeping business logic in the base Creator.</div>
+      </div>
+
+      <h3>C. Abstract Factory (Factory of Factories)</h3>
+      <ol>
+        <li>Identify distinct <strong>product types</strong> in a family (e.g., <code>Button</code> and <code>Checkbox</code>) and create an interface for each.</li>
+        <li>Implement concrete variants for each <strong>family</strong> (e.g., <code>WinButton</code> + <code>WinCheckbox</code> for Windows; <code>MacButton</code> + <code>MacCheckbox</code> for macOS).</li>
+        <li>Define an <strong>Abstract Factory interface</strong> (<code>GUIFactory</code>) declaring a creation method for every product in the family (<code>createButton()</code>, <code>createCheckbox()</code>).</li>
+        <li>Implement one <strong>Concrete Factory per family</strong> (<code>WinFactory</code>, <code>MacFactory</code>) guaranteeing that products created together always match.</li>
+      </ol>
+
+      <div class="diagram-box">
+        <div class="diagram-content" style="display: inline-block; text-align: left; max-width: 100%; overflow-x: auto;">
+                    +-----------------------------------+
+                    |         &lt;&lt;interface&gt;&gt;             |
+                    |           GUIFactory              |
+                    +-----------------------------------+
+                    | + createButton(): Button          |
+                    | + createCheckbox(): Checkbox      |
+                    +-----------------------------------+
+                                      ^
+                        +-------------+-------------+
+                        |                           |
+            +-----------------------+   +-----------------------+
+            |      WinFactory       |   |      MacFactory       |
+            +-----------------------+   +-----------------------+
+            | + createButton()      |   | + createButton()      |
+            | + createCheckbox()    |   | + createCheckbox()    |
+            +-----------------------+   +-----------------------+
+               |                 |         |                 |
+      creates  v                 v         v                 v  creates
+        +-----------+   +-------------+  +-----------+   +-------------+
+        | WinButton |   | WinCheckbox |  | MacButton |   | MacCheckbox |
+        +-----------+   +-------------+  +-----------+   +-------------+
+              ^                 ^              ^                 ^
+              |                 |              |                 |
+              +--------+--------+              +--------+--------+
+                       |                                |
+           implements  |                    implements  |
+               &lt;&lt;Button&gt;&gt;                       &lt;&lt;Checkbox&gt;&gt;</div>
+        <div class="diagram-label">Figure 3: Abstract Factory — Produces families of compatible products without exposing concrete classes.</div>
+      </div>
+    </div>
+
+    <!-- Section 3: Bad vs Good Approach -->
+    <div class="content-section">
+      <h2>⚖️ 3. Bad vs Good Approach</h2>
+      <p>
+        Suppose you are building an e-commerce checkout service that sends order confirmations via Email, SMS, or WhatsApp. Look at what happens when object creation is mixed into business logic.
+      </p>
+
+      <h3>❌ The Bad Way — Tight Coupling &amp; Scattered <code>if-else</code></h3>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Anti-Pattern</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">public class</span> <span class="type">OrderService</span> {
+    <span class="kw">public void</span> <span class="fn">placeOrder</span>(<span class="type">String</span> channel, <span class="type">String</span> message) {
+        <span class="comment">// Problem 1: OrderService must know every concrete class &amp; its setup details</span>
+        <span class="comment">// Problem 2: Violates OCP — adding PushNotification forces editing OrderService</span>
+        <span class="comment">// Problem 3: Duplicated across PaymentService, AuthService, RefundService!</span>
+        <span class="kw">if</span> (<span class="str">"EMAIL"</span>.<span class="fn">equalsIgnoreCase</span>(channel)) {
+            <span class="type">EmailNotification</span> email = <span class="kw">new</span> <span class="type">EmailNotification</span>(<span class="str">"smtp.company.com"</span>, <span class="num">587</span>);
+            email.<span class="fn">send</span>(message);
+        } <span class="kw">else if</span> (<span class="str">"SMS"</span>.<span class="fn">equalsIgnoreCase</span>(channel)) {
+            <span class="type">SMSNotification</span> sms = <span class="kw">new</span> <span class="type">SMSNotification</span>(<span class="str">"TWILIO_API_KEY"</span>);
+            sms.<span class="fn">send</span>(message);
+        } <span class="kw">else if</span> (<span class="str">"PUSH"</span>.<span class="fn">equalsIgnoreCase</span>(channel)) {
+            <span class="type">PushNotification</span> push = <span class="kw">new</span> <span class="type">PushNotification</span>(<span class="str">"FIREBASE_TOKEN"</span>);
+            push.<span class="fn">send</span>(message);
+        } <span class="kw">else</span> {
+            <span class="kw">throw new</span> <span class="type">IllegalArgumentException</span>(<span class="str">"Unknown channel: "</span> + channel);
+        }
+    }
+}</pre>
+      </div>
+
+      <h3>✅ The Good Way — Clean Abstraction via Factory</h3>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Clean Design</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">public class</span> <span class="type">OrderService</span> {
+    <span class="kw">private final</span> <span class="type">NotificationFactory</span> factory;
+
+    <span class="kw">public</span> <span class="fn">OrderService</span>(<span class="type">NotificationFactory</span> factory) {
+        <span class="kw">this</span>.factory = factory;
+    }
+
+    <span class="kw">public void</span> <span class="fn">placeOrder</span>(<span class="type">NotificationType</span> type, <span class="type">String</span> message) {
+        <span class="comment">// OrderService depends ONLY on the Notification abstraction!</span>
+        <span class="type">Notification</span> notification = factory.<span class="fn">createNotification</span>(type);
+        notification.<span class="fn">send</span>(message);
+    }
+}</pre>
+      </div>
+
+      <div class="info-box tip">
+        <div class="box-title">💡 Why the Good Way Wins</div>
+        <p>
+          <strong>SRP:</strong> <code>OrderService</code> handles orders; the factory handles instantiation and config wiring.<br>
+          <strong>DIP:</strong> High-level <code>OrderService</code> depends on the <code>Notification</code> interface, not concrete Twilio/SMTP classes.<br>
+          <strong>Testability:</strong> You can inject a mock factory in unit tests without hitting real email or SMS providers.
+        </p>
+      </div>
+    </div>
+
+    <!-- Section 4: Complete Java Implementations -->
+    <div class="content-section">
+      <h2>💻 4. Complete Working Java Examples</h2>
+      <p>
+        Below are complete, interview-ready Java implementations for all three variants—starting from Simple Factory, evolving to Factory Method, and scaling up to Abstract Factory.
+      </p>
+
+      <h3>Part A: Simple Factory (Notification System + Enum Type Safety)</h3>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Simple Factory</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="comment">// 1. Product Interface</span>
+<span class="kw">public interface</span> <span class="type">Notification</span> {
+    <span class="kw">void</span> <span class="fn">send</span>(<span class="type">String</span> message);
+}
+
+<span class="comment">// 2. Concrete Products</span>
+<span class="kw">public class</span> <span class="type">EmailNotification</span> <span class="kw">implements</span> <span class="type">Notification</span> {
+    <span class="kw">private final</span> <span class="type">String</span> smtpHost;
+
+    <span class="kw">public</span> <span class="fn">EmailNotification</span>(<span class="type">String</span> smtpHost) {
+        <span class="kw">this</span>.smtpHost = smtpHost;
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">send</span>(<span class="type">String</span> message) {
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"[EMAIL via "</span> + smtpHost + <span class="str">"]: "</span> + message);
+    }
+}
+
+<span class="kw">public class</span> <span class="type">SMSNotification</span> <span class="kw">implements</span> <span class="type">Notification</span> {
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">send</span>(<span class="type">String</span> message) {
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"[SMS]: "</span> + message);
+    }
+}
+
+<span class="kw">public class</span> <span class="type">PushNotification</span> <span class="kw">implements</span> <span class="type">Notification</span> {
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">send</span>(<span class="type">String</span> message) {
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"[PUSH]: "</span> + message);
+    }
+}
+
+<span class="comment">// 3. Type Enum (safer than magic Strings!)</span>
+<span class="kw">public enum</span> <span class="type">NotificationType</span> {
+    EMAIL, SMS, PUSH
+}
+
+<span class="comment">// 4. Simple Factory</span>
+<span class="kw">public class</span> <span class="type">NotificationFactory</span> {
+    <span class="kw">public static</span> <span class="type">Notification</span> <span class="fn">createNotification</span>(<span class="type">NotificationType</span> type) {
+        <span class="kw">if</span> (type == <span class="kw">null</span>) {
+            <span class="kw">throw new</span> <span class="type">IllegalArgumentException</span>(<span class="str">"Notification type cannot be null"</span>);
+        }
+        <span class="kw">return switch</span> (type) {
+            <span class="kw">case</span> EMAIL -&gt; <span class="kw">new</span> <span class="type">EmailNotification</span>(<span class="str">"smtp.mailserver.com"</span>);
+            <span class="kw">case</span> SMS   -&gt; <span class="kw">new</span> <span class="type">SMSNotification</span>();
+            <span class="kw">case</span> PUSH  -&gt; <span class="kw">new</span> <span class="type">PushNotification</span>();
+        };
+    }
+}
+
+<span class="comment">// 5. Client Code</span>
+<span class="kw">public class</span> <span class="type">SimpleFactoryDemo</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">Notification</span> email = <span class="type">NotificationFactory</span>.<span class="fn">createNotification</span>(<span class="type">NotificationType</span>.EMAIL);
+        email.<span class="fn">send</span>(<span class="str">"Your order #1042 has shipped!"</span>);
+
+        <span class="type">Notification</span> sms = <span class="type">NotificationFactory</span>.<span class="fn">createNotification</span>(<span class="type">NotificationType</span>.SMS);
+        sms.<span class="fn">send</span>(<span class="str">"OTP is 482910"</span>);
+    }
+}</pre>
+      </div>
+
+      <div class="info-box note">
+        <div class="box-title">📝 Interview Bonus: Eliminating <code>switch</code> with a Registry Map</div>
+        <p>
+          In Simple Factory, adding a new product still requires editing the <code>switch</code> statement. You can make even a Simple Factory OCP-compliant by storing <code>Map&lt;NotificationType, Supplier&lt;Notification&gt;&gt;</code> and registering new creators dynamically!
+        </p>
+      </div>
+
+      <h3>Part B: Factory Method (Delegating Creation to Subclasses)</h3>
+      <p>
+        Notice the limitation of Simple Factory: if you have 15 notification channels or third-party plugins, the central <code>switch</code> becomes a bottleneck. With <strong>Factory Method</strong>, each subclass owns the creation of its own product while sharing the orchestration logic in the base class.
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Factory Method Pattern</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="comment">// 1. Product Interface &amp; Implementations (same Notification interface as above)</span>
+<span class="kw">public class</span> <span class="type">WhatsAppNotification</span> <span class="kw">implements</span> <span class="type">Notification</span> {
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">send</span>(<span class="type">String</span> message) {
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"[WHATSAPP]: "</span> + message);
+    }
+}
+
+<span class="comment">// 2. Abstract Creator</span>
+<span class="kw">public abstract class</span> <span class="type">NotificationCreator</span> {
+
+    <span class="comment">// The Factory Method — subclasses decide WHAT to instantiate</span>
+    <span class="kw">protected abstract</span> <span class="type">Notification</span> <span class="fn">createNotification</span>();
+
+    <span class="comment">// Core business logic using the product (Template-style orchestration)</span>
+    <span class="kw">public void</span> <span class="fn">notifyUser</span>(<span class="type">String</span> userId, <span class="type">String</span> message) {
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"Preparing notification for user: "</span> + userId);
+        <span class="type">Notification</span> notification = <span class="fn">createNotification</span>();
+        notification.<span class="fn">send</span>(message);
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"Audit log recorded for user: "</span> + userId);
+    }
+}
+
+<span class="comment">// 3. Concrete Creators (Adding a new channel = adding a new class, zero edits to existing code!)</span>
+<span class="kw">public class</span> <span class="type">EmailNotificationCreator</span> <span class="kw">extends</span> <span class="type">NotificationCreator</span> {
+    <span class="kw">@Override</span>
+    <span class="kw">protected</span> <span class="type">Notification</span> <span class="fn">createNotification</span>() {
+        <span class="kw">return new</span> <span class="type">EmailNotification</span>(<span class="str">"smtp.enterprise.com"</span>);
+    }
+}
+
+<span class="kw">public class</span> <span class="type">WhatsAppNotificationCreator</span> <span class="kw">extends</span> <span class="type">NotificationCreator</span> {
+    <span class="kw">@Override</span>
+    <span class="kw">protected</span> <span class="type">Notification</span> <span class="fn">createNotification</span>() {
+        <span class="kw">return new</span> <span class="type">WhatsAppNotification</span>();
+    }
+}
+
+<span class="comment">// 4. Client Code</span>
+<span class="kw">public class</span> <span class="type">FactoryMethodDemo</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">NotificationCreator</span> creator = <span class="fn">resolveCreator</span>(<span class="str">"WHATSAPP"</span>);
+        creator.<span class="fn">notifyUser</span>(<span class="str">"usr_99"</span>, <span class="str">"Your flight departs at 18:30."</span>);
+    }
+
+    <span class="kw">private static</span> <span class="type">NotificationCreator</span> <span class="fn">resolveCreator</span>(<span class="type">String</span> preference) {
+        <span class="kw">return</span> <span class="str">"WHATSAPP"</span>.<span class="fn">equalsIgnoreCase</span>(preference)
+            ? <span class="kw">new</span> <span class="type">WhatsAppNotificationCreator</span>()
+            : <span class="kw">new</span> <span class="type">EmailNotificationCreator</span>();
+    }
+}</pre>
+      </div>
+
+      <h3>Part C: Abstract Factory (Family of Related Products)</h3>
+      <p>
+        When your system must create <strong>multiple related objects that belong together</strong> (a "product family"), mixing products from different families causes bugs—e.g., rendering a Windows button next to a macOS checkbox, or charging with Stripe while issuing a Razorpay refund!
+        <strong>Abstract Factory</strong> enforces family consistency at compile time.
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Abstract Factory Pattern</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="comment">// 1. Abstract Product Interfaces (Product Family: Button + Checkbox)</span>
+<span class="kw">public interface</span> <span class="type">Button</span> {
+    <span class="kw">void</span> <span class="fn">render</span>();
+    <span class="kw">void</span> <span class="fn">onClick</span>();
+}
+
+<span class="kw">public interface</span> <span class="type">Checkbox</span> {
+    <span class="kw">void</span> <span class="fn">render</span>();
+    <span class="kw">void</span> <span class="fn">toggle</span>();
+}
+
+<span class="comment">// 2. Concrete Products — Windows Family</span>
+<span class="kw">public class</span> <span class="type">WinButton</span> <span class="kw">implements</span> <span class="type">Button</span> {
+    <span class="kw">@Override public void</span> <span class="fn">render</span>()  { <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"Rendering Windows-style Button"</span>); }
+    <span class="kw">@Override public void</span> <span class="fn">onClick</span>() { <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"Windows Button clicked"</span>); }
+}
+
+<span class="kw">public class</span> <span class="type">WinCheckbox</span> <span class="kw">implements</span> <span class="type">Checkbox</span> {
+    <span class="kw">@Override public void</span> <span class="fn">render</span>() { <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"Rendering Windows-style Checkbox"</span>); }
+    <span class="kw">@Override public void</span> <span class="fn">toggle</span>() { <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"Windows Checkbox toggled"</span>); }
+}
+
+<span class="comment">// 3. Concrete Products — macOS Family</span>
+<span class="kw">public class</span> <span class="type">MacButton</span> <span class="kw">implements</span> <span class="type">Button</span> {
+    <span class="kw">@Override public void</span> <span class="fn">render</span>()  { <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"Rendering macOS-style Button"</span>); }
+    <span class="kw">@Override public void</span> <span class="fn">onClick</span>() { <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"macOS Button clicked"</span>); }
+}
+
+<span class="kw">public class</span> <span class="type">MacCheckbox</span> <span class="kw">implements</span> <span class="type">Checkbox</span> {
+    <span class="kw">@Override public void</span> <span class="fn">render</span>() { <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"Rendering macOS-style Checkbox"</span>); }
+    <span class="kw">@Override public void</span> <span class="fn">toggle</span>() { <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"macOS Checkbox toggled"</span>); }
+}
+
+<span class="comment">// 4. Abstract Factory ("Factory of Factories")</span>
+<span class="kw">public interface</span> <span class="type">GUIFactory</span> {
+    <span class="type">Button</span> <span class="fn">createButton</span>();
+    <span class="type">Checkbox</span> <span class="fn">createCheckbox</span>();
+}
+
+<span class="comment">// 5. Concrete Factories (one per product family)</span>
+<span class="kw">public class</span> <span class="type">WinFactory</span> <span class="kw">implements</span> <span class="type">GUIFactory</span> {
+    <span class="kw">@Override public</span> <span class="type">Button</span> <span class="fn">createButton</span>()     { <span class="kw">return new</span> <span class="type">WinButton</span>(); }
+    <span class="kw">@Override public</span> <span class="type">Checkbox</span> <span class="fn">createCheckbox</span>() { <span class="kw">return new</span> <span class="type">WinCheckbox</span>(); }
+}
+
+<span class="kw">public class</span> <span class="type">MacFactory</span> <span class="kw">implements</span> <span class="type">GUIFactory</span> {
+    <span class="kw">@Override public</span> <span class="type">Button</span> <span class="fn">createButton</span>()     { <span class="kw">return new</span> <span class="type">MacButton</span>(); }
+    <span class="kw">@Override public</span> <span class="type">Checkbox</span> <span class="fn">createCheckbox</span>() { <span class="kw">return new</span> <span class="type">MacCheckbox</span>(); }
+}
+
+<span class="comment">// 6. Application / Client (works identically regardless of OS!)</span>
+<span class="kw">public class</span> <span class="type">Application</span> {
+    <span class="kw">private final</span> <span class="type">Button</span> button;
+    <span class="kw">private final</span> <span class="type">Checkbox</span> checkbox;
+
+    <span class="kw">public</span> <span class="fn">Application</span>(<span class="type">GUIFactory</span> factory) {
+        <span class="kw">this</span>.button = factory.<span class="fn">createButton</span>();
+        <span class="kw">this</span>.checkbox = factory.<span class="fn">createCheckbox</span>();
+    }
+
+    <span class="kw">public void</span> <span class="fn">renderUI</span>() {
+        button.<span class="fn">render</span>();
+        checkbox.<span class="fn">render</span>();
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">String</span> os = <span class="type">System</span>.<span class="fn">getProperty</span>(<span class="str">"os.name"</span>).<span class="fn">toLowerCase</span>();
+        <span class="type">GUIFactory</span> factory = os.<span class="fn">contains</span>(<span class="str">"mac"</span>) ? <span class="kw">new</span> <span class="type">MacFactory</span>() : <span class="kw">new</span> <span class="type">WinFactory</span>();
+
+        <span class="type">Application</span> app = <span class="kw">new</span> <span class="type">Application</span>(factory);
+        app.<span class="fn">renderUI</span>();
+    }
+}</pre>
+      </div>
+    </div>
+
+    <!-- Section 5: Comparison Table -->
+    <div class="content-section">
+      <h2>📊 5. Simple Factory vs Factory Method vs Abstract Factory</h2>
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Dimension</th>
+            <th>Simple Factory</th>
+            <th>Factory Method</th>
+            <th>Abstract Factory</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Key Idea (From Notes)</strong></td>
+            <td>Encapsulate creation, hide complexity</td>
+            <td>Delegate creation to subclasses</td>
+            <td>Factory of Factories; family of products</td>
+          </tr>
+          <tr>
+            <td><strong>Products Created</strong></td>
+            <td>Single product hierarchy</td>
+            <td>Single product hierarchy</td>
+            <td>Multiple related product hierarchies</td>
+          </tr>
+          <tr>
+            <td><strong>Mechanism</strong></td>
+            <td>Static method / helper class with <code>switch</code> or map</td>
+            <td>Inheritance + abstract method overridden by subclasses</td>
+            <td>Composition + interface of factory methods</td>
+          </tr>
+          <tr>
+            <td><strong>Open/Closed Principle</strong></td>
+            <td>Partial (must edit factory for new type unless using registry)</td>
+            <td>Fully compliant (add new creator subclass)</td>
+            <td>Easy to add new family; hard to add new product type to interface</td>
+          </tr>
+          <tr>
+            <td><strong>Complexity</strong></td>
+            <td>Low (great starting point)</td>
+            <td>Medium (more classes/subclasses)</td>
+            <td>High (many interfaces &amp; concrete classes)</td>
+          </tr>
+          <tr>
+            <td><strong>Best Use Case</strong></td>
+            <td>Small/fixed set of similar objects</td>
+            <td>Frameworks &amp; extensible single-product plugins</td>
+            <td>Cross-platform UI, multi-vendor cloud/payment suites</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Section 6: Real-World Examples -->
+    <div class="content-section">
+      <h2>🌍 6. Real-World &amp; Java JDK Examples</h2>
+      <ul>
+        <li>
+          <strong>Java JDK — Simple Factory &amp; Factory Method:</strong>
+          <code>Calendar.getInstance()</code>, <code>NumberFormat.getInstance()</code>, and <code>Executors.newFixedThreadPool()</code> encapsulate complex setup and return abstract/interface types. <code>Collection.iterator()</code> is a classic <strong>Factory Method</strong> where <code>ArrayList</code> and <code>HashSet</code> each return their own concrete <code>Iterator</code>.
+        </li>
+        <li>
+          <strong>Java XML / JDBC — Abstract Factory:</strong>
+          <code>DocumentBuilderFactory.newInstance()</code> and <code>TransformerFactory.newInstance()</code> produce families of parser/DOM objects. Similarly, a JDBC <code>Connection</code> acts like an Abstract Factory creating driver-specific <code>Statement</code>, <code>PreparedStatement</code>, and <code>CallableStatement</code> objects.
+        </li>
+        <li>
+          <strong>Payment Gateway Integration (Stripe vs Razorpay vs PayPal):</strong>
+          An Abstract Factory <code>PaymentGatewayFactory</code> creates a matching family: <code>PaymentProcessor</code>, <code>RefundHandler</code>, and <code>WebhookVerifier</code>. You never accidentally verify a Stripe webhook with a Razorpay secret!
+        </li>
+        <li>
+          <strong>Cloud Provider SDK (AWS vs GCP vs Azure):</strong>
+          A <code>CloudStorageFactory</code> creates matching <code>BlobStore</code>, <code>AccessPolicy</code>, and <code>SignedUrlGenerator</code> instances depending on deployment configuration.
+        </li>
+      </ul>
+    </div>
+
+    <!-- Section 7: When to Use / When NOT to Use -->
+    <div class="content-section">
+      <h2>🧭 7. When to Use &amp; When NOT to Use</h2>
+
+      <div class="info-box tip">
+        <div class="box-title">✅ When to Use Factory Patterns</div>
+        <p>
+          • You don't know ahead of time which exact concrete class your code will need until runtime (driven by config, user input, OS, or feature flags).<br>
+          • Object creation requires non-trivial setup (reading configs, injecting dependencies, validating parameters, pooling).<br>
+          • You want to isolate third-party library dependencies or enforce that a group of objects belongs to the same family (Abstract Factory).<br>
+          • You are building a framework/library where users should extend functionality via subclasses (Factory Method).
+        </p>
+      </div>
+
+      <div class="info-box warning">
+        <div class="box-title">⚠️ When NOT to Use Factory Patterns</div>
+        <p>
+          • <strong>Simple, stable value objects:</strong> Don't build a factory for <code>new User("Alice", 25)</code> or a class that will only ever have one implementation (violates YAGNI &amp; KISS).<br>
+          • <strong>Step-by-step optional configuration:</strong> If an object has 10 optional fields (e.g., an HTTP request or SQL query), use the <strong>Builder Pattern</strong> instead of a Factory.<br>
+          • <strong>Over-eager Abstract Factory:</strong> If your product family changes frequently (you keep adding new product types like <code>Tooltip</code>, <code>Slider</code>, <code>Modal</code> to <code>GUIFactory</code>), every concrete factory class breaks and must be updated.
+        </p>
+      </div>
+    </div>
+
+    <!-- Section 8: Common Interview Questions (Flashcards) -->
+    <div class="content-section">
+      <h2>🧠 8. Common Interview Questions (Click to Reveal)</h2>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q1: What is the key difference between Factory Method and Abstract Factory?</div>
+          <div class="answer">
+            <strong>Factory Method</strong> uses <em>inheritance</em> (a subclass overrides a single factory method) to create <strong>one product</strong>.<br><br>
+            <strong>Abstract Factory</strong> uses <em>composition</em> (an object implements a factory interface with multiple factory methods) to create an entire <strong>family of related products</strong> that must work together—making it a "Factory of Factories."
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q2: How does Factory Method satisfy OCP while Simple Factory often violates it?</div>
+          <div class="answer">
+            In a basic <strong>Simple Factory</strong>, adding a new concrete class requires editing the existing <code>if-else / switch</code> block inside the factory (violating Open/Closed Principle unless refactored into a dynamic registry map).<br><br>
+            In <strong>Factory Method</strong>, adding a new product only requires creating a new Creator subclass that implements <code>createProduct()</code>—existing creator and client code remain completely untouched.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q3: When should you choose Builder Pattern over Factory Pattern?</div>
+          <div class="answer">
+            Use <strong>Factory</strong> when you have <em>multiple implementations/subtypes</em> of an interface and want to decide <strong>which class</strong> to instantiate.<br><br>
+            Use <strong>Builder</strong> when you are constructing <strong>one complex object</strong> step-by-step with many optional/combinatorial parameters (e.g., <code>HttpRequest</code>, <code>Pizza</code>, <code>SqlQuery</code>). You can even combine them: a Factory can return a pre-configured Builder!
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q4: How can you avoid a huge <code>if-else</code> / <code>switch</code> chain in a Simple Factory?</div>
+          <div class="answer">
+            Use a <strong>Registry / Map pattern</strong>: store <code>Map&lt;Type, Supplier&lt;Product&gt;&gt;</code> (e.g., <code>registry.put(EMAIL, EmailNotification::new)</code>). Each product or configuration registers its constructor lambda, turning instantiation into an O(1) map lookup with zero <code>if-else</code> branches.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 9: Quick Recap -->
+    <div class="recap-box">
+      <h3>🔑 Quick Recap (Last-Minute Interview Cheat Sheet)</h3>
+      <ul>
+        <li><strong>Core Goal:</strong> Decouple object creation from usage — program to an interface, not a concrete class (DIP).</li>
+        <li><strong>Simple Factory:</strong> One centralized method encapsulates creation logic for similar objects and hides complexity from the client.</li>
+        <li><strong>Factory Method:</strong> Base creator defines a factory method; subclasses decide which concrete product to instantiate (OCP-friendly).</li>
+        <li><strong>Abstract Factory:</strong> "Factory of Factories" — creates families of related, compatible products (e.g., Windows UI vs macOS UI).</li>
+        <li><strong>Combine Patterns Smartly:</strong> Concrete factories in Abstract Factory are often implemented as <strong>Singletons</strong> and may internally use <strong>Factory Methods</strong> or <strong>Prototypes</strong>.</li>
+      </ul>
+    </div>
+
+    <!-- Prev / Next Navigation -->
+    <div class="detail-nav">
+      <a href="uml.html" class="nav-btn prev">
+        <span class="nav-label">← Previous</span>
+        <span class="nav-title">UML Relationships</span>
+      </a>
+      <a href="builder.html" class="nav-btn next">
+        <span class="nav-label">Next →</span>
+        <span class="nav-title">Builder Pattern</span>
+      </a>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <p>LLD Revision Hub — Built from your notes 📚 | Last updated: November 2026</p>
+  </div>
+
+  <script src="../js/app.js"></script>
+  <script src="../js/audio-player.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>

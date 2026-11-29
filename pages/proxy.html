@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Proxy Design Pattern — LLD Revision Hub</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" type="image/png" href="../icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#e94560">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="LLD Hub">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-content">
+      <a href="../index.html" class="nav-logo">
+        <span class="logo-icon">⚙️</span>
+        <span>LLD Hub</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="../index.html#solid">SOLID</a></li>
+        <li><a href="../index.html#creational">Creational</a></li>
+        <li><a href="../index.html#structural" class="active">Structural</a></li>
+        <li><a href="../index.html#behavioural">Behavioural</a></li>
+        <li><a href="../index.html#uml">UML</a></li>
+      </ul>
+      <button class="mobile-toggle" aria-label="Toggle navigation">☰</button>
+    </div>
+  </nav>
+
+  <!-- Main Detail Content -->
+  <main class="detail-page">
+
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../index.html">Home</a>
+      <span class="separator">›</span>
+      <a href="../index.html#structural">Structural Design Patterns</a>
+      <span class="separator">›</span>
+      <span class="current">Proxy Design Pattern</span>
+    </nav>
+
+    <!-- Detail Hero -->
+    <header class="detail-hero">
+      <span class="category-badge" style="background: rgba(52, 152, 219, 0.15); color: var(--structural);">
+        Structural Design Pattern
+      </span>
+      <h1>Proxy Design Pattern</h1>
+      <p class="subtitle">
+        Controls access to an object by providing a surrogate or placeholder. Intercepts client requests to perform
+        <strong>caching</strong>, <strong>access control</strong>, <strong>logging</strong>, or <strong>lazy initialization</strong>
+        before or after delegating to the real object — without modifying either the client or the real object.
+      </p>
+    </header>
+
+    <!-- 1. What and Why -->
+    <section class="content-section">
+      <h2>1. What &amp; Why — The Core Concept</h2>
+      <p>
+        In everyday life, a <strong>credit card</strong> is a proxy for your bank account, and an <strong>executive assistant</strong> is a proxy for a CEO. You interact with the proxy using the exact same "interface" (paying money or scheduling a meeting), while the proxy checks permissions, logs the interaction, or handles routine requests without bothering the underlying entity unless truly necessary.
+      </p>
+      <p>
+        In software engineering, the <strong>Proxy Design Pattern</strong> provides a substitute (surrogate) object that implements the <strong>exact same interface</strong> as the real object. Because they share an interface, the client has no idea it is talking to a proxy instead of the real service.
+      </p>
+
+      <h3>What Problem Does It Solve?</h3>
+      <ul>
+        <li><strong>Expensive Resource Creation:</strong> Creating a heavy object (e.g., loading a 4K video, opening a database connection pool, parsing a 500MB file) upfront wastes memory and CPU if the object is never actually used.</li>
+        <li><strong>Unprotected / Sensitive Operations:</strong> Some methods (like <code>deleteUser()</code> or <code>exportPayroll()</code>) shouldn't be callable by every client without role-based authorization checks.</li>
+        <li><strong>Repeated Expensive Calls:</strong> Calling an external API or running heavy database queries repeatedly with identical parameters degrades latency and throughput.</li>
+        <li><strong>Polluted Business Logic (Violating SRP):</strong> Putting authentication, caching, rate-limiting, and audit logging directly inside your core service class turns clean business code into an unmaintainable mess.</li>
+      </ul>
+
+      <h3>The 4 Key Participants</h3>
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Participant</th>
+            <th>Role</th>
+            <th>Responsibility</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Subject</strong> (Interface)</td>
+            <td>Common Contract</td>
+            <td>Declares the operations shared by both <code>RealSubject</code> and <code>Proxy</code> so the client treats them interchangeably.</td>
+          </tr>
+          <tr>
+            <td><strong>RealSubject</strong></td>
+            <td>Core Service</td>
+            <td>Contains the actual, heavyweight, or sensitive business logic that performs the real work.</td>
+          </tr>
+          <tr>
+            <td><strong>Proxy</strong></td>
+            <td>Surrogate / Gatekeeper</td>
+            <td>Implements <code>Subject</code>, holds a reference to <code>RealSubject</code>, controls access, and runs pre/post-processing (auth, cache, logging, lazy init).</td>
+          </tr>
+          <tr>
+            <td><strong>Client</strong></td>
+            <td>Consumer</td>
+            <td>Interacts strictly with the <code>Subject</code> interface — completely unaware whether it holds a proxy or the real object.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Common Types of Proxies (Know All 5 for Interviews)</h3>
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Proxy Type</th>
+            <th>Primary Purpose</th>
+            <th>Example</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Protection Proxy</strong></td>
+            <td>Enforces access control / permissions before delegating.</td>
+            <td>Checking if a user has <code>ADMIN</code> role before allowing <code>DELETE</code> queries.</td>
+          </tr>
+          <tr>
+            <td><strong>Caching Proxy</strong></td>
+            <td>Stores results of expensive operations and returns cached responses on repeat calls.</td>
+            <td>Caching video metadata or external REST API responses by ID.</td>
+          </tr>
+          <tr>
+            <td><strong>Logging / Audit Proxy</strong></td>
+            <td>Records method invocations, arguments, latency, and caller identity.</td>
+            <td>Audit trail for financial transactions or performance profiling.</td>
+          </tr>
+          <tr>
+            <td><strong>Virtual Proxy</strong></td>
+            <td>Delays creation of a resource-intensive object until it is actually needed (lazy loading).</td>
+            <td>Deferring loading a high-res image until the user scrolls it into view.</td>
+          </tr>
+          <tr>
+            <td><strong>Remote Proxy</strong></td>
+            <td>Represents an object living in a different address space / JVM / network node.</td>
+            <td>gRPC stubs, Java RMI stubs hiding network serialization.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 2. How It Works -->
+    <section class="content-section">
+      <h2>2. How It Works — Architecture &amp; Request Flow</h2>
+      <p>
+        The magic of the Proxy pattern lies in <strong>polymorphism + composition</strong>. The <code>Proxy</code> implements the same interface as the <code>RealSubject</code> (<em>is-a</em> relationship) and holds a reference to the <code>RealSubject</code> (<em>has-a</em> relationship).
+      </p>
+
+      <div class="diagram-box">
+        <div class="diagram-content">+------------+         uses          +-------------------------+
+|   Client   | --------------------&gt; |   &lt;&lt;interface&gt;&gt;         |
++------------+                       |        Subject          |
+                                     +-------------------------+
+                                     | + request(user, query)  |
+                                     +-------------------------+
+                                                  ^
+                                    implements    |    implements
+                          +-----------------------+-----------------------+
+                          |                                               |
+            +---------------------------+                   +---------------------------+
+            |        RealSubject        | &lt;--- delegates -- |           Proxy           |
+            +---------------------------+      (has-a)      +---------------------------+
+            | + request(user, query)    |                   | - realSubject: RealSubject|
+            +---------------------------+                   | - cache: Map&lt;K, V&gt;        |
+                                                            +---------------------------+
+                                                            | + request(user, query)    |
+                                                            +---------------------------+
+
+Runtime Execution Flow inside Proxy.request():
+  1. [Logging]      Record incoming request, caller, and timestamp
+  2. [Access Check] Verify caller role/permissions (throw SecurityException if denied)
+  3. [Cache Lookup] Return cached result immediately if present (cache hit!)
+  4. [Lazy Init]    Create RealSubject only if null (Virtual Proxy)
+  5. [Delegate]     Call realSubject.request(user, query)
+  6. [Post-Process] Store result in cache, log execution duration, return result</div>
+        <div class="diagram-label">Figure: Proxy Pattern UML Class Diagram &amp; Intercept-Delegate Lifecycle</div>
+      </div>
+
+      <h3>Step-by-Step Mechanics</h3>
+      <ol>
+        <li><strong>Define the <code>Subject</code> interface:</strong> Both the real service and the proxy implement this contract.</li>
+        <li><strong>Create the <code>RealSubject</code>:</strong> Implement pure business logic with zero boilerplate for security, caching, or logging.</li>
+        <li><strong>Build the <code>Proxy</code>:</strong> Accept or lazily instantiate the <code>RealSubject</code> inside the proxy class.</li>
+        <li><strong>Intercept inside the Proxy method:</strong> Run pre-checks (authentication, rate-limiting, cache lookup, lazy instantiation), optionally call <code>realSubject.operation()</code>, and run post-actions (populate cache, log latency/audit trail).</li>
+        <li><strong>Inject the Proxy:</strong> Pass the <code>Proxy</code> instance wherever the client expects a <code>Subject</code> (typically via Dependency Injection or a Factory).</li>
+      </ol>
+    </section>
+
+    <!-- 3. Code Example -->
+    <section class="content-section">
+      <h2>3. Complete Java Code Examples</h2>
+      <p>
+        Let's walk through two practical, interview-ready Java implementations. First, an <strong>Enterprise Video / Report Streaming Service</strong> demonstrating all three core use cases from your notes — <strong>access control</strong>, <strong>caching</strong>, and <strong>logging</strong> (plus lazy initialization). Second, a focused <strong>Virtual Proxy</strong> for lazy-loading heavy images.
+      </p>
+
+      <h3>Example 1: Caching + Access Control + Logging Proxy (Complete Program)</h3>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Subject, RealSubject, Proxy &amp; Client</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">import</span> java.time.Instant;
+<span class="kw">import</span> java.util.HashMap;
+<span class="kw">import</span> java.util.Map;
+
+<span class="comment">// 1. Subject Interface — shared contract for RealSubject and Proxy</span>
+<span class="kw">interface</span> <span class="type">VideoService</span> {
+    <span class="type">String</span> <span class="fn">getVideoStream</span>(<span class="type">User</span> user, <span class="type">String</span> videoId);
+}
+
+<span class="comment">// Supporting domain model</span>
+<span class="kw">class</span> <span class="type">User</span> {
+    <span class="kw">private final</span> <span class="type">String</span> username;
+    <span class="kw">private final</span> <span class="type">String</span> role; <span class="comment">// e.g., "FREE", "PREMIUM", "ADMIN"</span>
+
+    <span class="kw">public</span> <span class="fn">User</span>(<span class="type">String</span> username, <span class="type">String</span> role) {
+        <span class="kw">this</span>.username = username;
+        <span class="kw">this</span>.role = role;
+    }
+
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getUsername</span>() { <span class="kw">return</span> username; }
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getRole</span>() { <span class="kw">return</span> role; }
+}
+
+<span class="comment">// 2. RealSubject — heavy service focused ONLY on core business logic</span>
+<span class="kw">class</span> <span class="type">RealVideoService</span> <span class="kw">implements</span> <span class="type">VideoService</span> {
+
+    <span class="kw">public</span> <span class="fn">RealVideoService</span>() {
+        <span class="comment">// Simulate expensive initialization (CDN handshake, connection pool)</span>
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"[RealVideoService] Initializing heavy CDN connection..."</span>);
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getVideoStream</span>(<span class="type">User</span> user, <span class="type">String</span> videoId) {
+        <span class="comment">// Simulate expensive network/disk fetch</span>
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"[RealVideoService] Fetching 4K video '"</span> + videoId + <span class="str">"' from origin server..."</span>);
+        <span class="kw">return</span> <span class="str">"4K_STREAM_DATA_FOR_"</span> + videoId;
+    }
+}
+
+<span class="comment">// 3. Proxy — controls access, caches results, logs calls, and lazy-loads RealSubject</span>
+<span class="kw">class</span> <span class="type">VideoServiceProxy</span> <span class="kw">implements</span> <span class="type">VideoService</span> {
+    <span class="kw">private</span> <span class="type">RealVideoService</span> realService; <span class="comment">// Lazy-initialized (Virtual Proxy)</span>
+    <span class="kw">private final</span> <span class="type">Map</span>&lt;<span class="type">String</span>, <span class="type">String</span>&gt; cache = <span class="kw">new</span> <span class="type">HashMap</span>&lt;&gt;();
+
+    <span class="kw">@Override</span>
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getVideoStream</span>(<span class="type">User</span> user, <span class="type">String</span> videoId) {
+        <span class="type">long</span> startTime = <span class="type">System</span>.<span class="fn">nanoTime</span>();
+
+        <span class="comment">// Step A: Logging (Audit Trail)</span>
+        <span class="type">System</span>.out.<span class="fn">printf</span>(<span class="str">"[LOG %s] User='%s' (role=%s) requested video='%s'%n"</span>,
+                <span class="type">Instant</span>.<span class="fn">now</span>(), user.<span class="fn">getUsername</span>(), user.<span class="fn">getRole</span>(), videoId);
+
+        <span class="comment">// Step B: Access Control (Protection Proxy)</span>
+        <span class="kw">if</span> (!<span class="str">"PREMIUM"</span>.<span class="fn">equals</span>(user.<span class="fn">getRole</span>()) &amp;&amp; !<span class="str">"ADMIN"</span>.<span class="fn">equals</span>(user.<span class="fn">getRole</span>())) {
+            <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"[ACCESS DENIED] Upgrade to PREMIUM to watch '"</span> + videoId + <span class="str">"'."</span>);
+            <span class="kw">throw new</span> <span class="type">SecurityException</span>(<span class="str">"User "</span> + user.<span class="fn">getUsername</span>() + <span class="str">" lacks permission."</span>);
+        }
+
+        <span class="comment">// Step C: Caching (Caching Proxy)</span>
+        <span class="kw">if</span> (cache.<span class="fn">containsKey</span>(videoId)) {
+            <span class="type">long</span> elapsedMs = (<span class="type">System</span>.<span class="fn">nanoTime</span>() - startTime) / <span class="num">1_000_000</span>;
+            <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"[CACHE HIT] Returning cached stream for '"</span> + videoId + <span class="str">"' in "</span> + elapsedMs + <span class="str">"ms"</span>);
+            <span class="kw">return</span> cache.<span class="fn">get</span>(videoId);
+        }
+
+        <span class="comment">// Step D: Lazy Initialization (Virtual Proxy)</span>
+        <span class="kw">if</span> (realService == <span class="kw">null</span>) {
+            realService = <span class="kw">new</span> <span class="type">RealVideoService</span>();
+        }
+
+        <span class="comment">// Step E: Delegate to RealSubject &amp; Store in Cache</span>
+        <span class="type">String</span> stream = realService.<span class="fn">getVideoStream</span>(user, videoId);
+        cache.<span class="fn">put</span>(videoId, stream);
+
+        <span class="type">long</span> elapsedMs = (<span class="type">System</span>.<span class="fn">nanoTime</span>() - startTime) / <span class="num">1_000_000</span>;
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"[LOG] Served '"</span> + videoId + <span class="str">"' from origin &amp; cached ("</span> + elapsedMs + <span class="str">"ms)"</span>);
+        <span class="kw">return</span> stream;
+    }
+}
+
+<span class="comment">// 4. Client — depends ONLY on the VideoService interface</span>
+<span class="kw">public class</span> <span class="type">ProxyPatternDemo</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">VideoService</span> videoService = <span class="kw">new</span> <span class="type">VideoServiceProxy</span>();
+
+        <span class="type">User</span> freeUser = <span class="kw">new</span> <span class="type">User</span>(<span class="str">"alice"</span>, <span class="str">"FREE"</span>);
+        <span class="type">User</span> premiumUser = <span class="kw">new</span> <span class="type">User</span>(<span class="str">"bob"</span>, <span class="str">"PREMIUM"</span>);
+
+        <span class="comment">// 1. Blocked by Protection Proxy — RealVideoService is NOT even created yet!</span>
+        <span class="kw">try</span> {
+            videoService.<span class="fn">getVideoStream</span>(freeUser, <span class="str">"system-design-101"</span>);
+        } <span class="kw">catch</span> (<span class="type">SecurityException</span> e) {
+            <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"Caught: "</span> + e.<span class="fn">getMessage</span>());
+        }
+
+        <span class="comment">// 2. First authorized call — lazy-initializes RealVideoService, fetches &amp; caches</span>
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"\n--- Request 2 (Cache Miss) ---"</span>);
+        videoService.<span class="fn">getVideoStream</span>(premiumUser, <span class="str">"system-design-101"</span>);
+
+        <span class="comment">// 3. Second authorized call — served directly from Proxy cache!</span>
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"\n--- Request 3 (Cache Hit) ---"</span>);
+        videoService.<span class="fn">getVideoStream</span>(premiumUser, <span class="str">"system-design-101"</span>);
+    }
+}</pre>
+      </div>
+
+      <h3>Example 2: Classic Virtual Proxy (Lazy Image Loader)</h3>
+      <p>
+        In a document editor or photo gallery, loading 100 high-resolution images on startup would crash or freeze the UI. A <strong>Virtual Proxy</strong> holds only the filename until <code>display()</code> is actually invoked.
+      </p>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Virtual Proxy (Lazy Loading)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">interface</span> <span class="type">Image</span> {
+    <span class="kw">void</span> <span class="fn">display</span>();
+}
+
+<span class="kw">class</span> <span class="type">HighResImage</span> <span class="kw">implements</span> <span class="type">Image</span> {
+    <span class="kw">private final</span> <span class="type">String</span> filePath;
+
+    <span class="kw">public</span> <span class="fn">HighResImage</span>(<span class="type">String</span> filePath) {
+        <span class="kw">this</span>.filePath = filePath;
+        <span class="fn">loadFromDisk</span>(); <span class="comment">// Expensive operation triggered at construction</span>
+    }
+
+    <span class="kw">private void</span> <span class="fn">loadFromDisk</span>() {
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"Loading 50MB image from disk: "</span> + filePath);
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">display</span>() {
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"Rendering image: "</span> + filePath);
+    }
+}
+
+<span class="kw">class</span> <span class="type">ImageProxy</span> <span class="kw">implements</span> <span class="type">Image</span> {
+    <span class="kw">private final</span> <span class="type">String</span> filePath;
+    <span class="kw">private</span> <span class="type">HighResImage</span> realImage; <span class="comment">// Deferred until display() is called</span>
+
+    <span class="kw">public</span> <span class="fn">ImageProxy</span>(<span class="type">String</span> filePath) {
+        <span class="kw">this</span>.filePath = filePath; <span class="comment">// Cheap! No disk I/O yet</span>
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">display</span>() {
+        <span class="kw">if</span> (realImage == <span class="kw">null</span>) {
+            realImage = <span class="kw">new</span> <span class="type">HighResImage</span>(filePath);
+        }
+        realImage.<span class="fn">display</span>();
+    }
+}</pre>
+      </div>
+
+      <div class="info-box note">
+        <div class="box-title">📝 Interview Bonus: Thread-Safety &amp; Java Dynamic Proxies</div>
+        <p>
+          In multi-threaded environments (like web servers), a caching/lazy proxy should use <code>ConcurrentHashMap</code> for the cache and <strong>double-checked locking</strong> (with <code>volatile</code>) or <code>computeIfAbsent</code> when lazily creating <code>RealSubject</code>. Also mention that Java's built-in <code>java.lang.reflect.Proxy</code> + <code>InvocationHandler</code> lets you generate proxies dynamically at runtime without writing separate proxy classes for every interface!
+        </p>
+      </div>
+    </section>
+
+    <!-- 4. Bad vs Good Approach -->
+    <section class="content-section">
+      <h2>4. Bad Approach vs. Good Approach</h2>
+      <p>
+        A classic mistake is cramming cross-cutting concerns (authentication, caching, logging) directly into the core business class or duplicating checks across every caller.
+      </p>
+
+      <h3>❌ Bad Approach: Bloated Service &amp; Tight Coupling</h3>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Anti-Pattern (Violates SRP &amp; OCP)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><span class="kw">class</span> <span class="type">BloatedVideoService</span> {
+    <span class="kw">private final</span> <span class="type">Map</span>&lt;<span class="type">String</span>, <span class="type">String</span>&gt; cache = <span class="kw">new</span> <span class="type">HashMap</span>&lt;&gt;();
+
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getVideoStream</span>(<span class="type">User</span> user, <span class="type">String</span> videoId) {
+        <span class="comment">// Mixing logging, auth, caching, and business logic in one class!</span>
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"LOG: "</span> + user.<span class="fn">getUsername</span>());
+        <span class="kw">if</span> (!user.<span class="fn">getRole</span>().<span class="fn">equals</span>(<span class="str">"PREMIUM"</span>)) {
+            <span class="kw">throw new</span> <span class="type">SecurityException</span>(<span class="str">"Denied"</span>);
+        }
+        <span class="kw">if</span> (cache.<span class="fn">containsKey</span>(videoId)) <span class="kw">return</span> cache.<span class="fn">get</span>(videoId);
+
+        <span class="comment">// What if we want an internal microservice to bypass auth,</span>
+        <span class="comment">// or disable caching in tests? We have to modify this class!</span>
+        <span class="type">String</span> data = <span class="fn">fetchFromOrigin</span>(videoId);
+        cache.<span class="fn">put</span>(videoId, data);
+        <span class="kw">return</span> data;
+    }
+}</pre>
+      </div>
+
+      <h3>✅ Good Approach: Separate Responsibilities via Proxy</h3>
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Dimension</th>
+            <th>❌ Bad (Monolithic Class)</th>
+            <th>✅ Good (Proxy Pattern)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Single Responsibility (SRP)</strong></td>
+            <td>One class handles streaming, auth, caching, and logging.</td>
+            <td><code>RealVideoService</code> only streams; <code>VideoServiceProxy</code> handles access, caching, and logging.</td>
+          </tr>
+          <tr>
+            <td><strong>Open/Closed Principle (OCP)</strong></td>
+            <td>Adding rate-limiting or metrics forces edits to core video logic.</td>
+            <td>Add a new Proxy or wrap proxies without touching <code>RealVideoService</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>Testability</strong></td>
+            <td>Unit tests for video streaming must mock auth and cache state.</td>
+            <td>Test <code>RealVideoService</code> in isolation; test Proxy rules separately.</td>
+          </tr>
+          <tr>
+            <td><strong>Startup Cost</strong></td>
+            <td>Eagerly constructs heavy objects even if requests fail auth.</td>
+            <td>Virtual Proxy skips heavy initialization until all checks pass.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 5. Real-World Examples -->
+    <section class="content-section">
+      <h2>5. Real-World Use Cases</h2>
+      <ul>
+        <li>
+          <strong>1. Spring Framework Annotations (<code>@Transactional</code>, <code>@Cacheable</code>, <code>@PreAuthorize</code>):</strong>
+          When you inject a Spring <code>@Service</code> bean, Spring actually injects a <strong>dynamic proxy</strong> (JDK Proxy or CGLIB). When you call a method, the proxy opens a database transaction, checks security roles, or checks Redis cache before/after invoking your real bean method.
+        </li>
+        <li>
+          <strong>2. Hibernate / JPA Lazy Loading:</strong>
+          When you fetch an <code>Order</code> entity that has a <code>@ManyToOne(fetch = FetchType.LAZY) User customer</code>, Hibernate sets <code>customer</code> to a <strong>Virtual Proxy</strong>. No SQL query runs for the user until your code actually calls <code>order.getCustomer().getEmail()</code>.
+        </li>
+        <li>
+          <strong>3. API Gateways &amp; Reverse Proxies (NGINX, Cloudflare, Envoy):</strong>
+          Sit in front of backend microservices to handle rate-limiting, IP whitelisting, SSL termination, response caching, and request logging before forwarding valid traffic to origin servers.
+        </li>
+        <li>
+          <strong>4. Java Standard Library (<code>Collections.unmodifiableList()</code>):</strong>
+          Returns a <strong>Protection Proxy</strong> around an existing <code>List</code>. Read methods (<code>get()</code>, <code>size()</code>) delegate to the underlying list, while mutating methods (<code>add()</code>, <code>remove()</code>) throw <code>UnsupportedOperationException</code>.
+        </li>
+      </ul>
+    </section>
+
+    <!-- 6. Proxy vs Other Structural Patterns -->
+    <section class="content-section">
+      <h2>6. Proxy vs. Decorator vs. Adapter vs. Facade</h2>
+      <p>
+        In LLD interviews, <strong>Proxy vs. Decorator</strong> is one of the most frequently asked follow-up questions because their UML diagrams look nearly identical. Here is how to distinguish all four structural patterns cleanly:
+      </p>
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Pattern</th>
+            <th>Core Intent</th>
+            <th>Interface</th>
+            <th>Lifecycle Control</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Proxy</strong></td>
+            <td><strong>Control access</strong> to an object (auth, cache, log, lazy init).</td>
+            <td>Same interface as <code>RealSubject</code>.</td>
+            <td>Proxy often creates &amp; manages <code>RealSubject</code> internally.</td>
+          </tr>
+          <tr>
+            <td><strong>Decorator</strong></td>
+            <td><strong>Add/stack new behaviors</strong> dynamically at runtime.</td>
+            <td>Same interface as wrapped component.</td>
+            <td>Client creates the wrapped object and passes it into decorators.</td>
+          </tr>
+          <tr>
+            <td><strong>Adapter</strong></td>
+            <td><strong>Convert</strong> an incompatible interface into what the client expects.</td>
+            <td>Different interface from the adaptee.</td>
+            <td>Wraps an existing incompatible object.</td>
+          </tr>
+          <tr>
+            <td><strong>Facade</strong></td>
+            <td><strong>Simplify</strong> a complex subsystem with one unified entry point.</td>
+            <td>New, simpler high-level interface.</td>
+            <td>Orchestrates multiple subsystem classes internally.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="info-box important">
+        <div class="box-title">🎯 Interview Golden Rule: Proxy vs. Decorator</div>
+        <p>
+          <strong>Decorator</strong> enhances an object with <em>additional responsibilities</em> (e.g., Milk + WhippedCream around Coffee), and the client decides the stacking order. <strong>Proxy</strong> <em>controls access</em> to an object (may even block the call or skip instantiating it entirely) and is usually transparent to the client.
+        </p>
+      </div>
+    </section>
+
+    <!-- 7. When to Use / When NOT to Use -->
+    <section class="content-section">
+      <h2>7. When to Use &amp; When NOT to Use</h2>
+
+      <div class="info-box tip">
+        <div class="box-title">✅ When to Use Proxy Pattern</div>
+        <ul>
+          <li>You need <strong>lazy initialization</strong> (Virtual Proxy) for heavyweight objects that aren't always needed.</li>
+          <li>You want to enforce <strong>access control / authorization</strong> (Protection Proxy) without modifying the target class.</li>
+          <li>You want to add <strong>caching</strong>, <strong>audit logging</strong>, <strong>rate limiting</strong>, or <strong>metrics</strong> transparently across calls.</li>
+          <li>You are working with a third-party or legacy class whose source code you cannot modify, yet you need to intercept its calls.</li>
+          <li>You need a local representation for a remote network service (Remote Proxy).</li>
+        </ul>
+      </div>
+
+      <div class="info-box warning">
+        <div class="box-title">⚠️ When NOT to Use Proxy Pattern</div>
+        <ul>
+          <li><strong>Ultra-low-latency hot paths:</strong> Every proxy adds an extra indirection hop; avoid stacking unnecessary proxies inside tight inner loops.</li>
+          <li><strong>Simple CRUD with no cross-cutting needs:</strong> Adding interfaces and proxy wrappers for trivial objects causes over-engineering and boilerplate.</li>
+          <li><strong>You actually want to change the interface:</strong> Use <strong>Adapter</strong> or <strong>Facade</strong> instead — Proxy strictly preserves the original interface.</li>
+          <li><strong>Stale cache risks without invalidation:</strong> A caching proxy without TTL or invalidation hooks will silently serve outdated data.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 8. Interview Flashcards -->
+    <section class="content-section">
+      <h2>8. Common Interview Questions (Click to Reveal)</h2>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q1: Proxy and Decorator have almost identical UML class diagrams. How do you explain the difference in an interview?</div>
+          <div class="answer">
+            <strong>Intent &amp; Lifecycle:</strong> A <strong>Proxy</strong> shares the interface to <em>control access</em> (e.g., block unauthorized callers, serve from cache, or lazily instantiate the RealSubject inside the proxy). A <strong>Decorator</strong> shares the interface to <em>dynamically add new responsibilities</em> (stackable features), and the client explicitly passes the wrapped object into the decorator constructor.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q2: What are the main types of Proxy patterns and which real-world systems use them?</div>
+          <div class="answer">
+            1) <strong>Protection Proxy</strong> (access control, e.g., <code>Collections.unmodifiableList</code>, Spring Security),
+            2) <strong>Caching Proxy</strong> (stores expensive outputs, e.g., CDN / <code>@Cacheable</code>),
+            3) <strong>Logging / Audit Proxy</strong> (records calls &amp; latency),
+            4) <strong>Virtual Proxy</strong> (lazy initialization, e.g., Hibernate lazy entities &amp; high-res image loaders),
+            5) <strong>Remote Proxy</strong> (local stub for remote service, e.g., gRPC/RMI).
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q3: What is the classic Spring AOP "self-invocation" pitfall with Proxies?</div>
+          <div class="answer">
+            Because Spring creates a proxy wrapper around your bean, calls from an <em>external</em> bean go through the proxy (triggering <code>@Transactional</code>, <code>@Cacheable</code>, etc.). However, if method <code>A()</code> inside the <code>RealSubject</code> calls <code>this.B()</code> directly, it bypasses the proxy and annotations on <code>B()</code> will NOT execute!
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. Quick Recap -->
+    <div class="recap-box">
+      <h3>🔑 Quick Recap</h3>
+      <ul>
+        <li><strong>Core Definition:</strong> Proxy provides a surrogate/placeholder implementing the same interface as the real object to control access to it.</li>
+        <li><strong>Primary Use Cases:</strong> Access control (Protection), Caching, Audit Logging, Lazy Initialization (Virtual), and Remote Stubs.</li>
+        <li><strong>Structure:</strong> <code>Client</code> → <code>Subject</code> (interface) ← implemented by both <code>Proxy</code> and <code>RealSubject</code>; <code>Proxy</code> holds a reference to <code>RealSubject</code>.</li>
+        <li><strong>SOLID Alignment:</strong> Preserves <strong>SRP</strong> (keeps auth/cache/logging out of core logic) and <strong>OCP</strong> (extend behavior via proxy without editing <code>RealSubject</code>).</li>
+        <li><strong>Key Distinction:</strong> Proxy = <em>access control &amp; lifecycle management</em>; Decorator = <em>stacking behavior</em>; Adapter = <em>changing interface</em>; Facade = <em>simplifying subsystem</em>.</li>
+      </ul>
+    </div>
+
+    <!-- Navigation Buttons -->
+    <nav class="detail-nav" aria-label="Topic navigation">
+      <a href="facade.html" class="nav-btn prev">
+        <span class="nav-label">← Previous Topic</span>
+        <span class="nav-title">Facade Pattern</span>
+      </a>
+      <a href="../index.html" class="nav-btn next">
+        <span class="nav-label">Next →</span>
+        <span class="nav-title">Back to LLD Hub</span>
+      </a>
+    </nav>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>LLD Revision Hub — Built from your notes 📚 | Last updated: November 2026</p>
+  </footer>
+
+  <script src="../js/app.js"></script>
+  <script src="../js/audio-player.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>

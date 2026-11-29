@@ -1,0 +1,65 @@
+Hey, welcome back! Grab your earphones, settle into your walk, and let's talk about one of the absolute foundational topics in Low Level Design, UML Relationships.
+
+Now, if you have ever opened an LLD interview and immediately felt unsure about what arrows to draw on the whiteboard, or how to explain whether one class owns another or just uses it, this session is going to make everything crystal clear.
+
+So basically, UML stands for Unified Modeling Language. Think of UML Class Diagrams as the blueprint language software engineers use to map out an object-oriented system before writing a single line of code. In Indian tech interviews, drawing a clean class diagram on a whiteboard or virtual board lets you communicate the structure of five hundred lines of Java code in just thirty seconds.
+
+Here is the key thing though. Knowing what arrow to draw is only half the game. What interviewers really want to see is whether you understand the semantic difference between relationships. Does one class own another object's entire lifecycle, does it merely borrow it, or does it extend its identity? Getting this wrong leads to rigid class trees, memory issues, and messy circular dependencies. Saying an Order has OrderItems is vague. UML forces you to decide: can an OrderItem exist without an Order, or does it live independently like a Product in a shopping Cart?
+
+Let's walk through the six core UML relationships, arranged on a spectrum from the weakest coupling to the strongest coupling. And as we go, picture each class as a simple rectangular box, with lines and arrowheads connecting them. One handy rule to visualize in your head is that any diamond or hollow triangle always points toward the parent or the whole.
+
+Starting with the weakest link, number one is Dependency. In a diagram, this is a dashed line with an open arrow pointing from the Client to the Service. Dependency means uses-a, temporarily. In Java, Class A uses Class B only as a method parameter, a local variable, or a static call, without ever storing Class B as an instance field. Once the method finishes, that connection is gone.
+
+Next, getting slightly stronger, number two is Association. Visually, this is a solid line connecting two independent classes that know about each other and collaborate. Neither class owns the other's lifecycle. Association comes in two flavours: Unidirectional and Bidirectional. In a Unidirectional Association, a solid line with an arrow points one way, say from CheckoutService to PaymentGateway. CheckoutService holds a reference to PaymentGateway and calls its methods, while PaymentGateway has zero clue that CheckoutService even exists. That keeps coupling super low. In a Bidirectional Association, both classes hold references to each other, drawn as a plain solid line or arrows on both ends, like a Student and a Course, or a Teacher and a Student. You will also see multiplicity labels near the ends of these lines, like 1 for exactly one, 0 dot dot 1 for optional, star for zero or more, and 1 dot dot star for one or more.
+
+Now let's step into the famous Has-a relationships, which interviewers love asking about: Aggregation and Composition.
+
+Number three is Aggregation, which is weak Has-a ownership. Picture a solid line with a hollow diamond attached to the container, or the whole. The rule here is simple: the part can exist completely independently of the whole. In Java, the part is created outside the container and passed in through a constructor or setter. Think of a Playlist and a Song. If you delete a Playlist on Spotify, the Songs do not vanish from the catalog, and the same Song can sit in ten different playlists at once. Similarly, a Department has Professors. Even if a department shuts down, the professors still exist.
+
+Number four is Composition, which is strong Has-a, or Part-of ownership. Visually, it looks just like Aggregation, except the diamond attached to the whole is filled in solid black. Here, the whole has exclusive ownership over its parts and controls their entire lifecycle. Parts are created inside the whole, cannot be shared with other containers, and when the whole is destroyed, every part dies with it. Think of an Order and an OrderItem, or a House and a Room. Line item number two of Order 101 makes zero sense outside that specific order.
+
+Number five is Inheritance, also called Generalization. This is your classic Is-a relationship, drawn as a solid line with a hollow triangle pointing from the subclass up to the superclass. In Java, this is the extends keyword, like Car extends Vehicle. Inheritance creates the strongest compile-time coupling, so only use it when the child truly satisfies the Liskov Substitution Principle, meaning anywhere a parent is expected, the child works seamlessly without any surprises.
+
+And number six is Realization. Visually, it is a dashed line with a hollow triangle pointing up to an interface. Think of it as Can-do or behaves-like. In Java, this is implements, such as CreditCard implementing a PaymentMethod interface.
+
+To see how all of this fits together, imagine a small e-commerce class diagram in your head. At the top, you have a PaymentMethod interface, with dashed hollow-triangle arrows coming up from CreditCard and UPIPayment showing Realization. Below that, a Customer box has a solid unidirectional arrow pointing to zero or more Order boxes. From Order, a solid line with a filled black diamond at the Order end drops down to one or more OrderItem boxes, showing Composition. And from OrderItem, a line with a hollow diamond points out to Product, showing Aggregation, because even if an order is cancelled, the Product continues to live happily in the store catalog.
+
+Now let's translate these ideas conceptually into Java code, without getting bogged down in syntax.
+
+First, think about how Association looks in code. For Unidirectional Association, CheckoutService simply takes a PaymentGateway in its constructor and saves it as a private final field. PaymentGateway never mentions CheckoutService anywhere. Compare that to Bidirectional Association between Student and Course. Both Student and Course maintain lists of each other. The tricky part in Java is keeping both lists synchronized without causing infinite mutual recursion when one calls the other. So when a student enrolls in a course, the Student class adds the course to its own list and then calls a package-private helper method on Course to silently add the student on the other side, and both expose unmodifiable lists so callers cannot mess up the sync.
+
+Second, notice how Aggregation versus Composition shows up in Java code. In Aggregation, you have a Song class and a Playlist class. Songs are instantiated independently out in the main application and passed into Playlist via an addSong method. Playlist just holds references to them. In Composition, look at Order and OrderItem. OrderItem is a static inner class with a private constructor, and only Order's addItem method can instantiate a new OrderItem. Because nobody outside can construct or grab a mutable OrderItem and attach it elsewhere, Java enforces strict Composition at the code level.
+
+Third, in real LLD interviews like designing a Vehicle Rental System, you blend Inheritance, Realization, and Composition together. You create a Refuelable interface for the Can-do capability, an Engine class that is instantiated directly inside the abstract Vehicle constructor for Composition, and then a Car class that extends Vehicle for Is-a and implements Refuelable for Can-do.
+
+Let's talk about two classic traps that trip up candidates in interviews.
+
+Pitfall number one is abusing Inheritance just for code reuse instead of using Composition. Imagine someone builds a custom Stack by extending Java's ArrayList. That means Stack Is-a ArrayList. Suddenly, any caller can insert an element at index zero or delete from the middle, completely breaking the Last-In-First-Out guarantee of a Stack! The clean fix is Composition: make a Stack class that Has-a private final List inside it, and only expose push, pop, and isEmpty. Now internal storage is encapsulated, and you can swap ArrayList for ArrayDeque tomorrow without breaking a single caller.
+
+Pitfall number two is making associations Bidirectional just in case. Suppose you give Product a list of Orders and Order a list of Products. Now your catalog entity is tightly coupled to orders, deleting an order risks stale references, and auto-generated toString or JSON serialization will blow up with a StackOverflowError from bouncing back and forth forever. Stick to Unidirectional Association from Order to Product, and if you ever need all orders for a product, simply query an OrderRepository by product ID.
+
+Let's quickly map these relationships onto four famous LLD interview problems so you have ready-made examples.
+
+In a Parking Lot design, ParkingLot owns ParkingFloors which own ParkingSpots via Composition. A ParkingSpot temporarily associates with a Vehicle, while Car, Truck, and Bike inherit from Vehicle.
+
+In Spotify, a Playlist aggregates Songs, and a User associates with a PlaybackStrategy interface realized by shuffle or repeat strategies.
+
+In Chess, the Board is composed of 64 Squares, a Square aggregates a Piece that can move or get captured without destroying the square, and Rook, Knight, and Queen inherit from Piece.
+
+And in a University or Hospital system, a University is composed of Departments, a Department aggregates Professors who can move around, and Doctor and Patient can have a Bidirectional Association if both genuinely need quick in-memory lookups of each other.
+
+Whenever you are stuck on a whiteboard during an interview, remember three decision rules. First, use the Can It Survive litmus test for Aggregation versus Composition: if I delete the parent, should the child cease to exist? Yes means Composition; no means Aggregation. Second, always favor Composition plus Interfaces over Inheritance, unless it is a genuine, permanent Is-a relationship that is at most one or two levels deep and honours Liskov Substitution. Third, avoid Bidirectional Associations by default.
+
+Before we wrap up, let's run through four common interview questions you might get hit with.
+
+A common interview question is: what is the exact difference between Aggregation and Composition, both conceptually and in Java code? And the answer is that both are Has-a relationships, but they differ in lifecycle ownership. Aggregation, the hollow diamond, is weak ownership where the part exists independently, can be shared, and in Java is created outside and injected via constructor or setter. Composition, the filled diamond, is strong ownership where the whole exclusively owns the part, deleting the whole destroys the part, and in Java the part is typically instantiated right inside the whole.
+
+Another favourite interview question is: why do senior engineers say Favor Composition over Inheritance? And the answer is that inheritance locks you into rigid compile-time coupling, limits you to extending one superclass in Java, exposes parent internals, and easily breaks Liskov Substitution. Composition delegates work to an interface field, letting you swap behaviour at runtime, combine multiple capabilities, and mock dependencies effortlessly in unit tests.
+
+A third question interviewers ask is: what are the pitfalls of a Bidirectional Association compared to a Unidirectional one? And the answer is that while Unidirectional keeps coupling one-way, Bidirectional introduces circular dependencies, makes independent testing harder, creates state-sync bugs if one side updates without the other, and causes infinite loops in toString, equals, hashCode, or JSON serialization.
+
+And a fourth quick question is: how is Dependency different from Association? And the answer is lifespan. Association, the solid line, is a long-lived structural link stored as an instance field, whereas Dependency, the dashed arrow, is a temporary uses-a link appearing only in a method parameter, return type, or local variable.
+
+Let's do a crisp recap to lock all of this in. Inheritance, solid line with hollow triangle, means Is-a and requires Liskov Substitution. Realization, dashed line with hollow triangle, means Can-do via an interface. Aggregation, hollow diamond, is weak Has-a where parts survive the container, like Playlist and Song. Composition, filled diamond, is strong Part-of where parts live and die with the container, like Order and OrderItem. Association is a solid line for collaborating classes, where Unidirectional should always be your default. Dependency is a dashed open arrow for temporary method-level usage. And the golden rule of Low Level Design: favor Composition and Interfaces over deep Inheritance hierarchies.
+
+That wraps up UML Relationships. Keep walking strong, and in the next session we will put these building blocks to work with the Factory Pattern!

@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LLD Revision Hub</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#e94560">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="LLD Hub">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-content">
+      <a href="index.html" class="nav-logo">
+        <span class="logo-icon">⚙️</span>
+        <span>LLD Hub</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#solid" class="active">SOLID</a></li>
+        <li><a href="#creational">Creational</a></li>
+        <li><a href="#structural">Structural</a></li>
+        <li><a href="#behavioural">Behavioural</a></li>
+        <li><a href="#uml">UML</a></li>
+      </ul>
+      <div class="nav-search">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="search-input" placeholder="Search topics...">
+      </div>
+      <button class="mobile-toggle">☰</button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="main-content">
+
+    <!-- Hero -->
+    <div class="hero">
+      <h1>Low Level Design <span class="gradient-text">Revision Hub</span></h1>
+      <p>Your comprehensive revision guide — SOLID principles, design patterns, UML, and more. Click any topic to deep-dive with explanations, code examples, and diagrams.</p>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-section">
+      <div class="progress-header">
+        <h3>📊 Revision Progress</h3>
+        <span class="progress-label">0 / 23 topics completed (0%)</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill"></div>
+      </div>
+    </div>
+
+    <!-- Walk & Run Audio Studio -->
+    <div class="walk-banner">
+      <div class="walk-banner-text">
+        <h3>🎧 Walk &amp; Run Audio Mode</h3>
+        <p>Human-voice lectures explaining concepts &amp; code logic clearly in one go. Works on Safari &amp; Chrome even with your phone screen locked.</p>
+      </div>
+      <div class="walk-banner-actions">
+        <button type="button" id="walk-play-btn" class="walk-primary-btn">▶ Start Audio Revision (All 23)</button>
+        <button type="button" id="walk-queue-btn" class="walk-secondary-btn">☰ Queue</button>
+        <button type="button" id="walk-offline-btn" class="walk-secondary-btn">📥 Save All for Offline Run</button>
+      </div>
+    </div>
+
+    <!-- ====== SOLID Principles ====== -->
+    <div class="topic-section" id="solid">
+      <div class="section-header">
+        <span class="section-icon">🏛️</span>
+        <h2>SOLID Principles</h2>
+        <span class="section-badge solid-badge">Foundation</span>
+      </div>
+      <div class="topic-grid">
+
+        <a href="pages/srp.html" class="topic-card solid-card">
+          <div class="card-header">
+            <h3>S — Single Responsibility</h3>
+            <span class="card-tag vvip">Core</span>
+          </div>
+          <div class="card-description">One class should have only one reason to change. It's a guideline and very subjective.</div>
+          <div class="card-footer">
+            <div class="card-status">
+              <span class="check-box" data-topic="srp"></span> Not started
+            </div>
+            <span class="card-arrow">→</span>
+          </div>
+        </a>
+
+        <a href="pages/ocp.html" class="topic-card solid-card">
+          <div class="card-header">
+            <h3>O — Open/Closed Principle</h3>
+            <span class="card-tag important">Key</span>
+          </div>
+          <div class="card-description">Open for extension, closed for modification. Add new behavior without changing existing code.</div>
+          <div class="card-footer">
+            <div class="card-status">
+              <span class="check-box" data-topic="ocp"></span> Not started
+            </div>
+            <span class="card-arrow">→</span>
+          </div>
+        </a>
+
+        <a href="pages/lsp.html" class="topic-card solid-card">
+          <div class="card-header">
+            <h3>L — Liskov Substitution</h3>
+            <span class="card-tag important">Key</span>
+          </div>
+          <div class="card-description">Superclass objects can be replaced by subclass objects at any point without breaking the program.</div>
+          <div class="card-footer">
+            <div class="card-status">
+              <span class="check-box" data-topic="lsp"></span> Not started
+            </div>
+            <span class="card-arrow">→</span>
+          </div>
+        </a>
+
+        <a href="pages/isp.html" class="topic-card solid-card">
+          <div class="card-header">
+            <h3>I — Interface Segregation</h3>
+            <span class="card-tag important">Key</span>
+          </div>
+          <div class="card-description">Smaller, more specific interfaces. Don't force classes to implement methods they don't need.</div>
+          <div class="card-footer">
+            <div class="card-status">
+              <span class="check-box" data-topic="isp"></span> Not started
+            </div>
+            <span class="card-arrow">→</span>
+          </div>
+        </a>
+
+        <a href="pages/dip.html" class="topic-card solid-card">
+          <div class="card-header">
+            <h3>D — Dependency Inversion</h3>
+            <span class="card-tag important">Key</span>
+          </div>
+          <div class="card-description">Loose coupling via abstraction. High-level modules should not depend on low-level modules — use an interface layer.</div>
+          <div class="card-footer">
+            <div class="card-status">
+              <span class="check-box" data-topic="dip"></span> Not started
+            </div>
+            <span class="card-arrow">→</span>
+          </div>
+        </a>
+
+      </div>
+    </div>
+
+    <!-- ====== Other Principles ====== -->
+    <div class="topic-section" id="principles">
+      <div class="section-header">
+        <span class="section-icon">💡</span>
+        <h2>Other Design Principles & UML</h2>
+        <span class="section-badge principles-badge">Concepts</span>
+      </div>
+      <div class="topic-grid">
+
+        <a href="pages/kiss-yagni-dry.html" class="topic-card principles-card">
+          <div class="card-header">
+            <h3>KISS, YAGNI, DRY</h3>
+          </div>
+          <div class="card-description">Keep It Simple Stupid • You Aren't Gonna Need It • Don't Repeat Yourself — the trio of pragmatic design principles.</div>
+          <div class="card-footer">
+            <div class="card-status">
+              <span class="check-box" data-topic="kiss-yagni-dry"></span> Not started
+            </div>
+            <span class="card-arrow">→</span>
+          </div>
+        </a>
+
+        <a href="pages/uml.html" class="topic-card uml-card" id="uml">
+          <div class="card-header">
+            <h3>UML Relationships</h3>
+          </div>
+          <div class="card-description">"Is a" (Inheritance), "Has a" (Aggregation, Composition), Association (Unidirectional, Bidirectional).</div>
+          <div class="card-footer">
+            <div class="card-status">
+              <span class="check-box" data-topic="uml"></span> Not started
+            </div>
+            <span class="card-arrow">→</span>
+          </div>
+        </a>
+
+      </div>
+    </div>
+
+    <!-- ====== Creational Design Patterns ====== -->
+    <div class="topic-section" id="creational">
+      <div class="section-header">
+        <span class="section-icon">🏗️</span>
+        <h2>Creational Design Patterns</h2>
+        <span class="section-badge creational">Patterns</span>
+      </div>
+      <div class="topic-grid">
+
+        <a href="pages/factory.html" class="topic-card creational-card">
+          <div class="card-header">
+            <h3>Factory Pattern</h3>
+            <span class="card-tag vvip">VVIP</span>
+          </div>
+          <div class="card-description">Simple Factory, Factory Method, and Abstract Factory — encapsulate object creation, hide complexity from clients.</div>
+          <div class="card-footer">
+            <div class="card-status">
+              <span class="check-box" data-topic="factory"></span> Not started
+            </div>
+            <span class="card-arrow">→</span>
+          </div>
+        </a>
+
+        <a href="pages/builder.html" class="topic-card creational-card">
+          <div class="card-header">
+            <h3>Builder Pattern</h3>
+          </div>
+          <div class="card-description">Step-by-step construction of complex objects. Director → Builder → Product. E.g. SQL Builder, JSON Object Builder.</div>
+          <div class="card-footer">
+            <div class="card-status">
+              <span class="check-box" data-topic="builder"></span> Not started
+            </div>
+            <span class="card-arrow">→</span>
+          </div>
+        </a>
+
+        <a href="pages/prototype.html" class="topic-card creational-card">
+          <div class="card-header">
+            <h3>Prototype Pattern</h3>
+          </div>
+          <div class="card-description">Clone existing objects instead of creating new ones. Copy is cheaper than construction.</div>
+          <div class="card-footer">
+            <div class="card-status">
+              <span class="check-box" data-topic="prototype"></span> Not started
+            </div>
+            <span class="card-arrow">→</span>
+          </div>
+        </a>
+
+        <a href="pages/singleton.html" class="topic-card creational-card">
+          <div class="card-header">
+            <h3>Singleton Pattern</h3>
+            <span class="card-tag vvip">VVIP</span>
+          </div>
+          <div class="card-description">Single object of a class — private constructor, static instance, double-checked locking, lazy vs eager initialization.</div>
+          <div class="card-footer">
+            <div class="card-status">
+              <span class="check-box" data-topic="singleton"></span> Not started
+            </div>
+            <span class="card-arrow">→</span>
+          </div>
+        </a>
+
+      </div>
+    </div>
+
+    <!-- ====== Behavioural Design Patterns ====== -->
+    <div class="topic-section" id="behavioural">
+      <div class="section-header">
+        <span class="section-icon">🔄</span>
+        <h2>Behavioural Design Patterns</h2>
+        <span class="section-badge behavioural">Patterns</span>
+      </div>
+      <div class="topic-grid">
+
+        <a href="pages/observer.html" class="topic-card behavioural-card">
+          <div class="card-header">
+            <h3>Observer Pattern</h3>
+          </div>
+          <div class="card-description">One-to-many dependency with loose coupling. Pub/Sub model — weather, traffic, finance notifications.</div>
+          <div class="card-footer">
+            <div class="card-status">
+              <span class="check-box" data-topic="observer"></span> Not started
+            </div>
+            <span class="card-arrow">→</span>
+          </div>
+        </a>
+
+        <a href="pages/command.html" class="topic-card behavioural-card">
+          <div class="card-header">
+            <h3>Command Pattern</h3>
+          </div>
+          <div class="card-description">Encapsulate a request as an object. Pass commands as parameters, decouple sender from receiver.</div>
+          <div class="card-footer">
+            <div class="card-status">
+              <span class="check-box" data-topic="command"></span> Not started
+            </div>
+            <span class="card-arrow">→</span>
+          </div>
+        </a>
+
+        <a href="pages/chain-of-responsibility.html" class="topic-card behavioural-card">
+          <div class="card-header">
+            <h3>Chain of Responsibility</h3>
+          </div>
+          <div class="card-description">Multiple objects can handle a request. Handler is decided at runtime — pass the request along the chain.</div>
+          <div class="card-footer">
+            <div class="card-status">
+              <span class="check-box" data-topic="chain-of-responsibility"></span> Not started
+            </div>
+            <span class="card-arrow">→</span>
+          </div>
+        </a>
+
+        <a href="pages/iterator.html" class="topic-card behavioural-card">
+          <div class="card-header">
+            <h3>Iterator Pattern</h3>
+          </div>
+          <div class="card-description">Sequential access to elements of a collection without exposing the underlying data structure.</div>
+          <div class="card-footer">
+            <div class="card-status">
+              <span class="check-box" data-topic="iterator"></span> Not started
+            </div>
+            <span class="card-arrow">→</span>
+          </div>
+        </a>
+
+        <a href="pages/strategy.html" class="topic-card behavioural-card">
+          <div class="card-header">
+            <h3>Strategy Pattern</h3>
+          </div>
+          <div class="card-description">Encapsulate a family of algorithms. Context → Strategy Interface → Concrete Strategy. Combine with Factory.</div>
+          <div class="card-footer">
+            <div class="card-status">
+              <span class="check-box" data-topic="strategy"></span> Not started
+            </div>
+            <span class="card-arrow">→</span>
+          </div>
+        </a>
+
+        <a href="pages/template.html" class="topic-card behavioural-card">
+          <div class="card-header">
+            <h3>Template Method Pattern</h3>
+          </div>
+          <div class="card-description">Abstract class with a final template method. Subclasses override specific steps, not the overall algorithm.</div>
+          <div class="card-footer">
+            <div class="card-status">
+              <span class="check-box" data-topic="template"></span> Not started
+            </div>
+            <span class="card-arrow">→</span>
+          </div>
+        </a>
+
+      </div>
+    </div>
+
+    <!-- ====== Structural Design Patterns ====== -->
+    <div class="topic-section" id="structural">
+      <div class="section-header">
+        <span class="section-icon">🧱</span>
+        <h2>Structural Design Patterns</h2>
+        <span class="section-badge structural">Patterns</span>
+      </div>
+      <div class="topic-grid">
+
+        <a href="pages/adapter.html" class="topic-card structural-card">
+          <div class="card-header">
+            <h3>Adapter Pattern</h3>
+          </div>
+          <div class="card-description">Convert data and make incompatible interfaces work together. The translator between two systems.</div>
+          <div class="card-footer">
+            <div class="card-status">
+              <span class="check-box" data-topic="adapter"></span> Not started
+            </div>
+            <span class="card-arrow">→</span>
+          </div>
+        </a>
+
+        <a href="pages/decorator.html" class="topic-card structural-card">
+          <div class="card-header">
+            <h3>Decorator Pattern</h3>
+          </div>
+          <div class="card-description">Add behavior dynamically using both "is a" and "has a" (aggregation) relationships.</div>
+          <div class="card-footer">
+            <div class="card-status">
+              <span class="check-box" data-topic="decorator"></span> Not started
+            </div>
+            <span class="card-arrow">→</span>
+          </div>
+        </a>
+
+        <a href="pages/bridge.html" class="topic-card structural-card">
+          <div class="card-header">
+            <h3>Bridge Pattern</h3>
+          </div>
+          <div class="card-description">Decouple abstraction from implementation. E.g., Uber Eats & Rides sharing navigation (GMaps/AppleMaps).</div>
+          <div class="card-footer">
+            <div class="card-status">
+              <span class="check-box" data-topic="bridge"></span> Not started
+            </div>
+            <span class="card-arrow">→</span>
+          </div>
+        </a>
+
+        <a href="pages/composite.html" class="topic-card structural-card">
+          <div class="card-header">
+            <h3>Composite Pattern</h3>
+          </div>
+          <div class="card-description">Tree structure 🌲 — Leaf components and Composites containing lists of components via aggregation.</div>
+          <div class="card-footer">
+            <div class="card-status">
+              <span class="check-box" data-topic="composite"></span> Not started
+            </div>
+            <span class="card-arrow">→</span>
+          </div>
+        </a>
+
+        <a href="pages/facade.html" class="topic-card structural-card">
+          <div class="card-header">
+            <h3>Facade Pattern</h3>
+          </div>
+          <div class="card-description">Abstract the client from complexity. Provide a simple unified interface to a set of subsystem interfaces.</div>
+          <div class="card-footer">
+            <div class="card-status">
+              <span class="check-box" data-topic="facade"></span> Not started
+            </div>
+            <span class="card-arrow">→</span>
+          </div>
+        </a>
+
+        <a href="pages/proxy.html" class="topic-card structural-card">
+          <div class="card-header">
+            <h3>Proxy Pattern</h3>
+          </div>
+          <div class="card-description">Control access to an object by providing a surrogate or placeholder — caching, access control, logging.</div>
+          <div class="card-footer">
+            <div class="card-status">
+              <span class="check-box" data-topic="proxy"></span> Not started
+            </div>
+            <span class="card-arrow">→</span>
+          </div>
+        </a>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <p>LLD Revision Hub — Built from your notes 📚 | Last updated: November 2026</p>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script src="js/audio-player.js"></script>
+  <script>
+    // Register Service Worker for background audio & offline support
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>

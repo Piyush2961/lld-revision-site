@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Template Method Design Pattern — LLD Revision Hub</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" type="image/png" href="../icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#e94560">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="LLD Hub">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-content">
+      <a href="../index.html" class="nav-logo">
+        <span class="logo-icon">⚙️</span>
+        <span>LLD Hub</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="../index.html#solid">SOLID</a></li>
+        <li><a href="../index.html#creational">Creational</a></li>
+        <li><a href="../index.html#structural">Structural</a></li>
+        <li><a href="../index.html#behavioural" class="active">Behavioural</a></li>
+        <li><a href="../index.html#uml">UML</a></li>
+      </ul>
+      <button class="mobile-toggle" aria-label="Toggle navigation">☰</button>
+    </div>
+  </nav>
+
+  <!-- Detail Page Container -->
+  <main class="detail-page">
+
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../index.html">Home</a>
+      <span class="separator">/</span>
+      <a href="../index.html#behavioural">Behavioural Design Patterns</a>
+      <span class="separator">/</span>
+      <span class="current">Template Method Design Pattern</span>
+    </nav>
+
+    <!-- Detail Hero -->
+    <header class="detail-hero">
+      <span class="category-badge behavioural" style="background: rgba(46, 204, 113, 0.15); color: var(--behavioural);">
+        Behavioural Design Pattern
+      </span>
+      <h1>Template Method Design Pattern</h1>
+      <p class="subtitle">
+        Define the skeleton of an algorithm in an abstract superclass using a <code>final</code> template method, while delegating customizable steps to subclasses without letting them alter the overall algorithm structure.
+      </p>
+    </header>
+
+    <!-- Section 1: What and Why -->
+    <section class="content-section">
+      <h2>1. What &amp; Why: Understanding the Template Method Pattern</h2>
+      <p>
+        The <strong>Template Method Pattern</strong> is a behavioural design pattern that defines the <strong>fixed sequence of steps</strong> (the skeleton) of an algorithm in a base <code>abstract</code> class, while allowing concrete subclasses to override specific steps without changing the algorithm's overall structure or order of execution.
+      </p>
+      <p>
+        Think of it like a <strong>standardized recipe or assembly line</strong>: every order in an e-commerce system must go through <em>Validate → Calculate Discount → Process Payment → Deliver → Send Receipt</em>. The high-level workflow never changes, but <em>how</em> payment or delivery happens depends on whether the order is an Online Order, an In-Store Pickup, or a Digital Download.
+      </p>
+
+      <div class="info-box note">
+        <div class="box-title">📝 Core Rule from Your Notes</div>
+        <p>
+          <strong>"Make an abstract class. Make a <code>processOrder()</code> function <code>final</code> so it can't be overridden. Make the rest of the varying functions <code>abstract</code> and override them in the concrete classes which extend this abstract class."</strong>
+        </p>
+      </div>
+
+      <h3>What Problem Does It Solve?</h3>
+      <ul>
+        <li><strong>Eliminates Duplicated Workflow Logic (DRY):</strong> Without a template method, every subclass ends up copy-pasting the same outer workflow (validation, logging, error handling, step ordering) and only changing one or two inner details.</li>
+        <li><strong>Protects Algorithm Invariants:</strong> If subclasses could override the main workflow method, a developer might accidentally skip payment validation or send a receipt before charging the customer. Marking the template method <code>final</code> guarantees the sequence is strictly enforced.</li>
+        <li><strong>Centralizes Common Steps:</strong> Steps that are identical across all variants (e.g., auditing, basic input validation) live once in the abstract parent class, while variant-specific steps are cleanly isolated in subclasses.</li>
+        <li><strong>Enables the Hollywood Principle:</strong> <em>"Don't call us, we'll call you."</em> The parent abstract class controls the execution flow and calls down into the subclass hooks/implementations at the exact right moments—not the other way around.</li>
+      </ul>
+
+      <h3>The 4 Method Types Inside the Abstract Class</h3>
+      <p>A well-designed Template Method base class typically contains up to four kinds of methods:</p>
+      <ol>
+        <li><strong>Template Method (<code>public final</code>):</strong> Defines the algorithm's skeleton by calling the step methods in a strict order. Declared <code>final</code> so subclasses cannot alter the flow.</li>
+        <li><strong>Abstract / Primitive Operations (<code>protected abstract</code>):</strong> Mandatory steps that vary per implementation. Subclasses <em>must</em> override and implement these.</li>
+        <li><strong>Concrete / Common Operations (<code>protected</code> or <code>private</code>):</strong> Shared steps with default implementations that rarely or never change across subclasses (e.g., logging or order validation).</li>
+        <li><strong>Hook Methods (<code>protected</code> with empty/default body):</strong> Optional extension points. Subclasses <em>may</em> override a hook to customize behavior (like enabling gift wrapping or applying a loyalty bonus), or ignore it and inherit the default behavior.</li>
+      </ol>
+    </section>
+
+    <!-- Section 2: How It Works -->
+    <section class="content-section">
+      <h2>2. How It Works: Step-by-Step Mechanics</h2>
+      <p>
+        At compile time, the abstract class establishes the contract and orchestrates the lifecycle. At runtime, polymorphism dispatches each abstract or hooked step to the concrete subclass instance that was instantiated.
+      </p>
+
+      <div class="diagram-box">
+        <div class="diagram-content">+-----------------------------------------------------------------------+
+|                    &lt;&lt;abstract&gt;&gt; OrderProcessor                        |
++-----------------------------------------------------------------------+
+| + final processOrder(order: Order) : void   &lt;-- THE TEMPLATE METHOD   |
+| # validateOrder(order: Order) : void        &lt;-- Concrete (Shared)     |
+| # applyDiscount(order: Order) : double      &lt;-- Hook (Optional)       |
+| # abstract processPayment(order: Order)     &lt;-- Abstract (Mandatory)  |
+| # abstract deliverOrder(order: Order)       &lt;-- Abstract (Mandatory)  |
+| # sendNotification(order: Order) : void     &lt;-- Concrete / Hook       |
++-----------------------------------------------------------------------+
+                                   ^
+                                   | extends
+             +---------------------+---------------------+
+             |                                           |
++-------------------------------+       +-------------------------------+
+|     OnlineOrderProcessor      |       |     InStoreOrderProcessor     |
++-------------------------------+       +-------------------------------+
+| # applyDiscount() [override]  |       | # processPayment() [override] |
+| # processPayment() [override] |       | # deliverOrder()   [override] |
+| # deliverOrder()   [override] |       | (inherits default discount)   |
++-------------------------------+       +-------------------------------+
+
+===================== Runtime Execution Flow (final processOrder) =====================
+
+Client ---&gt; onlineProcessor.processOrder(order)
+              |
+              +-- 1. validateOrder(order)      --&gt; OrderProcessor (Parent concrete)
+              +-- 2. applyDiscount(order)      --&gt; OnlineOrderProcessor (Hook overridden)
+              +-- 3. processPayment(order)     --&gt; OnlineOrderProcessor (Abstract impl)
+              +-- 4. deliverOrder(order)       --&gt; OnlineOrderProcessor (Abstract impl)
+              +-- 5. sendNotification(order)   --&gt; OrderProcessor (Parent concrete)</div>
+        <div class="diagram-label">Figure: UML Class Structure and Runtime Dispatch of the Template Method Pattern</div>
+      </div>
+
+      <h3>Step-by-Step Breakdown</h3>
+      <ol>
+        <li><strong>Client calls the <code>final</code> Template Method:</strong> The client holds a reference of type <code>OrderProcessor</code> (programming to an abstraction) and calls <code>processor.processOrder(order)</code>.</li>
+        <li><strong>Parent executes fixed Step 1 (<code>validateOrder</code>):</strong> Common validation runs consistently for every order type without code duplication.</li>
+        <li><strong>Parent invokes Hook Step 2 (<code>applyDiscount</code>):</strong> If the subclass overrode the hook, its custom discount logic runs; otherwise, the base class's default returns <code>0.0</code>.</li>
+        <li><strong>Parent invokes Abstract Step 3 &amp; Step 4 (<code>processPayment</code>, <code>deliverOrder</code>):</strong> Java's dynamic method dispatch invokes the concrete subclass's implementations.</li>
+        <li><strong>Parent completes final Step 5 (<code>sendNotification</code>):</strong> Guaranteed cleanup, auditing, or confirmation always runs at the end, even across newly added order types.</li>
+      </ol>
+
+      <div class="info-box important">
+        <div class="box-title">🎯 Why <code>final</code> + <code>protected</code> Matters in Java</div>
+        <p>
+          Always mark the template method <code>final</code> so subclasses cannot break the execution order. Conversely, mark the abstract and hook step methods <code>protected</code> (not <code>public</code>) so external clients are forced to go through <code>processOrder()</code> instead of calling half-baked internal steps like <code>deliverOrder()</code> directly!
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 3: Bad vs Good Approach -->
+    <section class="content-section">
+      <h2>3. Bad Approach vs. Good Approach</h2>
+      <p>
+        Let's see what happens when engineers solve multi-channel order processing <em>without</em> the Template Method Pattern versus refactoring it cleanly.
+      </p>
+
+      <h3>❌ Bad Approach: Duplicated Pipelines &amp; Fragile Conditionals</h3>
+      <p>
+        Without Template Method, developers either duplicate the entire <code>processOrder()</code> method across separate classes (copy-paste hell) or cram every variant into one giant class full of <code>if/else</code> branches.
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Bad Approach (Code Duplication &amp; No Enforced Contract)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+<pre><span class="comment">// ❌ BAD: Every processor duplicates the exact same workflow skeleton!</span>
+<span class="kw">public class</span> <span class="type">BadOnlineOrderProcessor</span> {
+    <span class="kw">public void</span> <span class="fn">processOrder</span>(<span class="type">Order</span> order) {
+        <span class="comment">// 1. Duplicated validation logic</span>
+        <span class="kw">if</span> (order == <span class="kw">null</span> || order.getAmount() &lt;= <span class="num">0</span>) {
+            <span class="kw">throw new</span> <span class="type">IllegalArgumentException</span>(<span class="str">"Invalid order"</span>);
+        }
+        <span class="comment">// 2. Online-specific payment</span>
+        System.out.println(<span class="str">"Charging credit card / UPI..."</span>);
+        <span class="comment">// 3. Online-specific delivery</span>
+        System.out.println(<span class="str">"Packing &amp; shipping via courier..."</span>);
+        <span class="comment">// 4. Duplicated receipt logic</span>
+        System.out.println(<span class="str">"Audit log + Email receipt sent."</span>);
+    }
+}
+
+<span class="kw">public class</span> <span class="type">BadInStoreOrderProcessor</span> {
+    <span class="kw">public void</span> <span class="fn">processOrder</span>(<span class="type">Order</span> order) {
+        <span class="comment">// 1. Same validation copy-pasted! What if validation rules change?</span>
+        <span class="kw">if</span> (order == <span class="kw">null</span> || order.getAmount() &lt;= <span class="num">0</span>) {
+            <span class="kw">throw new</span> <span class="type">IllegalArgumentException</span>(<span class="str">"Invalid order"</span>);
+        }
+        <span class="comment">// 🚨 Bug risk: Developer accidentally swaps payment and delivery order!</span>
+        System.out.println(<span class="str">"Handing items over the counter..."</span>);
+        System.out.println(<span class="str">"Accepting cash / POS swipe..."</span>);
+        <span class="comment">// 🚨 Bug risk: Developer forgot to call audit log here!</span>
+    }
+}</pre>
+      </div>
+
+      <p>
+        <strong>Why this fails in production:</strong> Adding a fraud-check step means editing every processor class manually (violates DRY and Open/Closed Principle). Worse, nothing stops a subclass or new processor from delivering goods <em>before</em> taking payment or skipping audit logging altogether.
+      </p>
+
+      <h3>✅ Good Approach: Enforced Skeleton with Template Method</h3>
+      <p>
+        By lifting the invariant workflow into <code>OrderProcessor</code> and locking <code>processOrder()</code> as <code>final</code>, every subclass automatically inherits validation, discount hooks, and receipt logging, while only implementing the steps unique to it.
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Good Approach (Skeleton Locked, Steps Delegated)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+<pre><span class="kw">public abstract class</span> <span class="type">OrderProcessor</span> {
+
+    <span class="comment">// ✅ GOOD: Locked with 'final' — subclasses CANNOT break step order or skip steps</span>
+    <span class="kw">public final void</span> <span class="fn">processOrder</span>(<span class="type">Order</span> order) {
+        validateOrder(order);
+        <span class="kw">double</span> finalAmount = order.getAmount() - applyDiscount(order);
+        processPayment(order, finalAmount);
+        deliverOrder(order);
+        sendConfirmation(order);
+    }
+
+    <span class="kw">protected void</span> <span class="fn">validateOrder</span>(<span class="type">Order</span> order) {
+        <span class="kw">if</span> (order == <span class="kw">null</span> || order.getAmount() &lt;= <span class="num">0</span>) {
+            <span class="kw">throw new</span> <span class="type">IllegalArgumentException</span>(<span class="str">"Invalid order details"</span>);
+        }
+    }
+
+    <span class="kw">protected double</span> <span class="fn">applyDiscount</span>(<span class="type">Order</span> order) { <span class="kw">return</span> <span class="num">0.0</span>; } <span class="comment">// Optional hook</span>
+    <span class="kw">protected abstract void</span> <span class="fn">processPayment</span>(<span class="type">Order</span> order, <span class="kw">double</span> amount);
+    <span class="kw">protected abstract void</span> <span class="fn">deliverOrder</span>(<span class="type">Order</span> order);
+
+    <span class="kw">protected void</span> <span class="fn">sendConfirmation</span>(<span class="type">Order</span> order) {
+        System.out.println(<span class="str">"[Audit &amp; Receipt] Confirmed order #"</span> + order.getId());
+    }
+}</pre>
+      </div>
+    </section>
+
+    <!-- Section 4: Complete Java Code Example -->
+    <section class="content-section">
+      <h2>4. Complete, Interview-Ready Java Implementation</h2>
+      <p>
+        Below is a complete, runnable Java example modeling an e-commerce order processing system with three concrete order types: <strong>OnlineOrderProcessor</strong>, <strong>InStoreOrderProcessor</strong>, and <strong>DigitalOrderProcessor</strong>. Notice how it combines <code>final</code> template method enforcement, <code>abstract</code> primitive steps, shared concrete steps, and optional <strong>hook methods</strong>.
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Complete Order Processing System (Template Method Pattern)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+<pre><span class="kw">import</span> java.util.Objects;
+
+<span class="comment">// 1. Domain Model</span>
+<span class="kw">class</span> <span class="type">Order</span> {
+    <span class="kw">private final</span> <span class="type">String</span> id;
+    <span class="kw">private final</span> <span class="type">String</span> customerEmail;
+    <span class="kw">private final double</span> amount;
+    <span class="kw">private final boolean</span> giftWrapRequested;
+
+    <span class="kw">public</span> <span class="fn">Order</span>(<span class="type">String</span> id, <span class="type">String</span> customerEmail, <span class="kw">double</span> amount, <span class="kw">boolean</span> giftWrapRequested) {
+        <span class="kw">this</span>.id = Objects.requireNonNull(id);
+        <span class="kw">this</span>.customerEmail = Objects.requireNonNull(customerEmail);
+        <span class="kw">this</span>.amount = amount;
+        <span class="kw">this</span>.giftWrapRequested = giftWrapRequested;
+    }
+
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getId</span>() { <span class="kw">return</span> id; }
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">getCustomerEmail</span>() { <span class="kw">return</span> customerEmail; }
+    <span class="kw">public double</span> <span class="fn">getAmount</span>() { <span class="kw">return</span> amount; }
+    <span class="kw">public boolean</span> <span class="fn">isGiftWrapRequested</span>() { <span class="kw">return</span> giftWrapRequested; }
+}
+
+<span class="comment">// 2. Abstract Class defining the Template Method</span>
+<span class="kw">abstract class</span> <span class="type">OrderProcessor</span> {
+
+    <span class="comment">/**
+     * THE TEMPLATE METHOD
+     * Marked 'final' so subclasses CANNOT alter the algorithm's sequence.
+     */</span>
+    <span class="kw">public final void</span> <span class="fn">processOrder</span>(<span class="type">Order</span> order) {
+        System.out.println(<span class="str">"\n=== Starting processing for Order #"</span> + order.getId() + <span class="str">" ==="</span>);
+
+        validateOrder(order);                              <span class="comment">// Step 1: Common</span>
+        <span class="kw">double</span> discount = calculateDiscount(order);        <span class="comment">// Step 2: Hook</span>
+        <span class="kw">double</span> finalAmount = Math.max(<span class="num">0</span>, order.getAmount() - discount);
+
+        selectAndProcessPayment(order, finalAmount);       <span class="comment">// Step 3: Abstract</span>
+
+        <span class="kw">if</span> (supportsGiftWrapping() &amp;&amp; order.isGiftWrapRequested()) { <span class="comment">// Step 4: Hook</span>
+            wrapAsGift(order);
+        }
+
+        deliverOrder(order);                               <span class="comment">// Step 5: Abstract</span>
+        sendReceipt(order, finalAmount);                   <span class="comment">// Step 6: Common (overridable)</span>
+
+        System.out.println(<span class="str">"=== Completed Order #"</span> + order.getId() + <span class="str">" ==="</span>);
+    }
+
+    <span class="comment">// Concrete invariant step: shared across all subclasses</span>
+    <span class="kw">private void</span> <span class="fn">validateOrder</span>(<span class="type">Order</span> order) {
+        <span class="kw">if</span> (order.getAmount() &lt;= <span class="num">0</span>) {
+            <span class="kw">throw new</span> <span class="type">IllegalArgumentException</span>(<span class="str">"Order amount must be positive."</span>);
+        }
+        System.out.println(<span class="str">"[Validate] Order #"</span> + order.getId() + <span class="str">" passed validation."</span>);
+    }
+
+    <span class="comment">// Hook 1: Subclasses MAY override to provide channel-specific discounts</span>
+    <span class="kw">protected double</span> <span class="fn">calculateDiscount</span>(<span class="type">Order</span> order) {
+        <span class="kw">return</span> <span class="num">0.0</span>;
+    }
+
+    <span class="comment">// Hook 2: Subclasses MAY override to opt-out of physical gift wrapping</span>
+    <span class="kw">protected boolean</span> <span class="fn">supportsGiftWrapping</span>() {
+        <span class="kw">return true</span>;
+    }
+
+    <span class="kw">protected void</span> <span class="fn">wrapAsGift</span>(<span class="type">Order</span> order) {
+        System.out.println(<span class="str">"[Gift Wrap] Added complimentary gift ribbon for #"</span> + order.getId());
+    }
+
+    <span class="comment">// Primitive Abstract Steps: Subclasses MUST implement these</span>
+    <span class="kw">protected abstract void</span> <span class="fn">selectAndProcessPayment</span>(<span class="type">Order</span> order, <span class="kw">double</span> finalAmount);
+    <span class="kw">protected abstract void</span> <span class="fn">deliverOrder</span>(<span class="type">Order</span> order);
+
+    <span class="comment">// Default concrete step (subclasses can override if they want paper receipt, etc.)</span>
+    <span class="kw">protected void</span> <span class="fn">sendReceipt</span>(<span class="type">Order</span> order, <span class="kw">double</span> finalAmount) {
+        System.out.printf(<span class="str">"[Receipt] Emailed receipt of $%.2f to %s%n"</span>,
+                          finalAmount, order.getCustomerEmail());
+    }
+}
+
+<span class="comment">// 3. Concrete Subclass A: Online Order</span>
+<span class="kw">class</span> <span class="type">OnlineOrderProcessor</span> <span class="kw">extends</span> <span class="type">OrderProcessor</span> {
+
+    @Override
+    <span class="kw">protected double</span> <span class="fn">calculateDiscount</span>(<span class="type">Order</span> order) {
+        <span class="comment">// 10% online promo discount</span>
+        <span class="kw">double</span> discount = order.getAmount() * <span class="num">0.10</span>;
+        System.out.printf(<span class="str">"[Discount] Applied 10%% online promo: -$%.2f%n"</span>, discount);
+        <span class="kw">return</span> discount;
+    }
+
+    @Override
+    <span class="kw">protected void</span> <span class="fn">selectAndProcessPayment</span>(<span class="type">Order</span> order, <span class="kw">double</span> finalAmount) {
+        System.out.printf(<span class="str">"[Payment] Charged $%.2f via Online Payment Gateway (Card/UPI).%n"</span>, finalAmount);
+    }
+
+    @Override
+    <span class="kw">protected void</span> <span class="fn">deliverOrder</span>(<span class="type">Order</span> order) {
+        System.out.println(<span class="str">"[Delivery] Dispatched package via Express Courier with tracking ID."</span>);
+    }
+}
+
+<span class="comment">// 4. Concrete Subclass B: In-Store POS Order</span>
+<span class="kw">class</span> <span class="type">InStoreOrderProcessor</span> <span class="kw">extends</span> <span class="type">OrderProcessor</span> {
+
+    @Override
+    <span class="kw">protected void</span> <span class="fn">selectAndProcessPayment</span>(<span class="type">Order</span> order, <span class="kw">double</span> finalAmount) {
+        System.out.printf(<span class="str">"[Payment] Collected $%.2f at Store Counter (Cash / POS Terminal).%n"</span>, finalAmount);
+    }
+
+    @Override
+    <span class="kw">protected void</span> <span class="fn">deliverOrder</span>(<span class="type">Order</span> order) {
+        System.out.println(<span class="str">"[Delivery] Handed items directly to customer at Pickup Desk."</span>);
+    }
+
+    @Override
+    <span class="kw">protected void</span> <span class="fn">sendReceipt</span>(<span class="type">Order</span> order, <span class="kw">double</span> finalAmount) {
+        <span class="kw">super</span>.sendReceipt(order, finalAmount);
+        System.out.println(<span class="str">"[Receipt] Also printed physical POS paper receipt."</span>);
+    }
+}
+
+<span class="comment">// 5. Concrete Subclass C: Digital Download Order</span>
+<span class="kw">class</span> <span class="type">DigitalOrderProcessor</span> <span class="kw">extends</span> <span class="type">OrderProcessor</span> {
+
+    @Override
+    <span class="kw">protected boolean</span> <span class="fn">supportsGiftWrapping</span>() {
+        <span class="kw">return false</span>; <span class="comment">// Digital goods cannot be gift-wrapped</span>
+    }
+
+    @Override
+    <span class="kw">protected void</span> <span class="fn">selectAndProcessPayment</span>(<span class="type">Order</span> order, <span class="kw">double</span> finalAmount) {
+        System.out.printf(<span class="str">"[Payment] Charged $%.2f via In-App Wallet.%n"</span>, finalAmount);
+    }
+
+    @Override
+    <span class="kw">protected void</span> <span class="fn">deliverOrder</span>(<span class="type">Order</span> order) {
+        System.out.println(<span class="str">"[Delivery] Generated instant license key &amp; secure download link."</span>);
+    }
+}
+
+<span class="comment">// 6. Client / Driver</span>
+<span class="kw">public class</span> <span class="type">TemplateMethodDemo</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">OrderProcessor</span> online = <span class="kw">new</span> <span class="type">OnlineOrderProcessor</span>();
+        online.processOrder(<span class="kw">new</span> <span class="type">Order</span>(<span class="str">"ORD-101"</span>, <span class="str">"alex@example.com"</span>, <span class="num">200.0</span>, <span class="kw">true</span>));
+
+        <span class="type">OrderProcessor</span> inStore = <span class="kw">new</span> <span class="type">InStoreOrderProcessor</span>();
+        inStore.processOrder(<span class="kw">new</span> <span class="type">Order</span>(<span class="str">"ORD-102"</span>, <span class="str">"sam@example.com"</span>, <span class="num">75.0</span>, <span class="kw">false</span>));
+
+        <span class="type">OrderProcessor</span> digital = <span class="kw">new</span> <span class="type">DigitalOrderProcessor</span>();
+        digital.processOrder(<span class="kw">new</span> <span class="type">Order</span>(<span class="str">"ORD-103"</span>, <span class="str">"maya@example.com"</span>, <span class="num">49.99</span>, <span class="kw">true</span>));
+    }
+}</pre>
+      </div>
+
+      <h3>Sample Output</h3>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Console Output</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+<pre>=== Starting processing for Order #ORD-101 ===
+[Validate] Order #ORD-101 passed validation.
+[Discount] Applied 10% online promo: -$20.00
+[Payment] Charged $180.00 via Online Payment Gateway (Card/UPI).
+[Gift Wrap] Added complimentary gift ribbon for #ORD-101
+[Delivery] Dispatched package via Express Courier with tracking ID.
+[Receipt] Emailed receipt of $180.00 to alex@example.com
+=== Completed Order #ORD-101 ===
+
+=== Starting processing for Order #ORD-102 ===
+[Validate] Order #ORD-102 passed validation.
+[Payment] Collected $75.00 at Store Counter (Cash / POS Terminal).
+[Delivery] Handed items directly to customer at Pickup Desk.
+[Receipt] Emailed receipt of $75.00 to sam@example.com
+[Receipt] Also printed physical POS paper receipt.
+=== Completed Order #ORD-102 ===
+
+=== Starting processing for Order #ORD-103 ===
+[Validate] Order #ORD-103 passed validation.
+[Payment] Charged $49.99 via In-App Wallet.
+[Delivery] Generated instant license key &amp; secure download link.
+[Receipt] Emailed receipt of $49.99 to maya@example.com
+=== Completed Order #ORD-103 ===</pre>
+      </div>
+    </section>
+
+    <!-- Section 5: Template Method vs Strategy -->
+    <section class="content-section">
+      <h2>5. Template Method vs. Strategy Pattern (Interview Comparison)</h2>
+      <p>
+        Interviewers love asking how <strong>Template Method</strong> compares to the <strong>Strategy Pattern</strong> because both encapsulate variations in algorithms. The key difference lies in <strong>inheritance vs. composition</strong> and <strong>partial steps vs. entire algorithms</strong>.
+      </p>
+
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Dimension</th>
+            <th>Template Method Pattern</th>
+            <th>Strategy Pattern</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Core Mechanism</strong></td>
+            <td>Uses <strong>Inheritance</strong> (subclassing an abstract base class).</td>
+            <td>Uses <strong>Composition</strong> (injecting a strategy interface into a Context).</td>
+          </tr>
+          <tr>
+            <td><strong>Granularity</strong></td>
+            <td>Varies <strong>individual steps</strong> inside a fixed overall algorithm skeleton.</td>
+            <td>Swaps the <strong>entire algorithm</strong> completely.</td>
+          </tr>
+          <tr>
+            <td><strong>Binding Time</strong></td>
+            <td><strong>Compile-time / Static</strong> — fixed once a subclass is instantiated.</td>
+            <td><strong>Runtime / Dynamic</strong> — strategies can be swapped on the same Context object.</td>
+          </tr>
+          <tr>
+            <td><strong>Coupling</strong></td>
+            <td>Tighter coupling between parent and subclasses via inheritance.</td>
+            <td>Loose coupling — Context depends only on a Strategy interface.</td>
+          </tr>
+          <tr>
+            <td><strong>Control Flow</strong></td>
+            <td><strong>Hollywood Principle</strong>: Parent controls flow and calls subclass methods.</td>
+            <td>Client/Context chooses and invokes the Strategy directly.</td>
+          </tr>
+          <tr>
+            <td><strong>When to Prefer</strong></td>
+            <td>When multiple workflows share 80% identical pipeline structure and strict step ordering must be enforced.</td>
+            <td>When you need to swap independent behaviors at runtime or avoid combinatorial subclass explosion.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Section 6: Real-World Examples -->
+    <section class="content-section">
+      <h2>6. Real-World Examples &amp; Frameworks</h2>
+      <ul>
+        <li>
+          <strong>1. Java Standard Library &amp; Spring Framework:</strong>
+          <code>java.io.InputStream</code> defines <code>read(byte[], int, int)</code> in terms of the abstract single-byte <code>read()</code> method. Similarly, <code>javax.servlet.http.HttpServlet</code> implements <code>service()</code> as a template method that dispatches to <code>doGet()</code>, <code>doPost()</code>, and <code>doPut()</code>. Spring's <code>JdbcTemplate</code> handles opening connections, preparing statements, catching SQL exceptions, and closing resources—letting you implement only the <code>RowMapper</code> / callback step.
+        </li>
+        <li>
+          <strong>2. ETL &amp; File Parsing Pipelines (CSV, JSON, XML):</strong>
+          A <code>DataImporter</code> base class defines <code>final void importFile(String path)</code> → <code>openFile()</code> → <code>extractRawData()</code> → <code>parseRecords()</code> → <code>validateSchema()</code> → <code>saveToDatabase()</code> → <code>closeFile()</code>. Subclasses like <code>CsvDataImporter</code> and <code>JsonDataImporter</code> only override <code>parseRecords()</code> while sharing validation, DB batch inserts, and safe file-closing.
+        </li>
+        <li>
+          <strong>3. Testing Frameworks (JUnit / TestNG):</strong>
+          Test runners execute a strict lifecycle template: <code>setUp()</code> (<code>@BeforeEach</code>) → <code>runTest()</code> (<code>@Test</code>) → <code>tearDown()</code> (<code>@AfterEach</code>). Even if the test fails with an exception, the runner guarantees <code>tearDown()</code> still executes.
+        </li>
+        <li>
+          <strong>4. Beverage / Food Ordering &amp; Report Exporters:</strong>
+          Preparing tea vs. coffee (<code>boilWater()</code> → <code>brew()</code> → <code>pourInCup()</code> → <code>addCondiments()</code>) or generating PDF vs. Excel reports (<code>fetchData()</code> → <code>buildHeader()</code> → <code>buildBody()</code> → <code>compressAndSave()</code>).
+        </li>
+      </ul>
+    </section>
+
+    <!-- Section 7: When to Use / When NOT to Use -->
+    <section class="content-section">
+      <h2>7. When to Use &amp; When NOT to Use</h2>
+
+      <div class="info-box tip">
+        <div class="box-title">✅ When to Use Template Method</div>
+        <p>
+          • Multiple classes execute the <strong>exact same sequence of steps</strong> with only minor differences in specific steps.<br>
+          • You want to <strong>enforce an invariant workflow</strong> (security checks, transaction boundaries, resource cleanup) so subclasses cannot bypass critical steps.<br>
+          • You want to eliminate duplicated boilerplate across sibling classes by lifting shared steps into a single abstract parent.<br>
+          • You are building a <strong>framework or SDK</strong> where users plug custom logic into predefined lifecycle hooks.
+        </p>
+      </div>
+
+      <div class="info-box warning">
+        <div class="box-title">⚠️ When NOT to Use Template Method</div>
+        <p>
+          • <strong>Too many independent variations:</strong> If 3 steps each have 4 variants, inheritance leads to <code>4 × 4 × 4 = 64</code> subclasses! Use <strong>Strategy Pattern</strong> (composition) instead.<br>
+          • <strong>Runtime swapping required:</strong> Because Template Method binds behavior through subclassing, you cannot swap one step's behavior dynamically on an existing object.<br>
+          • <strong>Algorithm order varies across implementations:</strong> If one variant needs Step C before Step A, a rigid template skeleton will force awkward hacks.<br>
+          • <strong>Liskov Substitution Risk:</strong> Subclasses must still honor the contract of the parent. Having too many abstract methods makes subclasses bulky and hard to maintain.
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 8: Common Interview Questions (Flashcards) -->
+    <section class="content-section">
+      <h2>8. Common Interview Questions (Test Yourself)</h2>
+      <p>Click any flashcard below to reveal the interview-ready answer.</p>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q1: Why should the template method be declared <code>final</code> in Java, and what access modifier should the abstract step methods use?</div>
+          <div class="answer">
+            Declaring the template method <code>final</code> prevents subclasses from overriding it and accidentally changing the sequence of steps or skipping mandatory invariants (like validation or resource cleanup). The primitive/abstract and hook methods should be declared <code>protected</code> so subclasses can override them, while external callers cannot invoke individual steps out of order.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q2: What is a "Hook Method" in the Template Method Pattern, and how does it differ from an abstract method?</div>
+          <div class="answer">
+            An <strong>abstract method</strong> is mandatory—every concrete subclass <em>must</em> implement it. A <strong>hook method</strong> has a default (often empty or boolean-returning) implementation in the abstract base class. Subclasses <em>may optionally</em> override hooks to extend behavior at specific points (e.g., <code>supportsGiftWrapping()</code> or <code>applyDiscount()</code>) without being forced to implement them if the default suffices.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q3: In an LLD interview, when would you refactor a Template Method design into a Strategy Pattern?</div>
+          <div class="answer">
+            Refactor to <strong>Strategy</strong> when: (1) behaviors need to be swapped dynamically at runtime, (2) multiple steps vary independently and inheritance causes a combinatorial explosion of subclasses (e.g., <code>OnlineCardExpressOrder</code>, <code>OnlineUpiStandardOrder</code>, etc.), or (3) you want to inject dependencies via Spring/DI rather than locking behavior to a single-inheritance class hierarchy. In practice, you can even <strong>combine both</strong>: use a <code>final</code> Template Method for the outer workflow and inject Strategy interfaces for complex varying steps!
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Recap -->
+    <div class="recap-box">
+      <h3>🔑 Quick Recap</h3>
+      <ul>
+        <li><strong>Core Idea:</strong> Create an <code>abstract</code> base class containing a <code>final</code> template method (like <code>processOrder()</code>) that defines the exact order of steps.</li>
+        <li><strong>Protected &amp; Abstract Steps:</strong> Mark varying steps <code>protected abstract</code> so concrete subclasses override them without exposing internal steps publicly.</li>
+        <li><strong>Hooks:</strong> Provide optional <code>protected</code> methods with default implementations so subclasses can selectively customize behavior.</li>
+        <li><strong>Hollywood Principle:</strong> <em>"Don't call us, we'll call you"</em> — the base class orchestrates the flow and invokes subclass implementations.</li>
+        <li><strong>SOLID Alignment:</strong> Supports Open/Closed Principle (add new subclasses without touching the template skeleton) and DRY (shared steps live once in the parent).</li>
+        <li><strong>Watch Out For:</strong> Subclass explosion when too many steps vary independently — prefer Strategy (composition) in that case.</li>
+      </ul>
+    </div>
+
+    <!-- Navigation Buttons -->
+    <nav class="detail-nav" aria-label="Topic navigation">
+      <a href="strategy.html" class="nav-btn prev">
+        <span class="nav-label">← Previous Topic</span>
+        <span class="nav-title">Strategy Pattern</span>
+      </a>
+      <a href="adapter.html" class="nav-btn next">
+        <span class="nav-label">Next Topic →</span>
+        <span class="nav-title">Adapter Pattern</span>
+      </a>
+    </nav>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>LLD Revision Hub — Built for mastering Low Level Design interviews 📚</p>
+  </footer>
+
+  <script src="../js/app.js"></script>
+  <script src="../js/audio-player.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>

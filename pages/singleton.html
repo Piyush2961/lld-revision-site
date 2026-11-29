@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Singleton Design Pattern — LLD Revision Hub</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" type="image/png" href="../icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#e94560">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="LLD Hub">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-content">
+      <a href="../index.html" class="nav-logo">
+        <span class="logo-icon">⚙️</span>
+        <span>LLD Hub</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="../index.html#solid">SOLID</a></li>
+        <li><a href="../index.html#creational" class="active">Creational</a></li>
+        <li><a href="../index.html#structural">Structural</a></li>
+        <li><a href="../index.html#behavioural">Behavioural</a></li>
+        <li><a href="../index.html#uml">UML</a></li>
+      </ul>
+      <button class="mobile-toggle">☰</button>
+    </div>
+  </nav>
+
+  <!-- Main Detail Content -->
+  <main class="detail-page">
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+      <a href="../index.html">Home</a>
+      <span class="separator">›</span>
+      <a href="../index.html#creational">Creational Design Patterns</a>
+      <span class="separator">›</span>
+      <span class="current">Singleton Design Pattern</span>
+    </div>
+
+    <!-- Detail Hero -->
+    <header class="detail-hero">
+      <span class="category-badge" style="background: rgba(233, 69, 96, 0.15); color: var(--creational);">
+        Creational Design Pattern • VVIP
+      </span>
+      <h1>Singleton Design Pattern</h1>
+      <p class="subtitle">
+        Ensure a class has <strong>only one instance</strong> across the application and provide a single,
+        controlled global point of access to it — mastering thread safety, double-checked locking,
+        and lazy vs. eager initialization.
+      </p>
+    </header>
+
+    <!-- Section 1: What and Why -->
+    <section class="content-section">
+      <h2>1. What is the Singleton Pattern &amp; Why Does It Exist?</h2>
+      <p>
+        The <strong>Singleton Pattern</strong> is a creational design pattern that restricts the instantiation
+        of a class to a <strong>single object</strong> in memory. Whenever any part of your application asks for
+        an instance of that class, it receives the exact same reference rather than creating a new object.
+      </p>
+      <p>
+        In standard object-oriented programming, calling <code>new MyClass()</code> allocates a fresh object on the heap
+        every single time. For most domain objects (like <code>User</code> or <code>Order</code>), that is exactly what you want.
+        However, for certain shared infrastructure components, having multiple instances causes serious bugs, wasted memory,
+        or resource exhaustion.
+      </p>
+
+      <h3>What Problem Does It Solve?</h3>
+      <ul>
+        <li><strong>Expensive Resource Management:</strong> Creating multiple database connection pools, thread pools, or network socket managers can exhaust OS file descriptors and crash the server.</li>
+        <li><strong>Consistent Shared State:</strong> If two parts of your app hold two different <code>ConfigManager</code> or <code>Cache</code> objects, updates made in one won't reflect in the other — leading to subtle state drift.</li>
+        <li><strong>Coordinated Access to a Single Resource:</strong> A logger writing to a single file or a print spooler dispatching jobs needs a single coordinator so writes don't interleave or corrupt data.</li>
+        <li><strong>Controlled Global Access:</strong> Unlike raw global variables (which can be overwritten anywhere and created uncontrollably), a Singleton controls <em>when</em> and <em>how</em> the single instance is created.</li>
+      </ul>
+
+      <div class="info-box note">
+        <div class="box-title">📌 The 3 Golden Rules of Singleton</div>
+        <p>
+          Every Singleton implementation revolves around three core building blocks:<br>
+          1. <strong>Private Constructor:</strong> Prevents external classes from using <code>new Singleton()</code>.<br>
+          2. <strong>Private Static Instance:</strong> Holds the one-and-only instance inside the class itself.<br>
+          3. <strong>Public Static Getter (<code>getInstance()</code>):</strong> Acts as the global gatekeeper returning that single instance.
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 2: How It Works -->
+    <section class="content-section">
+      <h2>2. How It Works: Step-by-Step Mechanics</h2>
+      <p>
+        There are two fundamental strategies for <em>when</em> the single instance is created:
+      </p>
+      <ul>
+        <li>
+          <strong>Early / Eager Initialization:</strong> The instance is created as soon as the class is loaded into memory when the system starts up. Because class loading happens once and is guaranteed thread-safe by the JVM (effectively running before worker threads start requesting the object), you completely avoid multi-threading synchronization overhead at runtime.
+        </li>
+        <li>
+          <strong>Lazy Initialization:</strong> The instance is <strong>not</strong> created at startup. Instead, it is created only on the first call to <code>getInstance()</code> when it is actually needed. While this saves memory and startup time, it introduces a critical challenge: <em>What happens if two threads call <code>getInstance()</code> at the exact same time when <code>instance == null</code>?</em>
+        </li>
+      </ul>
+
+      <p>
+        To make Lazy Initialization both <strong>thread-safe</strong> and <strong>fast</strong>, we use <strong>Double-Checked Locking (DCL)</strong>: put a lock only when the instance hasn't been created yet, check again inside the lock, create the object, and unlock.
+      </p>
+
+      <div class="diagram-box">
+        <div class="diagram-content">+------------------------------------------------------------------+
+|                      Singleton (Class)                           |
++------------------------------------------------------------------+
+| - static volatile instance : Singleton = null                    |
++------------------------------------------------------------------+
+| - Singleton()                   &lt;-- PRIVATE! Blocks "new"        |
+| + static getInstance() : Singleton                               |
++------------------------------------------------------------------+
+
+         Thread A &amp; Thread B call Singleton.getInstance()
+                                 |
+                                 v
+                  +-----------------------------+
+                  |  Check 1: instance == null? |
+                  +-----------------------------+
+                     /                       \
+             (NO - already created)     (YES - first time)
+                   /                           \
+                  v                             v
+      Return existing instance       Acquire Lock (synchronized)
+      (Fast path: ZERO locking!)                |
+                                                v
+                                 +-----------------------------+
+                                 |  Check 2: instance == null? |
+                                 +-----------------------------+
+                                    /                       \
+                            (NO - Thread A             (YES - first thread
+                             already built it)          inside the lock)
+                                  /                           \
+                                 v                             v
+                       Release Lock &amp;               instance = new Singleton()
+                       Return instance              Release Lock &amp; Return</div>
+        <div class="diagram-label">Figure: Singleton class anatomy and Double-Checked Locking (DCL) execution flow</div>
+      </div>
+
+      <div class="info-box important">
+        <div class="box-title">🔥 Interview Trap: Why TWO Checks + <code>volatile</code>?</div>
+        <p>
+          <strong>Check 1 (Outer):</strong> Once <code>instance</code> is initialized, 99.99% of calls skip the expensive <code>synchronized</code> lock completely.<br>
+          <strong>Check 2 (Inner):</strong> If Thread A and Thread B both pass Check 1 simultaneously, Thread A acquires the lock, creates the object, and releases the lock. Without Check 2, Thread B would acquire the lock next and create a <em>second</em> object!<br>
+          <strong>Why <code>volatile</code>?</strong> Without <code>volatile</code>, the JVM/CPU can reorder instructions during <code>new Singleton()</code> (allocate memory &rarr; assign reference to <code>instance</code> &rarr; run constructor). Thread B at Check 1 could see a non-null <code>instance</code> that isn't finished constructing yet! <code>volatile</code> prevents instruction reordering and guarantees visibility across CPU caches.
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 3: Bad vs Good Approach -->
+    <section class="content-section">
+      <h2>3. Bad vs. Good Approaches</h2>
+      <p>
+        In LLD interviews, interviewers often ask you to write a Singleton and then immediately ask:
+        <em>"What happens if 100 threads call this concurrently? How would you optimize it?"</em>
+        Understanding the evolution from broken to production-grade implementations is essential.
+      </p>
+
+      <h3>❌ Bad Approach 1: Naive Lazy Initialization (Not Thread-Safe)</h3>
+      <p>
+        Checking <code>if (instance == null)</code> without locking breaks under concurrency. Two threads can enter the <code>if</code> block simultaneously and instantiate two separate objects.
+      </p>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Unsafe Lazy Singleton (Race Condition)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+<pre><span class="kw">public class</span> <span class="type">UnsafeSingleton</span> {
+    <span class="kw">private static</span> <span class="type">UnsafeSingleton</span> instance;
+
+    <span class="kw">private</span> <span class="fn">UnsafeSingleton</span>() {}
+
+    <span class="comment">// ❌ BROKEN in multi-threading: Thread 1 &amp; Thread 2 can both see instance == null</span>
+    <span class="kw">public static</span> <span class="type">UnsafeSingleton</span> <span class="fn">getInstance</span>() {
+        <span class="kw">if</span> (instance == <span class="kw">null</span>) {
+            instance = <span class="kw">new</span> <span class="type">UnsafeSingleton</span>();
+        }
+        <span class="kw">return</span> instance;
+    }
+}</pre>
+      </div>
+
+      <h3>⚠️ Suboptimal Approach 2: Method-Level <code>synchronized</code> (Performance Bottleneck)</h3>
+      <p>
+        Putting <code>synchronized</code> on the entire <code>getInstance()</code> method fixes the race condition,
+        but forces every thread to acquire and release a monitor lock on <strong>every single call</strong> — even after the object has been created. Under high traffic, threads queue up unnecessarily.
+      </p>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Coarse-Grained Synchronized (Slow under load)</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+<pre><span class="kw">public class</span> <span class="type">SlowSingleton</span> {
+    <span class="kw">private static</span> <span class="type">SlowSingleton</span> instance;
+
+    <span class="kw">private</span> <span class="fn">SlowSingleton</span>() {}
+
+    <span class="comment">// ⚠️ Thread-safe, but locks on EVERY read even after initialization</span>
+    <span class="kw">public static synchronized</span> <span class="type">SlowSingleton</span> <span class="fn">getInstance</span>() {
+        <span class="kw">if</span> (instance == <span class="kw">null</span>) {
+            instance = <span class="kw">new</span> <span class="type">SlowSingleton</span>();
+        }
+        <span class="kw">return</span> instance;
+    }
+}</pre>
+      </div>
+
+      <h3>✅ Good Approach: Double-Checked Locking (DCL) with <code>volatile</code></h3>
+      <p>
+        This locks <strong>only during the very first initialization</strong>. Every subsequent read bypasses the lock entirely.
+      </p>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Thread-Safe Double-Checked Locking</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+<pre><span class="kw">public class</span> <span class="type">SafeSingleton</span> {
+    <span class="comment">// volatile prevents instruction reordering and ensures cross-thread visibility</span>
+    <span class="kw">private static volatile</span> <span class="type">SafeSingleton</span> instance;
+
+    <span class="kw">private</span> <span class="fn">SafeSingleton</span>() {}
+
+    <span class="kw">public static</span> <span class="type">SafeSingleton</span> <span class="fn">getInstance</span>() {
+        <span class="comment">// Local variable optimization reduces volatile reads in hot paths</span>
+        <span class="type">SafeSingleton</span> result = instance;
+        <span class="kw">if</span> (result == <span class="kw">null</span>) {                      <span class="comment">// Check 1 (No lock)</span>
+            <span class="kw">synchronized</span> (<span class="type">SafeSingleton</span>.<span class="kw">class</span>) {   <span class="comment">// Put lock</span>
+                result = instance;
+                <span class="kw">if</span> (result == <span class="kw">null</span>) {              <span class="comment">// Check 2 (Inside lock)</span>
+                    result = <span class="kw">new</span> <span class="type">SafeSingleton</span>();
+                    instance = result;
+                }
+            }                                      <span class="comment">// Unlock</span>
+        }
+        <span class="kw">return</span> result;
+    }
+}</pre>
+      </div>
+    </section>
+
+    <!-- Section 4: Complete Practical Java Implementation -->
+    <section class="content-section">
+      <h2>4. Complete Interview-Ready Java Examples</h2>
+      <p>
+        Depending on the problem constraints, there are <strong>three production-grade ways</strong> to write a Singleton in Java. Knowing all three lets you pick the right tool in an interview.
+      </p>
+
+      <h3>A. Practical Example: Database Connection Pool (Double-Checked Locking)</h3>
+      <p>
+        Below is a complete, runnable example of a thread-safe <code>DatabaseConnectionPool</code> using Double-Checked Locking, plus protection against Reflection and Cloning.
+      </p>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Complete DCL Implementation</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+<pre><span class="kw">import</span> java.util.concurrent.BlockingQueue;
+<span class="kw">import</span> java.util.concurrent.LinkedBlockingQueue;
+
+<span class="kw">public final class</span> <span class="type">DatabaseConnectionPool</span> {
+
+    <span class="kw">private static volatile</span> <span class="type">DatabaseConnectionPool</span> instance;
+    <span class="kw">private final</span> <span class="type">BlockingQueue</span>&lt;<span class="type">String</span>&gt; pool;
+    <span class="kw">private static final int</span> MAX_CONNECTIONS = <span class="num">5</span>;
+
+    <span class="comment">// 1. Private constructor blocks external 'new' &amp; guards against Reflection</span>
+    <span class="kw">private</span> <span class="fn">DatabaseConnectionPool</span>() {
+        <span class="kw">if</span> (instance != <span class="kw">null</span>) {
+            <span class="kw">throw new</span> <span class="type">IllegalStateException</span>(<span class="str">"Singleton instance already exists!"</span>);
+        }
+        <span class="kw">this</span>.pool = <span class="kw">new</span> <span class="type">LinkedBlockingQueue</span>&lt;&gt;(MAX_CONNECTIONS);
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i &lt;= MAX_CONNECTIONS; i++) {
+            pool.<span class="fn">offer</span>(<span class="str">"DB-Conn-"</span> + i);
+        }
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"Initialized Connection Pool with "</span> + MAX_CONNECTIONS + <span class="str">" connections."</span>);
+    }
+
+    <span class="comment">// 2. Public static getter with Double-Checked Locking</span>
+    <span class="kw">public static</span> <span class="type">DatabaseConnectionPool</span> <span class="fn">getInstance</span>() {
+        <span class="kw">if</span> (instance == <span class="kw">null</span>) {
+            <span class="kw">synchronized</span> (<span class="type">DatabaseConnectionPool</span>.<span class="kw">class</span>) {
+                <span class="kw">if</span> (instance == <span class="kw">null</span>) {
+                    instance = <span class="kw">new</span> <span class="type">DatabaseConnectionPool</span>();
+                }
+            }
+        }
+        <span class="kw">return</span> instance;
+    }
+
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">borrowConnection</span>() <span class="kw">throws</span> <span class="type">InterruptedException</span> {
+        <span class="kw">return</span> pool.<span class="fn">take</span>();
+    }
+
+    <span class="kw">public void</span> <span class="fn">releaseConnection</span>(<span class="type">String</span> conn) {
+        <span class="kw">if</span> (conn != <span class="kw">null</span>) {
+            pool.<span class="fn">offer</span>(conn);
+        }
+    }
+
+    <span class="kw">public int</span> <span class="fn">availableCount</span>() {
+        <span class="kw">return</span> pool.<span class="fn">size</span>();
+    }
+}
+
+<span class="comment">// Driver to verify single instance across threads</span>
+<span class="kw">class</span> <span class="type">Main</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) <span class="kw">throws</span> <span class="type">InterruptedException</span> {
+        <span class="type">DatabaseConnectionPool</span> p1 = <span class="type">DatabaseConnectionPool</span>.<span class="fn">getInstance</span>();
+        <span class="type">DatabaseConnectionPool</span> p2 = <span class="type">DatabaseConnectionPool</span>.<span class="fn">getInstance</span>();
+
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"Same instance? "</span> + (p1 == p2)); <span class="comment">// true</span>
+
+        <span class="type">String</span> conn = p1.<span class="fn">borrowConnection</span>();
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"Borrowed via p1: "</span> + conn);
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"Available seen via p2: "</span> + p2.<span class="fn">availableCount</span>()); <span class="comment">// 4</span>
+        p2.<span class="fn">releaseConnection</span>(conn);
+    }
+}</pre>
+      </div>
+
+      <h3>B. Early / Eager Initialization &amp; Bill Pugh Static Inner Class</h3>
+      <p>
+        If your object is lightweight and always needed at boot, use <strong>Eager Initialization</strong>.
+        If you want <strong>Lazy + Thread-Safe without writing <code>synchronized</code> or <code>volatile</code></strong>, use the <strong>Bill Pugh Holder Pattern</strong> — it relies on the JVM guarantee that an inner static class is loaded only when referenced, and class initialization is inherently thread-safe.
+      </p>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="lang-label">Java — Eager vs. Bill Pugh Holder vs. Enum</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+<pre><span class="comment">// 1. Eager Initialization (Created when class loads — zero multi-threading locks needed)</span>
+<span class="kw">public class</span> <span class="type">EagerConfig</span> {
+    <span class="kw">private static final</span> <span class="type">EagerConfig</span> INSTANCE = <span class="kw">new</span> <span class="type">EagerConfig</span>();
+    <span class="kw">private</span> <span class="fn">EagerConfig</span>() {}
+    <span class="kw">public static</span> <span class="type">EagerConfig</span> <span class="fn">getInstance</span>() { <span class="kw">return</span> INSTANCE; }
+}
+
+<span class="comment">// 2. Bill Pugh Singleton (Lazy + Thread-Safe via JVM class-loader lock)</span>
+<span class="kw">public class</span> <span class="type">LazyHolderConfig</span> {
+    <span class="kw">private</span> <span class="fn">LazyHolderConfig</span>() {}
+
+    <span class="kw">private static class</span> <span class="type">Holder</span> {
+        <span class="kw">private static final</span> <span class="type">LazyHolderConfig</span> INSTANCE = <span class="kw">new</span> <span class="type">LazyHolderConfig</span>();
+    }
+
+    <span class="kw">public static</span> <span class="type">LazyHolderConfig</span> <span class="fn">getInstance</span>() {
+        <span class="kw">return</span> <span class="type">Holder</span>.INSTANCE; <span class="comment">// Holder class loads only on first call!</span>
+    }
+}
+
+<span class="comment">// 3. Enum Singleton (Joshua Bloch's Effective Java — immune to Reflection &amp; Serialization)</span>
+<span class="kw">public enum</span> <span class="type">AppRegistry</span> {
+    INSTANCE;
+
+    <span class="kw">public void</span> <span class="fn">registerService</span>(<span class="type">String</span> name) {
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"Registered: "</span> + name);
+    }
+}</pre>
+      </div>
+
+      <h3>Comparison of Singleton Implementations</h3>
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Approach</th>
+            <th>Initialization</th>
+            <th>Thread-Safe</th>
+            <th>Read Performance</th>
+            <th>Reflection / Serialization Safe</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Eager Initialization</strong></td>
+            <td>Early (at startup)</td>
+            <td>Yes (JVM classloader)</td>
+            <td>Fastest</td>
+            <td>Needs manual guards</td>
+          </tr>
+          <tr>
+            <td><strong>Naive Lazy</strong></td>
+            <td>Lazy</td>
+            <td>❌ No</td>
+            <td>Fast</td>
+            <td>No</td>
+          </tr>
+          <tr>
+            <td><strong>Synchronized Method</strong></td>
+            <td>Lazy</td>
+            <td>Yes</td>
+            <td>Slow (locks every call)</td>
+            <td>Needs manual guards</td>
+          </tr>
+          <tr>
+            <td><strong>Double-Checked Locking</strong></td>
+            <td>Lazy</td>
+            <td>Yes (needs <code>volatile</code>)</td>
+            <td>Very Fast</td>
+            <td>Needs manual guards</td>
+          </tr>
+          <tr>
+            <td><strong>Bill Pugh Holder</strong></td>
+            <td>Lazy</td>
+            <td>Yes (JVM classloader)</td>
+            <td>Fastest</td>
+            <td>Needs manual guards</td>
+          </tr>
+          <tr>
+            <td><strong>Enum Singleton</strong></td>
+            <td>Early (on first enum access)</td>
+            <td>Yes (JVM guaranteed)</td>
+            <td>Fastest</td>
+            <td>✅ Built-in (Best!)</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Section 5: How to Break & Protect a Singleton -->
+    <section class="content-section">
+      <h2>5. How Can a Singleton Be Broken (and How to Defend It)?</h2>
+      <p>
+        Senior LLD interviews frequently probe edge cases where a seemingly solid Singleton still creates a second instance:
+      </p>
+      <ul>
+        <li>
+          <strong>1. Java Reflection:</strong> Calling <code>constructor.setAccessible(true)</code> bypasses the <code>private</code> modifier and invokes the constructor a second time.<br>
+          <em>Defense:</em> Throw an exception inside the private constructor if <code>instance != null</code>, or use an <code>enum</code> (JVM forbids reflective instantiation of enums).
+        </li>
+        <li>
+          <strong>2. Serialization / Deserialization:</strong> If your Singleton implements <code>Serializable</code>, deserializing it via <code>ObjectInputStream.readObject()</code> creates a brand-new object in memory.<br>
+          <em>Defense:</em> Implement <code>protected Object readResolve() { return getInstance(); }</code> so deserialization returns the existing instance instead, or use an <code>enum</code>.
+        </li>
+        <li>
+          <strong>3. Object Cloning:</strong> If a parent class implements <code>Cloneable</code>, calling <code>clone()</code> creates a copy.<br>
+          <em>Defense:</em> Override <code>clone()</code> and throw <code>CloneNotSupportedException</code>.
+        </li>
+        <li>
+          <strong>4. Multiple ClassLoaders / Distributed Systems:</strong> A classic Singleton is unique <em>per ClassLoader per JVM</em>. In microservices with multiple pods, each container has its own Singleton — for cluster-wide uniqueness, use distributed locks/stores like Redis or ZooKeeper.
+        </li>
+      </ul>
+    </section>
+
+    <!-- Section 6: Real-World Examples -->
+    <section class="content-section">
+      <h2>6. Real-World Examples</h2>
+      <ol>
+        <li>
+          <strong>Centralized Logger:</strong> Applications route logs from hundreds of classes to one <code>Logger</code> / <code>LogManager</code> instance that manages file handles, buffering, and log rotation safely.
+        </li>
+        <li>
+          <strong>Database Connection Pool (e.g., HikariCP):</strong> Opening a TCP + auth handshake per query is too slow. One pool manager holds reusable connections and enforces max connection limits.
+        </li>
+        <li>
+          <strong>Configuration &amp; Feature Flag Manager:</strong> Loads <code>application.yml</code> or environment variables once at boot and provides fast, consistent read access everywhere.
+        </li>
+        <li>
+          <strong>Standard Java JDK Examples:</strong> <code>java.lang.Runtime.getRuntime()</code>, <code>java.awt.Desktop.getDesktop()</code>, and <code>java.lang.System.console()</code>. Note also Spring's <code>@Service</code> / <code>@Bean</code> default scope is <em>Singleton per ApplicationContext</em> (managed by the DI container rather than a static <code>getInstance()</code>).
+        </li>
+      </ol>
+    </section>
+
+    <!-- Section 7: When to Use / When NOT to Use -->
+    <section class="content-section">
+      <h2>7. When to Use vs. When NOT to Use</h2>
+
+      <div class="info-box tip">
+        <div class="box-title">✅ When to Use Singleton</div>
+        <p>
+          • You strictly need <strong>exactly one</strong> instance coordinating a shared resource (hardware device, connection pool, cache, logger, config).<br>
+          • Constructing the object is expensive and its state must be shared consistently across modules.<br>
+          • You want lazy initialization without exposing construction details to callers.
+        </p>
+      </div>
+
+      <div class="info-box warning">
+        <div class="box-title">⚠️ When NOT to Use Singleton (Common Pitfalls)</div>
+        <p>
+          • <strong>Global Mutable State:</strong> Using Singleton as a dumping ground for global variables creates hidden coupling — any class can mutate it, causing unpredictable bugs.<br>
+          • <strong>Hard to Unit Test:</strong> Static calls like <code>Config.getInstance()</code> are hard to mock or reset between tests. Prefer <strong>Dependency Injection</strong> (pass a single instance managed by Spring/Guice into constructors).<br>
+          • <strong>Violates Single Responsibility Principle (SRP):</strong> A classic Singleton both performs business logic AND controls its own lifecycle.<br>
+          • <strong>Future Multi-Instance Needs:</strong> If you might ever need two configs (e.g., primary DB + analytics DB), hardcoding a Singleton will force painful refactoring.
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 8: Common Interview Questions (Flashcards) -->
+    <section class="content-section">
+      <h2>8. Test Yourself: Common Interview Questions</h2>
+      <p>Click any card below to reveal the interview-ready answer.</p>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q1: Why is the <code>volatile</code> keyword mandatory in Double-Checked Locking?</div>
+          <div class="answer">
+            Without <code>volatile</code>, the JVM/JIT compiler can reorder the steps of <code>instance = new Singleton()</code>:
+            (1) allocate memory, (2) assign reference to <code>instance</code>, (3) run constructor.
+            If Thread B checks <code>if (instance == null)</code> between steps 2 and 3, it sees a non-null reference to a
+            <strong>partially constructed object</strong> and crashes or reads default values. <code>volatile</code> establishes a
+            <em>happens-before</em> relationship that forbids this reordering and flushes writes to main memory.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q2: Eager vs. Lazy Initialization — when would you choose one over the other?</div>
+          <div class="answer">
+            Choose <strong>Eager Initialization</strong> when the instance is lightweight, always needed during application execution,
+            and you want zero runtime locking (it initializes at class-load time when only the main/bootstrap flow runs).
+            Choose <strong>Lazy Initialization</strong> (DCL or Bill Pugh Holder) when the object is heavy (e.g., allocates large buffers or DB pools),
+            might not be used in every run, or slows down application startup.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q3: How can someone break a Singleton in Java, and what is the cleanest fix?</div>
+          <div class="answer">
+            A standard class-based Singleton can be broken via:
+            (1) <strong>Reflection</strong> (<code>setAccessible(true)</code>),
+            (2) <strong>Deserialization</strong> (creates a new object unless <code>readResolve()</code> is defined), and
+            (3) <strong>Cloning</strong> (unless <code>clone()</code> throws <code>CloneNotSupportedException</code>).
+            The cleanest built-in fix in Java is an <strong>Enum Singleton</strong> (<code>public enum MySingleton { INSTANCE; }</code>),
+            because the JVM natively prevents reflective instantiation and preserves singleton identity during serialization.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard">
+          <div class="question">Q4: Why do many senior engineers call Singleton an "anti-pattern", and how do modern frameworks handle it?</div>
+          <div class="answer">
+            Classic static Singletons hide class dependencies (callers reach out globally instead of declaring what they need in their constructor),
+            introduce shared mutable state, and make unit testing difficult because you can't easily swap in mocks or isolate test runs.
+            Modern frameworks like <strong>Spring</strong> solve this via <strong>Dependency Injection</strong>: the IoC container creates a single
+            instance of a normal class (singleton scope) and injects it into constructors, giving you single-instance efficiency <em>with</em> testability and loose coupling.
+          </div>
+          <div class="hint">Click to reveal answer</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Recap -->
+    <div class="recap-box">
+      <h3>🔑 Quick Recap</h3>
+      <ul>
+        <li><strong>Core Idea:</strong> Guarantee only <em>one object</em> of a class exists and expose a single global access point.</li>
+        <li><strong>3 Mandatory Parts:</strong> <code>private</code> constructor, <code>private static</code> instance variable, <code>public static</code> getter (<code>getInstance()</code>).</li>
+        <li><strong>Eager (Early) Initialization:</strong> Created at startup/class-load time — avoids multi-threading lock overhead completely, great for lightweight always-needed objects.</li>
+        <li><strong>Lazy Initialization:</strong> Created only when first requested — saves startup resources, but must be thread-safe.</li>
+        <li><strong>Double-Checked Locking (DCL):</strong> Check <code>null</code> &rarr; acquire <code>synchronized</code> lock &rarr; check <code>null</code> again &rarr; create &rarr; unlock. Always mark the instance <code>volatile</code>!</li>
+        <li><strong>Best Java Alternatives:</strong> <em>Bill Pugh Static Inner Holder</em> (lazy + thread-safe without <code>synchronized</code>) and <em>Enum Singleton</em> (immune to reflection &amp; serialization).</li>
+        <li><strong>Interview Caution:</strong> Watch out for Reflection, Serialization (<code>readResolve</code>), Cloning, and prefer Dependency Injection over static Singletons for testable code.</li>
+      </ul>
+    </div>
+
+    <!-- Prev / Next Navigation -->
+    <nav class="detail-nav">
+      <a href="prototype.html" class="nav-btn prev">
+        <span class="nav-label">&larr; Previous Topic</span>
+        <span class="nav-title">Prototype Pattern</span>
+      </a>
+      <a href="observer.html" class="nav-btn next">
+        <span class="nav-label">Next Topic &rarr;</span>
+        <span class="nav-title">Observer Pattern</span>
+      </a>
+    </nav>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>LLD Revision Hub — Built from your notes 📚 | Last updated: November 2026</p>
+  </footer>
+
+  <script src="../js/app.js"></script>
+  <script src="../js/audio-player.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
