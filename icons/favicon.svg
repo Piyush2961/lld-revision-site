@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Full-bleed rounded tile matching navbar [LLD] emblem + aihero.dev palette -->
+  <rect x="0" y="0" width="512" height="512" rx="112" fill="#0B0B0B"/>
+  <rect x="28" y="28" width="456" height="456" rx="88" fill="#F5C451"/>
+
+  <!-- Geometric L + L + D monogram + audio play notch inside D -->
+  <!-- First L -->
+  <path d="M96 172 H138 V304 H200 V340 H96 Z" fill="#0B0B0B"/>
+  <!-- Second L -->
+  <path d="M214 172 H256 V304 H316 V340 H214 Z" fill="#0B0B0B"/>
+  <!-- Structural D frame -->
+  <path fill-rule="evenodd" d="M332 172 H372 C416 172 440 202 440 256 C440 310 416 340 372 340 H332 Z M370 208 V304 H373 C392 304 401 286 401 256 C401 226 392 208 373 208 Z" fill="#0B0B0B"/>
+
+  <!-- Top architectural telemetry accent bar & audio dot -->
+  <rect x="96" y="108" width="220" height="22" rx="11" fill="#0B0B0B" fill-opacity="0.22"/>
+  <circle cx="418" cy="119" r="14" fill="#0B0B0B"/>
+
+  <!-- Bottom crisp audio play badge strip -->
+  <rect x="96" y="380" width="320" height="24" rx="12" fill="#0B0B0B"/>
+</svg>

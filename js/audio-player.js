@@ -1043,36 +1043,39 @@
     const cards = document.querySelectorAll('.topic-card');
     if (!cards.length) return;
 
-    // 1. Inject quick-play button on each topic card footer
+    // 1. Wire (or inject if absent) per-lecture quick-play button on each topic card
     cards.forEach((card) => {
-      const href = card.getAttribute('href') || '';
+      const linkEl = card.matches('a[href]') ? card : card.querySelector('a[href]');
+      const href = linkEl?.getAttribute('href') || '';
       const m = href.match(/pages\/([^/]+?)\.html/);
-      if (!m) return;
-      const slug = m[1];
-      const footer = card.querySelector('.card-footer');
-      if (!footer || footer.querySelector('.card-listen-btn')) return;
+      const existingBtn = card.querySelector('.card-listen-btn');
+      const slug = existingBtn?.getAttribute('data-card-listen') || (m ? m[1] : null);
+      if (!slug) return;
 
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'card-listen-btn';
-      btn.setAttribute('data-card-listen', slug);
-      btn.title = 'Listen to audio lecture';
-      btn.innerHTML = '🎧 Listen';
-      btn.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        if (currentSlug === slug && (audioEl?.src || ttsPlaying)) {
-          togglePlayPause();
-        } else {
-          playSlug(slug);
-        }
-      });
+      let btn = existingBtn;
+      if (!btn) {
+        const footer = card.querySelector('.card-footer');
+        if (!footer) return;
+        btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'card-listen-btn';
+        btn.setAttribute('data-card-listen', slug);
+        btn.title = 'Listen to audio lecture';
+        btn.textContent = '▶ Listen Audio';
+        footer.insertBefore(btn, footer.firstChild);
+      }
 
-      const arrow = footer.querySelector('.card-arrow');
-      if (arrow) {
-        footer.insertBefore(btn, arrow);
-      } else {
-        footer.appendChild(btn);
+      if (!btn.dataset.audioBound) {
+        btn.dataset.audioBound = '1';
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (currentSlug === slug && (audioEl?.src || ttsPlaying)) {
+            togglePlayPause();
+          } else {
+            playSlug(slug);
+          }
+        });
       }
     });
 
@@ -1170,22 +1173,27 @@
       btn.textContent = done ? '✓ Completed' : '○ Mark Completed';
     });
 
-    // Update Home Card buttons
+    // Update Home Card buttons & active card frame
     document.querySelectorAll('[data-card-listen]').forEach((btn) => {
       const slug = btn.getAttribute('data-card-listen');
       const dur = metadataMap[slug]?.duration || 0;
       const pos = positions[slug]?.time || 0;
       const isThis = currentSlug === slug;
+      const card = btn.closest('.topic-card');
 
       btn.classList.toggle('playing', isThis && playing);
+      if (card) card.classList.toggle('is-playing', isThis && playing);
+
       if (isThis && playing) {
-        btn.textContent = '⏸ Playing';
+        btn.textContent = '⏸ Playing Audio';
+      } else if (isThis && !playing && audioEl?.src) {
+        btn.textContent = `▶ Resume (${formatTime(audioEl.currentTime)})`;
       } else if (pos > 5 && dur > 0 && pos < dur - 5) {
-        btn.textContent = `▶ ${formatMinsShort(dur - pos)} left`;
+        btn.textContent = `▶ Resume · ${formatMinsShort(dur - pos)} left`;
       } else if (dur > 0) {
-        btn.textContent = `🎧 ${formatMinsShort(dur)}`;
+        btn.textContent = `▶ Listen · ${formatMinsShort(dur)}`;
       } else {
-        btn.textContent = '🎧 Listen';
+        btn.textContent = '▶ Listen Audio';
       }
     });
 
