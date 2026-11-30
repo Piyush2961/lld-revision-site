@@ -1,7 +1,7 @@
 // Service Worker for LLD Revision Hub
 // Supports offline caching and Safari/Chrome HTTP Range requests (206 Partial Content) for audio
 
-const CACHE_NAME = 'lld-hub-v6';
+const CACHE_NAME = 'lld-hub-v7';
 const AUDIO_CACHE = 'lld-audio-v2';
 
 const CORE_ASSETS = [

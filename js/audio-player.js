@@ -11,29 +11,29 @@
 
   // ===== Ordered Curriculum Playlist (23 Lectures) =====
   const PLAYLIST = [
-    { slug: 'srp', title: 'S — Single Responsibility Principle', category: 'SOLID Principles' },
-    { slug: 'ocp', title: 'O — Open/Closed Principle', category: 'SOLID Principles' },
-    { slug: 'lsp', title: 'L — Liskov Substitution Principle', category: 'SOLID Principles' },
-    { slug: 'isp', title: 'I — Interface Segregation Principle', category: 'SOLID Principles' },
-    { slug: 'dip', title: 'D — Dependency Inversion Principle', category: 'SOLID Principles' },
-    { slug: 'kiss-yagni-dry', title: 'KISS, YAGNI & DRY', category: 'Design Principles' },
-    { slug: 'uml', title: 'UML Relationships', category: 'UML & Modeling' },
-    { slug: 'factory', title: 'Factory Pattern', category: 'Creational Patterns' },
-    { slug: 'builder', title: 'Builder Pattern', category: 'Creational Patterns' },
-    { slug: 'prototype', title: 'Prototype Pattern', category: 'Creational Patterns' },
-    { slug: 'singleton', title: 'Singleton Pattern', category: 'Creational Patterns' },
-    { slug: 'observer', title: 'Observer Pattern', category: 'Behavioural Patterns' },
-    { slug: 'command', title: 'Command Pattern', category: 'Behavioural Patterns' },
-    { slug: 'chain-of-responsibility', title: 'Chain of Responsibility', category: 'Behavioural Patterns' },
-    { slug: 'iterator', title: 'Iterator Pattern', category: 'Behavioural Patterns' },
-    { slug: 'strategy', title: 'Strategy Pattern', category: 'Behavioural Patterns' },
-    { slug: 'template', title: 'Template Method Pattern', category: 'Behavioural Patterns' },
-    { slug: 'adapter', title: 'Adapter Pattern', category: 'Structural Patterns' },
-    { slug: 'decorator', title: 'Decorator Pattern', category: 'Structural Patterns' },
-    { slug: 'bridge', title: 'Bridge Pattern', category: 'Structural Patterns' },
-    { slug: 'composite', title: 'Composite Pattern', category: 'Structural Patterns' },
-    { slug: 'facade', title: 'Facade Pattern', category: 'Structural Patterns' },
-    { slug: 'proxy', title: 'Proxy Pattern', category: 'Structural Patterns' }
+    { slug: 'srp', title: 'S — Single Responsibility Principle', category: 'SOLID Principles', duration: 778.5 },
+    { slug: 'ocp', title: 'O — Open/Closed Principle', category: 'SOLID Principles', duration: 938.0 },
+    { slug: 'lsp', title: 'L — Liskov Substitution Principle', category: 'SOLID Principles', duration: 698.2 },
+    { slug: 'isp', title: 'I — Interface Segregation Principle', category: 'SOLID Principles', duration: 804.4 },
+    { slug: 'dip', title: 'D — Dependency Inversion Principle', category: 'SOLID Principles', duration: 843.8 },
+    { slug: 'kiss-yagni-dry', title: 'KISS, YAGNI & DRY', category: 'Design Principles', duration: 745.4 },
+    { slug: 'uml', title: 'UML Relationships', category: 'UML & Modeling', duration: 929.8 },
+    { slug: 'factory', title: 'Factory Pattern', category: 'Creational Patterns', duration: 712.3 },
+    { slug: 'builder', title: 'Builder Pattern', category: 'Creational Patterns', duration: 834.6 },
+    { slug: 'prototype', title: 'Prototype Pattern', category: 'Creational Patterns', duration: 741.0 },
+    { slug: 'singleton', title: 'Singleton Pattern', category: 'Creational Patterns', duration: 795.9 },
+    { slug: 'observer', title: 'Observer Pattern', category: 'Behavioural Patterns', duration: 867.0 },
+    { slug: 'command', title: 'Command Pattern', category: 'Behavioural Patterns', duration: 796.9 },
+    { slug: 'chain-of-responsibility', title: 'Chain of Responsibility', category: 'Behavioural Patterns', duration: 777.2 },
+    { slug: 'iterator', title: 'Iterator Pattern', category: 'Behavioural Patterns', duration: 884.5 },
+    { slug: 'strategy', title: 'Strategy Pattern', category: 'Behavioural Patterns', duration: 697.0 },
+    { slug: 'template', title: 'Template Method Pattern', category: 'Behavioural Patterns', duration: 697.6 },
+    { slug: 'adapter', title: 'Adapter Pattern', category: 'Structural Patterns', duration: 778.9 },
+    { slug: 'decorator', title: 'Decorator Pattern', category: 'Structural Patterns', duration: 715.9 },
+    { slug: 'bridge', title: 'Bridge Pattern', category: 'Structural Patterns', duration: 714.5 },
+    { slug: 'composite', title: 'Composite Pattern', category: 'Structural Patterns', duration: 737.2 },
+    { slug: 'facade', title: 'Facade Pattern', category: 'Structural Patterns', duration: 916.6 },
+    { slug: 'proxy', title: 'Proxy Pattern', category: 'Structural Patterns', duration: 863.1 }
   ];
 
   // ===== Constants & Storage Keys =====
@@ -45,7 +45,7 @@
   const AUDIO_CACHE = 'lld-audio-v2';
   const SPEEDS = [0.75, 1.0, 1.25, 1.5, 1.75, 2.0];
 
-  const IS_SUBPAGE = /\/pages\/[^/]+\.html$/i.test(window.location.pathname);
+  const IS_SUBPAGE = /(?:^|\/)pages\/[^/]+(?:\.html)?$/i.test(window.location.pathname) || !!document.querySelector('.detail-page');
   const PREFIX = IS_SUBPAGE ? '../' : '';
 
   // ===== State =====
@@ -56,7 +56,7 @@
   if (!SPEEDS.includes(playbackRate)) playbackRate = 1.0;
 
   let autoNext = localStorage.getItem(STORAGE_AUTONEXT) !== 'false';
-  let metadataMap = {};
+  let metadataMap = Object.fromEntries(PLAYLIST.map((t) => [t.slug, { duration: t.duration }]));
   let cachedSet = new Set();
   let playerEl = null;
   let queueOpen = false;
@@ -956,84 +956,93 @@
     updateProgressUI();
   }
 
-  // ===== Lecture Page UI Injection =====
+  // ===== Lecture Page UI Injection & Binding =====
+  function getLectureSlug() {
+    const attrSlug =
+      document.querySelector('[data-lecture-listen]')?.getAttribute('data-lecture-listen') ||
+      document.querySelector('[data-lecture-float-listen]')?.getAttribute('data-lecture-float-listen');
+    if (attrSlug) return attrSlug;
+    const match = window.location.pathname.match(/pages\/([^/]+?)(?:\.html)?\/?$/i);
+    return match ? match[1] : null;
+  }
+
   function setupLecturePage() {
-    const match = window.location.pathname.match(/pages\/([^/]+?)\.html$/i);
-    if (!match) return;
+    const slug = getLectureSlug();
+    if (!slug) return;
 
-    const slug = match[1];
     const heroEl = document.querySelector('.detail-hero');
-    if (!heroEl || heroEl.querySelector('.lecture-audio-actions')) return;
+    let actions = heroEl?.querySelector('.lecture-audio-actions');
 
-    const actions = document.createElement('div');
-    actions.className = 'lecture-audio-actions';
+    if (heroEl && !actions) {
+      actions = document.createElement('div');
+      actions.className = 'lecture-audio-actions';
+      actions.setAttribute('data-lecture-actions', slug);
+      actions.innerHTML = `
+        <button type="button" class="listen-btn" data-lecture-listen="${slug}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
+            <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
+          </svg>
+          <span>▶ Listen Audio</span>
+        </button>
+        <button type="button" class="secondary-audio-btn restart-audio-btn" data-lecture-restart="${slug}" title="Restart audio from beginning" style="display:none">↻ Restart</button>
+        <button type="button" class="secondary-audio-btn offline-lecture-btn" data-lecture-offline="${slug}">📥 Save Offline</button>
+        <button type="button" class="secondary-audio-btn complete-lecture-btn" data-lecture-complete="${slug}">○ Mark Completed</button>
+      `;
+      heroEl.appendChild(actions);
+    }
 
-    const listenBtn = document.createElement('button');
-    listenBtn.type = 'button';
-    listenBtn.className = 'listen-btn';
-    listenBtn.setAttribute('data-lecture-listen', slug);
-    listenBtn.innerHTML = `
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-        <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
-        <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
-      </svg>
-      <span>Listen to Lecture</span>
-    `;
-    listenBtn.addEventListener('click', () => {
-      if (currentSlug === slug && (audioEl?.src || ttsPlaying)) {
-        togglePlayPause();
-      } else {
-        playSlug(slug);
-      }
-    });
-
-    const restartBtn = document.createElement('button');
-    restartBtn.type = 'button';
-    restartBtn.className = 'secondary-audio-btn restart-audio-btn';
-    restartBtn.setAttribute('data-lecture-restart', slug);
-    restartBtn.title = 'Restart audio from beginning';
-    restartBtn.textContent = '↻ Restart';
-    restartBtn.style.display = 'none';
-    restartBtn.addEventListener('click', () => playSlug(slug, { restart: true }));
-
-    const offlineBtn = document.createElement('button');
-    offlineBtn.type = 'button';
-    offlineBtn.className = 'secondary-audio-btn offline-lecture-btn';
-    offlineBtn.setAttribute('data-lecture-offline', slug);
-    offlineBtn.textContent = '📥 Save Offline';
-    offlineBtn.addEventListener('click', async () => {
-      offlineBtn.disabled = true;
-      offlineBtn.textContent = 'Saving...';
-      const ok = await cacheLectureAudio(slug);
-      offlineBtn.disabled = false;
-      offlineBtn.textContent = ok ? '✓ Saved Offline' : 'Retry Save';
-      offlineBtn.classList.toggle('saved', ok);
-    });
-
-    const completeBtn = document.createElement('button');
-    completeBtn.type = 'button';
-    completeBtn.className = 'secondary-audio-btn complete-lecture-btn';
-    completeBtn.setAttribute('data-lecture-complete', slug);
-    completeBtn.addEventListener('click', () => {
-      try {
-        const prog = JSON.parse(localStorage.getItem(STORAGE_PROGRESS) || '{}');
-        if (prog[slug]) {
-          delete prog[slug];
+    const bindPlayClick = (btn) => {
+      if (!btn || btn.dataset.audioBound) return;
+      btn.dataset.audioBound = '1';
+      btn.addEventListener('click', () => {
+        if (currentSlug === slug && (audioEl?.src || ttsPlaying)) {
+          togglePlayPause();
         } else {
-          prog[slug] = true;
+          playSlug(slug);
         }
-        localStorage.setItem(STORAGE_PROGRESS, JSON.stringify(prog));
-      } catch {
-        // Ignore
-      }
-      refreshAllBadges();
-    });
+      });
+    };
 
-    actions.appendChild(listenBtn);
-    actions.appendChild(restartBtn);
-    actions.appendChild(offlineBtn);
-    actions.appendChild(completeBtn);
-    heroEl.appendChild(actions);
+    document.querySelectorAll(`[data-lecture-listen="${slug}"], [data-lecture-float-listen="${slug}"]`).forEach(bindPlayClick);
+
+    const restartBtn = document.querySelector(`[data-lecture-restart="${slug}"]`);
+    if (restartBtn && !restartBtn.dataset.audioBound) {
+      restartBtn.dataset.audioBound = '1';
+      restartBtn.addEventListener('click', () => playSlug(slug, { restart: true }));
+    }
+
+    const offlineBtn = document.querySelector(`[data-lecture-offline="${slug}"]`);
+    if (offlineBtn && !offlineBtn.dataset.audioBound) {
+      offlineBtn.dataset.audioBound = '1';
+      offlineBtn.addEventListener('click', async () => {
+        offlineBtn.disabled = true;
+        offlineBtn.textContent = 'Saving...';
+        const ok = await cacheLectureAudio(slug);
+        offlineBtn.disabled = false;
+        offlineBtn.textContent = ok ? '✓ Saved Offline' : 'Retry Save';
+        offlineBtn.classList.toggle('saved', ok);
+      });
+    }
+
+    const completeBtn = document.querySelector(`[data-lecture-complete="${slug}"]`);
+    if (completeBtn && !completeBtn.dataset.audioBound) {
+      completeBtn.dataset.audioBound = '1';
+      completeBtn.addEventListener('click', () => {
+        try {
+          const prog = JSON.parse(localStorage.getItem(STORAGE_PROGRESS) || '{}');
+          if (prog[slug]) {
+            delete prog[slug];
+          } else {
+            prog[slug] = true;
+          }
+          localStorage.setItem(STORAGE_PROGRESS, JSON.stringify(prog));
+        } catch {
+          // Ignore
+        }
+        refreshAllBadges();
+      });
+    }
 
     refreshAllBadges();
   }
@@ -1129,7 +1138,7 @@
     const positions = loadPositions();
     const playing = isCurrentlyPlaying();
 
-    // Update Lecture Page buttons
+    // Update Lecture Page buttons (Hero & Floating Dock)
     document.querySelectorAll('[data-lecture-listen]').forEach((btn) => {
       const slug = btn.getAttribute('data-lecture-listen');
       const span = btn.querySelector('span');
@@ -1139,21 +1148,45 @@
 
       btn.classList.toggle('playing', isThis && playing);
 
-      if (isThis && playing) {
-        span.textContent = 'Playing — Tap to Pause';
-      } else if (isThis && !playing && audioEl?.src) {
-        span.textContent = `Paused (${formatTime(audioEl.currentTime)}) — Resume`;
-      } else if (pos > 5 && dur > 0 && pos < dur - 5) {
-        span.textContent = `Resume Audio (${formatTime(dur - pos)} left)`;
-      } else if (dur > 0) {
-        span.textContent = `Listen to Lecture (${formatMinsShort(dur)})`;
-      } else {
-        span.textContent = 'Listen to Lecture';
+      if (span) {
+        if (isThis && playing) {
+          span.textContent = '⏸ Playing Audio';
+        } else if (isThis && !playing && audioEl?.src) {
+          span.textContent = `▶ Resume (${formatTime(audioEl.currentTime)})`;
+        } else if (pos > 5 && dur > 0 && pos < dur - 5) {
+          span.textContent = `▶ Resume · ${formatMinsShort(dur - pos)} left`;
+        } else if (dur > 0) {
+          span.textContent = `▶ Listen · ${formatMinsShort(dur)}`;
+        } else {
+          span.textContent = '▶ Listen Audio';
+        }
       }
 
       const restartBtn = document.querySelector(`[data-lecture-restart="${slug}"]`);
       if (restartBtn) {
         restartBtn.style.display = (pos > 5 || (isThis && (audioEl?.currentTime || 0) > 5)) ? '' : 'none';
+      }
+    });
+
+    document.querySelectorAll('[data-lecture-float-listen]').forEach((btn) => {
+      const slug = btn.getAttribute('data-lecture-float-listen');
+      const span = btn.querySelector('span') || btn;
+      const dur = metadataMap[slug]?.duration || 0;
+      const pos = positions[slug]?.time || 0;
+      const isThis = currentSlug === slug;
+
+      btn.classList.toggle('playing', isThis && playing);
+
+      if (isThis && playing) {
+        span.textContent = '⏸ Playing';
+      } else if (isThis && !playing && audioEl?.src) {
+        span.textContent = '▶ Resume';
+      } else if (pos > 5 && dur > 0 && pos < dur - 5) {
+        span.textContent = `▶ ${formatMinsShort(dur - pos)} left`;
+      } else if (dur > 0) {
+        span.textContent = `▶ Listen · ${formatMinsShort(dur)}`;
+      } else {
+        span.textContent = '▶ Listen';
       }
     });
 

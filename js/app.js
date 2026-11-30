@@ -280,9 +280,9 @@ function initResponsiveTables() {
   });
 }
 
-// ===== Floating Back Button on Lecture Pages =====
+// ===== Floating Listen + Back Dock on Lecture Pages =====
 function initFloatingBackButton() {
-  if (!document.querySelector('.detail-page') || document.querySelector('.floating-back-btn')) return;
+  if (!document.querySelector('.detail-page') || document.querySelector('.floating-lecture-dock')) return;
 
   const targetLink =
     document.querySelector('.breadcrumb a[href*="index.html#"]') ||
@@ -291,19 +291,40 @@ function initFloatingBackButton() {
 
   const backHref = targetLink?.getAttribute('href') || '../index.html';
 
-  const btn = document.createElement('a');
-  btn.href = backHref;
-  btn.className = 'floating-back-btn';
-  btn.setAttribute('aria-label', 'Back to topics');
-  btn.title = 'Back to topics';
-  btn.innerHTML = `
+  const heroListen = document.querySelector('[data-lecture-listen]');
+  const pathMatch = window.location.pathname.match(/pages\/([^/]+?)(?:\.html)?\/?$/i);
+  const slug = heroListen?.getAttribute('data-lecture-listen') || (pathMatch ? pathMatch[1] : null);
+  const initialLabel = heroListen?.querySelector('span')?.textContent?.trim() || '▶ Listen';
+
+  const dock = document.createElement('div');
+  dock.className = 'floating-lecture-dock';
+  dock.setAttribute('role', 'region');
+  dock.setAttribute('aria-label', 'Lecture quick controls');
+
+  if (slug) {
+    const listenBtn = document.createElement('button');
+    listenBtn.type = 'button';
+    listenBtn.className = 'floating-listen-btn';
+    listenBtn.setAttribute('data-lecture-float-listen', slug);
+    listenBtn.title = 'Listen to audio lecture';
+    listenBtn.innerHTML = `<span>${initialLabel}</span>`;
+    dock.appendChild(listenBtn);
+  }
+
+  const backBtn = document.createElement('a');
+  backBtn.href = backHref;
+  backBtn.className = 'floating-back-btn';
+  backBtn.setAttribute('aria-label', 'Back to topics');
+  backBtn.title = 'Back to topics';
+  backBtn.innerHTML = `
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M19 12H5"/><polyline points="12 19 5 12 12 5"/>
     </svg>
     <span>Back</span>
   `;
 
-  document.body.appendChild(btn);
+  dock.appendChild(backBtn);
+  document.body.appendChild(dock);
 }
 
 // ===== Mobile Menu =====

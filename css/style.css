@@ -1965,12 +1965,51 @@ body.has-audio-player {
   }
 }
 
-/* ===== Floating Back Button (Lecture Detail Pages) ===== */
-.floating-back-btn {
+/* ===== Floating Lecture Dock (Listen + Back on Detail Pages) ===== */
+.floating-lecture-dock {
   position: fixed;
   right: 1.5rem;
   bottom: 1.5rem;
   z-index: 950;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: bottom 0.28s ease;
+}
+
+.floating-listen-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 42px;
+  padding: 0.6rem 1.05rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--action);
+  background: var(--action);
+  color: var(--on-action);
+  font-family: var(--font-main);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  transition: transform 0.16s ease, background-color 0.15s ease;
+  white-space: nowrap;
+}
+
+.floating-listen-btn:hover {
+  background: var(--action-hover);
+  border-color: var(--action-hover);
+  transform: translateY(-2px);
+}
+
+.floating-listen-btn.playing {
+  background: var(--surface);
+  border-color: var(--success-border);
+  color: var(--success);
+}
+
+.floating-back-btn {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
@@ -1988,7 +2027,8 @@ body.has-audio-player {
   font-weight: 600;
   letter-spacing: 0.02em;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
-  transition: transform 0.16s ease, border-color 0.16s ease, bottom 0.28s ease;
+  transition: transform 0.16s ease, border-color 0.16s ease;
+  white-space: nowrap;
 }
 
 .floating-back-btn:hover {
@@ -1997,18 +2037,24 @@ body.has-audio-player {
   transform: translateY(-2px);
 }
 
-body.has-audio-player .floating-back-btn {
+body.has-audio-player .floating-lecture-dock {
   bottom: 5.5rem;
 }
 
 @media (max-width: 768px) {
-  .floating-back-btn {
+  .floating-lecture-dock {
     right: 1rem;
     bottom: 1rem;
-    padding: 0.58rem 0.95rem;
+    gap: 0.45rem;
   }
 
-  body.has-audio-player .floating-back-btn {
+  .floating-listen-btn,
+  .floating-back-btn {
+    padding: 0.56rem 0.9rem;
+    font-size: 0.8rem;
+  }
+
+  body.has-audio-player .floating-lecture-dock {
     bottom: calc(8.75rem + env(safe-area-inset-bottom, 0px));
   }
 }
