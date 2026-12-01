@@ -209,6 +209,7 @@ function initCheckboxes() {
         delete prog[topic];
       }
       saveProgress(prog);
+      window.HubCloudSync?.recordProgress(topic, nextState);
       renderCardCheckboxState(box, nextState);
       updateProgressBar();
       window.dispatchEvent(new CustomEvent('lld-progress-updated', { detail: { slug: topic, completed: nextState } }));
@@ -383,6 +384,10 @@ function applyTheme(theme) {
 function initTheme() {
   applyTheme(getSavedTheme());
 
+  window.addEventListener('lld-theme-updated', (e) => {
+    applyTheme(e.detail?.theme || getSavedTheme());
+  });
+
   document.querySelectorAll('.theme-toggle').forEach((btn) => {
     if (btn.dataset.themeBound) return;
     btn.dataset.themeBound = '1';
@@ -394,6 +399,7 @@ function initTheme() {
         // Ignore storage errors
       }
       applyTheme(next);
+      window.HubCloudSync?.recordTheme(next);
     });
   });
 }

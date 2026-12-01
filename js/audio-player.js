@@ -116,12 +116,13 @@
     }
   }
 
-  function savePosition(slug, time, duration) {
+  function savePosition(slug, time, duration, immediate = false) {
     if (!slug || !Number.isFinite(time)) return;
     const positions = loadPositions();
+    const resolvedDur = Number.isFinite(duration) && duration > 0 ? Math.floor(duration) : (metadataMap[slug]?.duration || 0);
     positions[slug] = {
       time: Math.floor(time),
-      duration: Number.isFinite(duration) && duration > 0 ? Math.floor(duration) : (metadataMap[slug]?.duration || 0),
+      duration: resolvedDur,
       updatedAt: Date.now()
     };
     try {
@@ -130,6 +131,7 @@
     } catch {
       // Ignore quota errors
     }
+    window.HubCloudSync?.recordAudioPosition(slug, time, resolvedDur, immediate);
   }
 
   function clearPosition(slug) {
@@ -140,6 +142,7 @@
     } catch {
       // Ignore
     }
+    window.HubCloudSync?.recordAudioCleared(slug);
   }
 
   function markTopicCompleted(slug) {
@@ -149,6 +152,7 @@
       if (!prog[slug]) {
         prog[slug] = true;
         localStorage.setItem(STORAGE_PROGRESS, JSON.stringify(prog));
+        window.HubCloudSync?.recordProgress(slug, true);
         window.dispatchEvent(new CustomEvent('lld-progress-updated', { detail: { slug, completed: true } }));
       }
     } catch {
@@ -263,7 +267,7 @@
 
     audioEl.addEventListener('pause', () => {
       if (!audioEl.ended) {
-        savePosition(currentSlug, audioEl.currentTime, audioEl.duration);
+        savePosition(currentSlug, audioEl.currentTime, audioEl.duration, true);
         updateMediaSessionState('paused');
         updatePlayerUI();
         refreshAllBadges();
@@ -575,6 +579,7 @@
     applyPlaybackRate();
     updateSpeedUI();
     updateMediaPositionState();
+    window.HubCloudSync?.recordSpeed(rate);
     if (currentMode === 'tts' && ttsPlaying && !ttsPaused) {
       window.speechSynthesis?.cancel();
       speakTtsChunk(ttsIndex);
@@ -595,6 +600,7 @@
       // Ignore
     }
     updateAutoNextUI();
+    window.HubCloudSync?.recordAutoNext(autoNext);
   }
 
   function isCurrentlyPlaying() {
@@ -794,25 +800,29 @@
 
     // Seek bar interaction (click & touch)
     const seekTrack = playerEl.querySelector('.audio-seek-track');
-    const seekFromClientX = (clientX) => {
+    const seekFromClientX = (clientX, immediateSync = false) => {
       if (currentMode !== 'audio' || !audioEl || !Number.isFinite(audioEl.duration) || audioEl.duration <= 0) return;
       const rect = seekTrack.getBoundingClientRect();
       const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
       audioEl.currentTime = ratio * audioEl.duration;
+      savePosition(currentSlug, audioEl.currentTime, audioEl.duration, immediateSync);
       updateProgressUI();
       updateMediaPositionState();
     };
 
-    seekTrack.addEventListener('click', (e) => seekFromClientX(e.clientX));
+    seekTrack.addEventListener('click', (e) => seekFromClientX(e.clientX, true));
     seekTrack.addEventListener('touchstart', (e) => {
       isSeeking = true;
-      if (e.touches[0]) seekFromClientX(e.touches[0].clientX);
+      if (e.touches[0]) seekFromClientX(e.touches[0].clientX, false);
     }, { passive: true });
     seekTrack.addEventListener('touchmove', (e) => {
-      if (e.touches[0]) seekFromClientX(e.touches[0].clientX);
+      if (e.touches[0]) seekFromClientX(e.touches[0].clientX, false);
     }, { passive: true });
     seekTrack.addEventListener('touchend', () => {
       isSeeking = false;
+      if (currentMode === 'audio' && audioEl && currentSlug) {
+        savePosition(currentSlug, audioEl.currentTime, audioEl.duration, true);
+      }
     }, { passive: true });
 
     document.body.appendChild(playerEl);
@@ -1037,6 +1047,8 @@
             prog[slug] = true;
           }
           localStorage.setItem(STORAGE_PROGRESS, JSON.stringify(prog));
+          window.HubCloudSync?.recordProgress(slug, Boolean(prog[slug]));
+          window.dispatchEvent(new CustomEvent('lld-progress-updated', { detail: { slug, completed: Boolean(prog[slug]) } }));
         } catch {
           // Ignore
         }
@@ -1269,6 +1281,22 @@
     refreshCachedSet();
 
     window.addEventListener('lld-progress-updated', refreshAllBadges);
+    window.addEventListener('lld-sync-updated', () => {
+      const savedRate = parseFloat(localStorage.getItem(STORAGE_SPEED) || '1.0');
+      if (SPEEDS.includes(savedRate)) playbackRate = savedRate;
+      autoNext = localStorage.getItem(STORAGE_AUTONEXT) !== 'false';
+      applyPlaybackRate();
+      updateSpeedUI();
+      updateAutoNextUI();
+      if (!isCurrentlyPlaying() && currentSlug && audioEl && Number.isFinite(audioEl.duration)) {
+        const syncedPos = loadPositions()[currentSlug]?.time;
+        if (Number.isFinite(syncedPos) && syncedPos >= 0 && syncedPos < audioEl.duration - 2) {
+          audioEl.currentTime = syncedPos;
+        }
+      }
+      updatePlayerUI();
+      refreshAllBadges();
+    });
 
     // Save current position right before page unload/background
     window.addEventListener('pagehide', () => {
