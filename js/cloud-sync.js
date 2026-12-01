@@ -12,8 +12,6 @@
   const AUTH_KEY = `${PREFIX}-google-auth`;
   const META_KEY = `${PREFIX}-sync-meta`;
   const FILE_ID_KEY = `${PREFIX}-drive-file-id`;
-  const SHARED_CLIENT_ID_KEY = 'hub-google-oauth-client-id';
-  const APP_CLIENT_ID_KEY = `${PREFIX}-google-client-id`;
   const LAST_SYNC_KEY = `${PREFIX}-last-sync-at`;
   const DRIVE_SCOPES = [
     'https://www.googleapis.com/auth/drive.appdata',
@@ -82,22 +80,7 @@
   }
 
   function getClientId() {
-    const custom = (readStorage(APP_CLIENT_ID_KEY, '') || readStorage(SHARED_CLIENT_ID_KEY, '') || '').trim();
-    if (custom) return custom;
     return (cfg.googleClientId || '').trim();
-  }
-
-  function saveCustomClientId(id) {
-    const clean = (id || '').trim();
-    if (clean) {
-      writeStorage(SHARED_CLIENT_ID_KEY, clean);
-      writeStorage(APP_CLIENT_ID_KEY, clean);
-    } else {
-      removeStorage(SHARED_CLIENT_ID_KEY);
-      removeStorage(APP_CLIENT_ID_KEY);
-    }
-    tokenClient = null;
-    tokenClientIdUsed = null;
   }
 
   function getAuth() {
@@ -490,12 +473,12 @@
   async function signIn(options = {}) {
     const clientId = getClientId();
     if (!clientId) {
-      openSyncModal(true);
-      setUiStatus('idle', 'Add your Google OAuth Client ID below to connect.');
+      openSyncModal();
+      setUiStatus('error', 'Google Sign-In is currently unavailable.');
       return false;
     }
     if (!window.location.protocol.startsWith('http')) {
-      openSyncModal(false);
+      openSyncModal();
       setUiStatus('error', 'Google Sign-In works on localhost or HTTPS websites (not file://).');
       return false;
     }
@@ -904,11 +887,11 @@
     return modalEl;
   }
 
-  function openSyncModal(focusSetup = false) {
+  function openSyncModal() {
     createModalIfNeeded();
     modalEl.classList.add('open');
     modalEl.setAttribute('aria-hidden', 'false');
-    renderModalBody(focusSetup);
+    renderModalBody();
   }
 
   function closeSyncModal() {
@@ -917,7 +900,7 @@
     modalEl.setAttribute('aria-hidden', 'true');
   }
 
-  function renderModalBody(expandSetup = false) {
+  function renderModalBody() {
     if (!modalEl || !modalEl.classList.contains('open')) return;
     const body = modalEl.querySelector('.sync-modal-body');
     if (!body) return;
@@ -925,7 +908,6 @@
     const auth = getAuth();
     const signedIn = isSignedInSession();
     const valid = hasValidToken();
-    const clientId = getClientId();
     const isHttp = window.location.protocol.startsWith('http');
     const snap = buildLocalSnapshot();
     const completedCount = Object.values(snap.progress).filter((x) => x.done).length;
@@ -976,25 +958,6 @@
       `;
     }
 
-    const ownerConfigured = Boolean((cfg.googleClientId || '').trim());
-    const setupOpen = expandSetup || !clientId;
-    const ownerSetupHtml = ownerConfigured ? '' : `
-      <details class="sync-setup-details" ${setupOpen ? 'open' : ''}>
-        <summary>⚙️ Owner Setup: OAuth Client ID ${clientId ? '(Saved in browser · Bake into js/sync-config.js before deploy)' : '(1-Time Setup Before Deploy)'}</summary>
-        <div class="sync-setup-content">
-          <ol>
-            <li>Create an OAuth 2.0 <strong>Web application</strong> Client ID in Google Cloud Console with <strong>Google Drive API</strong> enabled.</li>
-            <li>Add Authorized JavaScript Origin: <code>${isHttp ? escapeHtml(window.location.origin) : 'https://your-site.netlify.app'}</code></li>
-            <li>Paste the Client ID below to test locally, or paste it once into <code>js/sync-config.js</code> on both sites—once set there, this setup box is automatically hidden from all users.</li>
-          </ol>
-          <div class="sync-client-row">
-            <input type="text" id="sync-client-id-input" placeholder="123456789-xxxx.apps.googleusercontent.com" value="${escapeHtml(clientId)}">
-            <button type="button" class="walk-secondary-btn" id="sync-save-client-btn">Save</button>
-          </div>
-        </div>
-      </details>
-    `;
-
     body.innerHTML = `
       ${statusBanner}
       ${accountSection}
@@ -1004,8 +967,6 @@
         <div class="sync-stat-box"><strong>${audioCount}</strong><span>Audio Positions</span></div>
         <div class="sync-stat-box"><strong>${snap.theme.value === 'light' ? 'Light' : 'Dark'}</strong><span>Saved Theme</span></div>
       </div>
-
-      ${ownerSetupHtml}
 
       <div class="sync-transfer-row">
         <button type="button" class="walk-secondary-btn" id="sync-export-btn">⬇ Export JSON Backup</button>
@@ -1021,11 +982,6 @@
     body.querySelector('#sync-switch-btn')?.addEventListener('click', () => signIn({ prompt: 'select_account' }));
     body.querySelector('#sync-signout-btn')?.addEventListener('click', signOut);
     body.querySelector('#sync-now-btn')?.addEventListener('click', () => syncNow({ reason: 'manual' }));
-    body.querySelector('#sync-save-client-btn')?.addEventListener('click', () => {
-      const val = body.querySelector('#sync-client-id-input')?.value || '';
-      saveCustomClientId(val);
-      setUiStatus('idle', val.trim() ? 'Saved OAuth Client ID. Click Continue with Google!' : 'Cleared custom Client ID.');
-    });
     body.querySelector('#sync-export-btn')?.addEventListener('click', exportBackupJson);
     body.querySelector('#sync-import-input')?.addEventListener('change', (e) => {
       const file = e.target.files?.[0];
@@ -1036,7 +992,7 @@
   function renderSyncUI() {
     renderNavButton();
     updateProgressSyncSummary();
-    renderModalBody(false);
+    renderModalBody();
   }
 
   function init() {
@@ -1100,7 +1056,6 @@
     recordAutoNext,
     buildLocalSnapshot,
     mergeSnapshots,
-    applySnapshotToLocal,
-    saveCustomClientId
+    applySnapshotToLocal
   };
 })();
