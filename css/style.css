@@ -2390,56 +2390,6 @@ body.has-audio-player .floating-lecture-dock {
   color: var(--ink-muted);
 }
 
-.sync-setup-details {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface-quiet);
-  padding: 0.75rem 0.9rem;
-  font-size: 0.8rem;
-}
-
-.sync-setup-details summary {
-  cursor: pointer;
-  font-family: var(--font-code);
-  font-size: 0.74rem;
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.sync-setup-content ol {
-  margin: 0.75rem 0 0.75rem 1.2rem;
-  color: var(--ink-secondary);
-  line-height: 1.55;
-}
-
-.sync-client-row {
-  display: flex;
-  gap: 0.45rem;
-}
-
-.sync-client-row input {
-  flex: 1;
-  min-width: 0;
-  padding: 0.5rem 0.7rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-strong);
-  background: var(--surface);
-  color: var(--ink);
-  font-family: var(--font-code);
-  font-size: 0.76rem;
-}
-
-.sync-transfer-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.sync-transfer-row > * {
-  flex: 1;
-  min-width: 150px;
-}
-
 @media (max-width: 768px) {
   .sync-nav-btn {
     padding: 0 0.45rem;

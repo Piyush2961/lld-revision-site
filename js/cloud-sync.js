@@ -721,40 +721,6 @@
     }, delayMs);
   }
 
-  // ===== Manual JSON Export & Import (Works Offline & on file:// Too) =====
-  function exportBackupJson() {
-    const payload = buildLocalSnapshot();
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = cfg.driveFileName;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setUiStatus(hasValidToken() ? 'synced' : 'idle', 'Downloaded portable backup JSON.');
-  }
-
-  function importBackupFile(file) {
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const imported = safeJsonParse(reader.result, null);
-      if (!imported || typeof imported !== 'object' || !imported.progress) {
-        setUiStatus('error', 'Invalid sync backup file.');
-        return;
-      }
-      const local = buildLocalSnapshot();
-      const { merged } = mergeSnapshots(local, imported);
-      applySnapshotToLocal(merged);
-      setUiStatus(hasValidToken() ? 'syncing' : 'idle', 'Merged backup into this device.');
-      if (hasValidToken()) syncNow({ reason: 'import' });
-      else renderSyncUI();
-    };
-    reader.readAsText(file);
-  }
-
   // ===== UI Helpers: Navbar Button + Sync Modal =====
   function formatLastSync() {
     const ts = parseInt(readStorage(LAST_SYNC_KEY, '0') || '0', 10);
@@ -967,14 +933,6 @@
         <div class="sync-stat-box"><strong>${audioCount}</strong><span>Audio Positions</span></div>
         <div class="sync-stat-box"><strong>${snap.theme.value === 'light' ? 'Light' : 'Dark'}</strong><span>Saved Theme</span></div>
       </div>
-
-      <div class="sync-transfer-row">
-        <button type="button" class="walk-secondary-btn" id="sync-export-btn">⬇ Export JSON Backup</button>
-        <label class="walk-secondary-btn" style="cursor:pointer;">
-          ⬆ Import &amp; Merge JSON
-          <input type="file" id="sync-import-input" accept="application/json,.json" hidden>
-        </label>
-      </div>
     `;
 
     body.querySelector('#sync-google-btn')?.addEventListener('click', () => signIn({ prompt: 'select_account' }));
@@ -982,11 +940,6 @@
     body.querySelector('#sync-switch-btn')?.addEventListener('click', () => signIn({ prompt: 'select_account' }));
     body.querySelector('#sync-signout-btn')?.addEventListener('click', signOut);
     body.querySelector('#sync-now-btn')?.addEventListener('click', () => syncNow({ reason: 'manual' }));
-    body.querySelector('#sync-export-btn')?.addEventListener('click', exportBackupJson);
-    body.querySelector('#sync-import-input')?.addEventListener('change', (e) => {
-      const file = e.target.files?.[0];
-      if (file) importBackupFile(file);
-    });
   }
 
   function renderSyncUI() {
