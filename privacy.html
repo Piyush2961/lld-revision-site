@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy — LLD Revision Hub</title>
+  <script>try{if(localStorage.getItem('lld-theme')==='light'){document.documentElement.setAttribute('data-theme','light');}}catch(e){}</script>
+  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="shortcut icon" href="favicon.ico">
+  <meta name="theme-color" content="#0B0B0B">
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="nav-content">
+      <a href="index.html" class="nav-logo">
+        <span class="logo-icon">LLD</span>
+        <span>LLD Hub</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html#solid">SOLID</a></li>
+        <li><a href="index.html#principles">UML &amp; Core</a></li>
+        <li><a href="index.html#creational">Creational</a></li>
+        <li><a href="index.html#behavioural">Behavioural</a></li>
+        <li><a href="index.html#structural">Structural</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to light mode" title="Toggle Light / Dark Mode">
+          <svg class="theme-icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+          </svg>
+          <svg class="theme-icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+          <span class="theme-toggle-label">Light</span>
+        </button>
+        <button type="button" class="mobile-toggle" aria-label="Toggle navigation">☰</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="detail-page">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="index.html">Home</a>
+      <span class="separator">›</span>
+      <span class="current">Privacy Policy</span>
+    </nav>
+
+    <header class="detail-hero">
+      <span class="category-badge solid" style="background: rgba(243, 156, 18, 0.15); color: var(--solid); border: 1px solid rgba(243, 156, 18, 0.3);">Privacy &amp; Data Usage</span>
+      <h1>Privacy Policy — LLD Revision Hub</h1>
+      <p class="subtitle">
+        Last updated: December 2026 · Applies to <strong>https://lldhub.netlify.app</strong>
+      </p>
+    </header>
+
+    <section class="content-section">
+      <h2>1. Overview</h2>
+      <p>
+        <strong>LLD Revision Hub</strong> is a static educational website with no backend server database. Completed design pattern progress, audio playback checkpoints, and Dark/Light theme preferences are stored locally in your browser via <code>localStorage</code> and Service Worker caches.
+      </p>
+    </section>
+
+    <section class="content-section">
+      <h2>2. Google Sign-In &amp; Google Drive Data Usage</h2>
+      <p>If you choose to sign in with Google to synchronize progress across your devices, the application requests strictly limited OAuth 2.0 scopes directly from your browser via Google Identity Services:</p>
+      <ul>
+        <li><code>https://www.googleapis.com/auth/drive.appdata</code> — Used solely to read and write a single application state file (<code>lld-revision-hub-sync.json</code>) inside your hidden Google Drive Application Data folder. This app <strong>cannot view, list, read, or modify</strong> any other files or folders in your Google Drive.</li>
+        <li><code>https://www.googleapis.com/auth/userinfo.profile</code> &amp; <code>userinfo.email</code> — Used solely to display your name, email address, and profile avatar inside the Sync dialog so you know which account is active.</li>
+      </ul>
+      <div class="info-box note">
+        <div class="box-title">Google API Services User Data Policy (Limited Use)</div>
+        <p>
+          Our use and transfer of information received from Google APIs adheres strictly to the Google API Services User Data Policy, including the Limited Use requirements. Your data remains strictly between your browser and your own Google Drive account. We never store, sell, share, or monetize your data on external servers.
+        </p>
+      </div>
+    </section>
+
+    <section class="content-section">
+      <h2>3. Data Retention &amp; Deletion</h2>
+      <ul>
+        <li><strong>Disconnect anytime:</strong> Click <strong>Sync -> Sign Out</strong> to revoke your active browser OAuth session token immediately.</li>
+        <li><strong>Delete cloud sync file:</strong> You can delete all synced app data permanently via Google Drive Settings (<em>Manage Apps -> Disconnect &amp; Delete hidden app data</em>).</li>
+        <li><strong>Delete local data:</strong> Clear site storage in your browser settings to remove cached audio and local progress.</li>
+      </ul>
+    </section>
+
+    <section class="content-section">
+      <h2>4. Contact</h2>
+      <p>
+        For questions about privacy or data handling, contact the site maintainer at <a href="mailto:piyushkumar2961@gmail.com" style="color: var(--action-text);">piyushkumar2961@gmail.com</a>.
+      </p>
+    </section>
+
+    <nav class="detail-nav" aria-label="Return home">
+      <a href="index.html" class="nav-btn prev">
+        <span class="nav-label">← Back</span>
+        <span class="nav-title">LLD Revision Hub Home</span>
+      </a>
+    </nav>
+  </main>
+
+  <footer class="footer">
+    <p>LLD Revision Hub · <a href="index.html" style="color: var(--action-text); text-decoration: none;">Home</a></p>
+  </footer>
+
+  <script src="js/sync-config.js"></script>
+  <script src="js/cloud-sync.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
