@@ -48,7 +48,7 @@ In Chess, the Board is composed of 64 Squares, a Square aggregates a Piece that 
 
 And in a University or Hospital system, a University is composed of Departments, a Department aggregates Professors who can move around, and Doctor and Patient can have a Bidirectional Association if both genuinely need quick in-memory lookups of each other.
 
-Whenever you are stuck on a whiteboard during an interview, remember three decision rules. First, use the Can It Survive litmus test for Aggregation versus Composition: if I delete the parent, should the child cease to exist? Yes means Composition; no means Aggregation. Second, always favor Composition plus Interfaces over Inheritance, unless it is a genuine, permanent Is-a relationship that is at most one or two levels deep and honours Liskov Substitution. Third, avoid Bidirectional Associations by default.
+Whenever you are stuck on a whiteboard during an interview, remember three decision rules. First, use the Can It Survive litmus test for Aggregation versus Composition: if I delete the parent, can the child still exist independently? Yes means Aggregation, because the child survives; no means Composition, because the child dies with the parent. Second, always favor Composition plus Interfaces over Inheritance, unless it is a genuine, permanent Is-a relationship that is at most one or two levels deep and honours Liskov Substitution. Third, avoid Bidirectional Associations by default.
 
 Before we wrap up, let's run through four common interview questions you might get hit with.
 

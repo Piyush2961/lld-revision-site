@@ -72,7 +72,7 @@
             <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
             <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
           </svg>
-          <span>▶ Listen · 15m</span>
+          <span>▶ Listen · 16m</span>
         </button>
         <button type="button" class="secondary-audio-btn restart-audio-btn" data-lecture-restart="uml" title="Restart audio from beginning" style="display:none">↻ Restart</button>
         <button type="button" class="secondary-audio-btn offline-lecture-btn" data-lecture-offline="uml">📥 Save Offline</button>
@@ -578,9 +578,9 @@
 
       <div class="info-box tip">
         <div class="box-title">💡 The "Can It Survive?" Litmus Test (Aggregation vs. Composition)</div>
-        <p>Ask: <em>"If I delete the parent object, should the child object also cease to exist?"</em><br>
-        • <strong>YES → Composition (◆):</strong> <code>Invoice ◆── LineItem</code>, <code>Car ◆── Engine</code> (in a car domain), <code>Document ◆── Paragraph</code>.<br>
-        • <strong>NO → Aggregation (◇):</strong> <code>Library ◇── Book</code>, <code>Team ◇── Player</code>, <code>Cart ◇── Product</code>.</p>
+        <p>Ask: <em>"If I delete the parent object, can the child object still exist independently?"</em><br>
+        • <strong>YES → Aggregation (◇):</strong> <code>Library ◇── Book</code>, <code>Team ◇── Player</code>, <code>Cart ◇── Product</code> <em>(child survives on its own)</em>.<br>
+        • <strong>NO → Composition (◆):</strong> <code>Invoice ◆── LineItem</code>, <code>Car ◆── Engine</code> (in a car domain), <code>Document ◆── Paragraph</code> <em>(child dies with the parent)</em>.</p>
       </div>
 
       <div class="info-box important">

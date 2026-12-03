@@ -1,8 +1,28 @@
 // Service Worker for LLD Revision Hub
 // Supports offline caching and Safari/Chrome HTTP Range requests (206 Partial Content) for audio
 
-const CACHE_NAME = 'lld-hub-v11';
+const CACHE_NAME = 'lld-hub-v12';
 const AUDIO_CACHE = 'lld-audio-v2';
+
+// Bump when specific already-published audio assets change so offline caches refresh selectively
+async function refreshUpdatedAudioAssets() {
+  try {
+    const audioCache = await caches.open(AUDIO_CACHE);
+    await Promise.all([
+      audioCache.delete('/audio/metadata.json'),
+      audioCache.delete('/audio-scripts/uml.txt')
+    ]);
+    const hadUmlAudio = await audioCache.match('/audio/uml.mp3');
+    if (hadUmlAudio) {
+      const fresh = await fetch('/audio/uml.mp3?v=2', { cache: 'no-cache' });
+      if (fresh && fresh.ok) {
+        await audioCache.put('/audio/uml.mp3', fresh);
+      }
+    }
+  } catch {
+    // Offline during SW activation; keep existing entries until next online refresh
+  }
+}
 
 const CORE_ASSETS = [
   '/',
@@ -37,13 +57,16 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
-        keys
-          .filter((key) => key !== CACHE_NAME && key !== AUDIO_CACHE)
-          .map((key) => caches.delete(key))
-      );
-    })
+    Promise.all([
+      caches.keys().then((keys) => {
+        return Promise.all(
+          keys
+            .filter((key) => key !== CACHE_NAME && key !== AUDIO_CACHE)
+            .map((key) => caches.delete(key))
+        );
+      }),
+      refreshUpdatedAudioAssets()
+    ])
   );
   self.clients.claim();
 });

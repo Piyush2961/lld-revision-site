@@ -17,7 +17,7 @@
     { slug: 'isp', title: 'I — Interface Segregation Principle', category: 'SOLID Principles', duration: 804.4 },
     { slug: 'dip', title: 'D — Dependency Inversion Principle', category: 'SOLID Principles', duration: 843.8 },
     { slug: 'kiss-yagni-dry', title: 'KISS, YAGNI & DRY', category: 'Design Principles', duration: 745.4 },
-    { slug: 'uml', title: 'UML Relationships', category: 'UML & Modeling', duration: 929.8 },
+    { slug: 'uml', title: 'UML Relationships', category: 'UML & Modeling', duration: 934.6 },
     { slug: 'factory', title: 'Factory Pattern', category: 'Creational Patterns', duration: 712.3 },
     { slug: 'builder', title: 'Builder Pattern', category: 'Creational Patterns', duration: 834.6 },
     { slug: 'prototype', title: 'Prototype Pattern', category: 'Creational Patterns', duration: 741.0 },
@@ -79,12 +79,19 @@
     return PLAYLIST.findIndex((t) => t.slug === slug);
   }
 
+  const AUDIO_REVISIONS = { uml: '2' };
+
+  function withAudioRevision(slug, relPath) {
+    const rev = AUDIO_REVISIONS[slug];
+    return `${PREFIX}${relPath}${rev ? `?v=${rev}` : ''}`;
+  }
+
   function audioUrl(slug) {
-    return `${PREFIX}audio/${slug}.mp3`;
+    return withAudioRevision(slug, `audio/${slug}.mp3`);
   }
 
   function scriptUrl(slug) {
-    return `${PREFIX}audio-scripts/${slug}.txt`;
+    return withAudioRevision(slug, `audio-scripts/${slug}.txt`);
   }
 
   function absolutePath(relFromRoot) {
