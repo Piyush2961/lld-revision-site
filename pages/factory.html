@@ -245,7 +245,7 @@
     <div class="content-section">
       <h2>⚖️ 3. Bad vs Good Approach</h2>
       <p>
-        Suppose you are building an e-commerce checkout service that sends order confirmations via Email, SMS, or WhatsApp. Look at what happens when object creation is mixed into business logic.
+        Suppose you are building an e-commerce checkout service that sends order confirmations via Email, SMS, or Push notifications. Look at what happens when object creation is mixed into business logic.
       </p>
 
       <h3>❌ The Bad Way — Tight Coupling &amp; Scattered <code>if-else</code></h3>
@@ -257,7 +257,7 @@
         <pre><span class="kw">public class</span> <span class="type">OrderService</span> {
     <span class="kw">public void</span> <span class="fn">placeOrder</span>(<span class="type">String</span> channel, <span class="type">String</span> message) {
         <span class="comment">// Problem 1: OrderService must know every concrete class &amp; its setup details</span>
-        <span class="comment">// Problem 2: Violates OCP — adding PushNotification forces editing OrderService</span>
+        <span class="comment">// Problem 2: Violates OCP — adding WhatsAppNotification forces editing OrderService</span>
         <span class="comment">// Problem 3: Duplicated across PaymentService, AuthService, RefundService!</span>
         <span class="kw">if</span> (<span class="str">"EMAIL"</span>.<span class="fn">equalsIgnoreCase</span>(channel)) {
             <span class="type">EmailNotification</span> email = <span class="kw">new</span> <span class="type">EmailNotification</span>(<span class="str">"smtp.company.com"</span>, <span class="num">587</span>);
@@ -301,7 +301,7 @@
         <p>
           <strong>SRP:</strong> <code>OrderService</code> handles orders; the factory handles instantiation and config wiring.<br>
           <strong>DIP:</strong> High-level <code>OrderService</code> depends on the <code>Notification</code> interface, not concrete Twilio/SMTP classes.<br>
-          <strong>Testability:</strong> You can inject a mock factory in unit tests without hitting real email or SMS providers.
+          <strong>Testability:</strong> Because <code>createNotification</code> is an instance method on the injected factory (or factory interface), you can pass a mock or fake factory in unit tests without hitting real email or SMS providers.
         </p>
       </div>
     </div>
@@ -357,9 +357,10 @@
     EMAIL, SMS, PUSH
 }
 
-<span class="comment">// 4. Simple Factory</span>
+<span class="comment">// 4. Simple Factory (instance method so it can be injected &amp; mocked in tests;</span>
+<span class="comment">//    can also be declared static when used only as a standalone helper)</span>
 <span class="kw">public class</span> <span class="type">NotificationFactory</span> {
-    <span class="kw">public static</span> <span class="type">Notification</span> <span class="fn">createNotification</span>(<span class="type">NotificationType</span> type) {
+    <span class="kw">public</span> <span class="type">Notification</span> <span class="fn">createNotification</span>(<span class="type">NotificationType</span> type) {
         <span class="kw">if</span> (type == <span class="kw">null</span>) {
             <span class="kw">throw new</span> <span class="type">IllegalArgumentException</span>(<span class="str">"Notification type cannot be null"</span>);
         }
@@ -374,10 +375,12 @@
 <span class="comment">// 5. Client Code</span>
 <span class="kw">public class</span> <span class="type">SimpleFactoryDemo</span> {
     <span class="kw">public static void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
-        <span class="type">Notification</span> email = <span class="type">NotificationFactory</span>.<span class="fn">createNotification</span>(<span class="type">NotificationType</span>.EMAIL);
+        <span class="type">NotificationFactory</span> factory = <span class="kw">new</span> <span class="type">NotificationFactory</span>();
+
+        <span class="type">Notification</span> email = factory.<span class="fn">createNotification</span>(<span class="type">NotificationType</span>.EMAIL);
         email.<span class="fn">send</span>(<span class="str">"Your order #1042 has shipped!"</span>);
 
-        <span class="type">Notification</span> sms = <span class="type">NotificationFactory</span>.<span class="fn">createNotification</span>(<span class="type">NotificationType</span>.SMS);
+        <span class="type">Notification</span> sms = factory.<span class="fn">createNotification</span>(<span class="type">NotificationType</span>.SMS);
         sms.<span class="fn">send</span>(<span class="str">"OTP is 482910"</span>);
     }
 }</pre>

@@ -159,10 +159,10 @@
 
       <div class="diagram-box">
         <div class="diagram-content" style="display: inline-block; text-align: left; max-width: 100%; overflow-x: auto;">Internal Collection: [ "Song A" | "Song B" | "Song C" | "Song D" ]
-                              ^                     ^
-                              |                     |
-                 Iterator 1 (cursor = 1)   Iterator 2 (cursor = 3)
-                 [Sequential Forward]      [Reverse / Independent]
+                                     ^                     ^
+                                     |                     |
+                         Iterator 1 (cursor = 1)  Iterator 2 (cursor = 3)
+                           [Sequential Forward]   [Reverse / Independent]
 
   Two clients traverse the SAME collection simultaneously without interference!</div>
         <div class="diagram-label">Figure 2: Multiple independent iterators maintaining separate cursor states over one collection</div>

@@ -22,6 +22,8 @@
   let gisLoadPromise = null;
   let tokenClient = null;
   let tokenClientIdUsed = null;
+  let pendingSignInResolve = null;
+  let pendingSignInPrompt = '';
   let syncTimer = null;
   let periodicTimer = null;
   let syncInFlight = false;
@@ -403,6 +405,15 @@
     schedulePush(600);
   }
 
+  function recordLastPlayed(slug) {
+    if (!slug) return;
+    writeStorage(cfg.lastSlugKey, slug);
+    const meta = getMeta();
+    meta.lastPlayedUpdatedAt = Date.now();
+    saveMeta(meta);
+    schedulePush(1200);
+  }
+
   function recordTheme(theme) {
     const meta = getMeta();
     meta.themeUpdatedAt = Date.now();
@@ -470,6 +481,12 @@
     }
   }
 
+  function resolvePendingSignIn(result) {
+    const resolver = pendingSignInResolve;
+    pendingSignInResolve = null;
+    if (resolver) resolver(result);
+  }
+
   async function signIn(options = {}) {
     const clientId = getClientId();
     if (!clientId) {
@@ -492,6 +509,14 @@
     }
 
     return new Promise((resolve) => {
+      resolvePendingSignIn(false);
+      pendingSignInResolve = resolve;
+
+      const prevAuth = getAuth() || {};
+      const prevEmail = prevAuth.email || '';
+      const prompt = options.prompt ?? (prevEmail ? '' : 'select_account');
+      pendingSignInPrompt = prompt;
+
       if (!tokenClient || tokenClientIdUsed !== clientId) {
         tokenClientIdUsed = clientId;
         tokenClient = window.google.accounts.oauth2.initTokenClient({
@@ -500,44 +525,73 @@
           callback: async (resp) => {
             if (resp.error || !resp.access_token) {
               setUiStatus('error', resp.error_description || resp.error || 'Google sign-in was cancelled.');
-              resolve(false);
+              resolvePendingSignIn(false);
               return;
             }
+            const activePrompt = pendingSignInPrompt;
             const expiresIn = Number(resp.expires_in) || 3500;
-            const prevAuth = getAuth() || {};
+            const existingAuth = getAuth() || {};
             const profile = await fetchUserProfile(resp.access_token);
+            const isAccountSwitch =
+              activePrompt === 'select_account' ||
+              Boolean(profile.email && existingAuth.email && profile.email !== existingAuth.email);
+
+            if (isAccountSwitch) {
+              removeStorage(FILE_ID_KEY);
+              removeStorage(LAST_SYNC_KEY);
+            }
+
             setAuth({
               accessToken: resp.access_token,
               expiresAt: Date.now() + expiresIn * 1000,
-              clientId,
-              email: profile.email || prevAuth.email || '',
-              name: profile.name || prevAuth.name || 'Google Account',
-              picture: profile.picture || prevAuth.picture || ''
+              clientId: tokenClientIdUsed || getClientId(),
+              email: profile.email || (isAccountSwitch ? '' : existingAuth.email || ''),
+              name: profile.name || (isAccountSwitch ? 'Google Account' : existingAuth.name || 'Google Account'),
+              picture: profile.picture || (isAccountSwitch ? '' : existingAuth.picture || '')
             });
             await syncNow({ reason: 'signin' });
             renderSyncUI();
-            resolve(true);
+            resolvePendingSignIn(true);
           },
           error_callback: (err) => {
             setUiStatus('error', err?.message || 'Google sign-in popup blocked or closed.');
-            resolve(false);
+            resolvePendingSignIn(false);
           }
         });
       }
 
-      const prevEmail = getAuth()?.email;
-      const prompt = options.prompt ?? (prevEmail ? '' : 'select_account');
-      tokenClient.requestAccessToken({ prompt, hint: prevEmail || undefined });
+      const reqConfig = { prompt };
+      if (prompt !== 'select_account' && prevEmail) {
+        reqConfig.login_hint = prevEmail;
+      }
+      tokenClient.requestAccessToken(reqConfig);
     });
   }
 
   function signOut() {
+    clearTimeout(syncTimer);
+    syncTimer = null;
+    pendingResync = false;
+    pendingKeepalive = false;
+
     const auth = getAuth();
-    if (auth?.accessToken && window.google?.accounts?.oauth2?.revoke) {
-      try {
-        window.google.accounts.oauth2.revoke(auth.accessToken, () => {});
-      } catch {
-        // Ignore
+    if (auth?.accessToken) {
+      if (window.google?.accounts?.oauth2?.revoke) {
+        try {
+          window.google.accounts.oauth2.revoke(auth.accessToken, () => {});
+        } catch {
+          // Ignore
+        }
+      } else {
+        try {
+          fetch(`https://oauth2.googleapis.com/revoke?token=${encodeURIComponent(auth.accessToken)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            keepalive: true
+          }).catch(() => {});
+        } catch {
+          // Ignore
+        }
       }
     }
     setAuth(null);
@@ -629,7 +683,7 @@
       return fileId;
     }
 
-    const boundary = 'jsbhub_' + Math.random().toString(36).slice(2);
+    const boundary = 'lldhub_' + Math.random().toString(36).slice(2);
     const multipartBody =
       `--${boundary}\r\n` +
       `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
@@ -683,6 +737,8 @@
       const { fileId, data: remote } = await findOrReadRemoteFile();
       const { merged, changedLocal, changedRemote } = mergeSnapshots(local, remote);
 
+      if (!isSignedInSession()) return false;
+
       if (changedLocal) {
         applySnapshotToLocal(merged);
       }
@@ -691,11 +747,13 @@
         await writeRemoteFile(fileId, merged, keepalive);
       }
 
+      if (!isSignedInSession()) return false;
       lastPullAt = Date.now();
       writeStorage(LAST_SYNC_KEY, String(lastPullAt));
       setUiStatus('synced', `Live synced just now`);
       return true;
     } catch (err) {
+      if (!isSignedInSession()) return false;
       if (err.message === 'TOKEN_EXPIRED' || err.message === 'UNAUTHENTICATED') {
         setUiStatus('reconnect', 'Google authorization expired — tap Reconnect.');
       } else {
@@ -1004,6 +1062,7 @@
     recordProgress,
     recordAudioPosition,
     recordAudioCleared,
+    recordLastPlayed,
     recordTheme,
     recordSpeed,
     recordAutoNext,

@@ -138,25 +138,25 @@
       </ol>
 
       <div class="diagram-box">
-        <div class="diagram-content">+------------------+         creates &amp; wires         +-----------------------------------+
-|      Client      | ----------------------------&gt; |         ConcreteCommand           |
-+------------------+                                 |-----------------------------------|
-        |                                            | - receiver: Receiver              |
-        | passes Command as parameter                | - prevState: State (for undo)     |
-        v                                            |-----------------------------------|
-+------------------+       holds &amp; invokes           | + execute() { receiver.action(); }|
-|     Invoker      | ----------------------------&gt; | + undo()    { ... }               |
-|  (e.g. Remote)   |       &lt;&lt;interface&gt;&gt;             +-----------------------------------+
-+------------------+       +-------------------+                       |
-| - slot: Command  |       |      Command      | &lt;|....................|
-| - undoStack      |       |-------------------|                       | delegates
-|------------------|       | + execute(): void |                       v
-| + pressButton()  |       | + undo(): void    |     +-----------------------------------+
-| + pressUndo()    |       +-------------------+     |             Receiver              |
-+------------------+                                 |     (e.g. SmartLight, AC, TV)     |
-                                                     |-----------------------------------|
-                                                     | + turnOn() / turnOff() / setTemp()|
-                                                     +-----------------------------------+</div>
+        <div class="diagram-content" style="display: inline-block; text-align: left; max-width: 100%; overflow-x: auto;">+------------------+             creates &amp; wires              +-----------------------------------+
+|      Client      | ---------------------------------------&gt; |         ConcreteCommand           |
++------------------+                                          |-----------------------------------|
+         |                                                    | - receiver: Receiver              |
+         | passes Command as parameter                        | - prevState: State (for undo)     |
+         v                                                    |-----------------------------------|
++------------------+                                          | + execute() { receiver.action(); }|
+|     Invoker      |                                          | + undo()    { ... }               |
+|  (e.g. Remote)   |             +-------------------+        +-----------------------------------+
++------------------+   holds &amp;   |   &lt;&lt;interface&gt;&gt;   |             :                |
+| - slot: Command  | &lt;&gt;--------&gt; |      Command      | &lt;|..........+                | delegates
+| - undoStack      |   invokes   |-------------------|  implements                  |
+|------------------|             | + execute(): void |                              v
+| + pressButton()  |             | + undo(): void    |        +-----------------------------------+
+| + pressUndo()    |             +-------------------+        |             Receiver              |
++------------------+                                          |     (e.g. SmartLight, AC, TV)     |
+                                                              |-----------------------------------|
+                                                              | + turnOn() / turnOff() / setTemp()|
+                                                              +-----------------------------------+</div>
         <div class="diagram-label">Figure: UML &amp; Interaction Flow — Invoker is completely decoupled from Receiver via the Command interface.</div>
       </div>
     </div>

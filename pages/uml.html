@@ -106,7 +106,7 @@
       <p>In UML Class Diagrams, relationships connect classes (boxes) using specific line styles and arrowheads. Think of them on a spectrum from <strong>weakest coupling</strong> (Dependency) to <strong>strongest coupling</strong> (Composition &amp; Inheritance).</p>
 
       <div class="diagram-box">
-        <div class="diagram-content">+-----------------------------------------------------------------------+
+        <div class="diagram-content" style="display: inline-block; text-align: left; max-width: 100%; overflow-x: auto;">+-----------------------------------------------------------------------+
 |                    UML CLASS RELATIONSHIPS CHEAT SHEET                |
 +-----------------------------------------------------------------------+
 
@@ -172,11 +172,12 @@
       </ul>
 
       <div class="diagram-box">
-        <div class="diagram-content">                    &lt;&lt;interface&gt;&gt;
+        <div class="diagram-content" style="display: inline-block; text-align: left; max-width: 100%; overflow-x: auto;">                    &lt;&lt;interface&gt;&gt;
                     PaymentMethod
                           △
                           ┆  (Realization)
           ┌───────────────┴───────────────┐
+          ┆                               ┆
      CreditCard                       UPIPayment
 
      [Customer] 1 ──────────&gt; 0..* [Order]          (Unidirectional Assoc.)
@@ -257,7 +258,7 @@
       <h2>💻 Complete Java Code Examples</h2>
 
       <h3>Example 1: Association — Unidirectional vs. Bidirectional</h3>
-      <p>Notice how <strong>Unidirectional Association</strong> keeps <code>PaymentGateway</code> completely decoupled from <code>Order</code>, whereas <strong>Bidirectional Association</strong> requires synchronization helper methods (<code>enrollIn</code> / <code>addStudent</code>) and careful <code>toString()</code> handling to avoid infinite recursion.</p>
+      <p>Notice how <strong>Unidirectional Association</strong> keeps <code>PaymentGateway</code> completely decoupled from <code>CheckoutService</code>, whereas <strong>Bidirectional Association</strong> requires synchronization helper methods (<code>enroll</code> / <code>internalAddStudent</code>) and careful <code>toString()</code> handling to avoid infinite recursion.</p>
 
       <div class="code-block">
         <div class="code-header">

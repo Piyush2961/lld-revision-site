@@ -127,15 +127,16 @@
       </ol>
 
       <div class="diagram-box">
-        <div class="diagram-content">+-------------------+       creates       +--------------------------+
+        <div class="diagram-content" style="display: inline-block; text-align: left; max-width: 100%; overflow-x: auto;">+-------------------+        calls        +--------------------------+
 |      Client       | ------------------&gt; |     StrategyFactory      |
 +-------------------+                     +--------------------------+
-         |                                | + getStrategy(type)      |
-         | passes strategy                +--------------------------+
-         v                                             | returns
-+-------------------+                                  v
-|      Context      | &lt;&gt;-------- uses --------&gt; &lt;&lt;interface&gt;&gt;
-| (PaymentService)  |                           PaymentStrategy
+          |                               | + getStrategy(type)      |
+          | passes strategy               +--------------------------+
+          |                                            | creates &amp; returns
+          v                                            v
++-------------------+                     +--------------------------+
+|      Context      |                     |      &lt;&lt;interface&gt;&gt;       |
+| (PaymentService)  | &lt;&gt;----- uses -----&gt; |     PaymentStrategy      |
 +-------------------+                     +--------------------------+
 | - strategy        |                     | + pay(double amount)     |
 +-------------------+                     +--------------------------+

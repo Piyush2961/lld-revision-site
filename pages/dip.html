@@ -252,7 +252,7 @@ PACKAGE / ARCHITECTURAL BOUNDARY VIEW
 
       <h3>✅ The Good Way: Abstract Layer in Between (DIP Compliant)</h3>
       <p>
-        Now we introduce a <code>MessageChannel</code> interface. <code>NotificationService</code> depends <strong>only</strong> on <code>MessageChannel</code>. Concrete senders (<code>EmailChannel</code>, <code>SmsChannel</code>, <code>SlackChannel</code>) depend on the same interface and are injected from outside.
+        Now we introduce a <code>MessageChannel</code> interface. <code>NotificationService</code> depends <strong>only</strong> on <code>MessageChannel</code>. Concrete senders (<code>EmailChannel</code>, <code>SmsChannel</code>, <code>PushChannel</code>) depend on the same interface and are injected from outside.
       </p>
 
       <div class="code-block">

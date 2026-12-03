@@ -125,22 +125,20 @@
       </ol>
 
       <div class="diagram-box">
-        <div class="diagram-content" style="overflow-x: auto;">+-----------------------------------+
+        <div class="diagram-content" style="display: inline-block; text-align: left; max-width: 100%; overflow-x: auto;">+-----------------------------------+
 |         &lt;&lt;interface&gt;&gt;             |
-|           Component               |
-+-----------------------------------+
-| + operation()                     |
-+-----------------------------------+
-          ^               ^
-          | (is-a)        | (is-a)
-          |               +-------------------------------+
-+-------------------+     |                               |
-| ConcreteComponent |     |  (has-a / aggregation)        |
-+-------------------+     |  wraps 1 Component            |
-| + operation()     |     |  &lt;&gt;-----------------------+   |
-+-------------------+   +---------------------------+ |   |
-                        |  &lt;&lt;abstract&gt;&gt;             | |   |
-                        |  BaseDecorator            |-+---+
+|           Component               |&lt;------------------------+
++-----------------------------------+                         |
+| + operation()                     |  (has-a / aggregation)  |
++-----------------------------------+  wraps 1 Component      |
+          ^                 ^                                 |
+          | (is-a)          | (is-a)                          |
+          |                 |                                 |
++-------------------+       |                                 |
+| ConcreteComponent |       |                                 |
++-------------------+   +---------------------------+         |
+| + operation()     |   |  &lt;&lt;abstract&gt;&gt;             |         |
++-------------------+   |  BaseDecorator            |&lt;&gt;-------+
                         +---------------------------+
                         | # wrapped: Component      |
                         +---------------------------+
@@ -148,17 +146,17 @@
                         |     wrapped.operation();  |
                         |   }                       |
                         +---------------------------+
-                                  ^
-                   +--------------+--------------+
-                   |                             |
-        +--------------------+        +--------------------+
-        | ConcreteDecoratorA |        | ConcreteDecoratorB |
-        +--------------------+        +--------------------+
-        | + operation() {    |        | + operation() {    |
-        |     extraBefore(); |        |     super.op();    |
-        |     super.op();    |        |     extraAfter();  |
-        |   }                |        |   }                |
-        +--------------------+        +--------------------+</div>
+                                      ^
+                       +--------------+--------------+
+                       |                             |
+            +--------------------+        +--------------------+
+            | ConcreteDecoratorA |        | ConcreteDecoratorB |
+            +--------------------+        +--------------------+
+            | + operation() {    |        | + operation() {    |
+            |     extraBefore(); |        |     super.op();    |
+            |     super.op();    |        |     extraAfter();  |
+            |   }                |        |   }                |
+            +--------------------+        +--------------------+</div>
         <div class="diagram-label">Figure 1: Class Diagram showing the dual "is-a" (inheritance/implementation) and "has-a" (aggregation) relationships.</div>
       </div>
 
@@ -168,7 +166,7 @@
       </p>
 
       <div class="diagram-box">
-        <div class="diagram-content" style="overflow-x: auto;">Client call: decoratedObj.send("Order #42")
+        <div class="diagram-content" style="display: inline-block; text-align: left; max-width: 100%; overflow-x: auto;">Client call: decoratedObj.send("Order #42")
 
 +-----------------------------------------------------------------------+
 | LoggingDecorator ("has-a" CompressionDecorator)                       |
@@ -290,13 +288,13 @@ order = <span class="kw">new</span> <span class="type">CaramelDecorator</span>(o
           <button class="copy-btn">Copy</button>
         </div>
         <pre><span class="comment">// 1. Component Interface</span>
-<span class="kw">public interface</span> <span class="type">Beverage</span> {
+<span class="kw">interface</span> <span class="type">Beverage</span> {
     <span class="type">String</span> <span class="fn">getDescription</span>();
     <span class="kw">double</span> <span class="fn">getCost</span>();
 }
 
 <span class="comment">// 2. Concrete Components (Base Objects)</span>
-<span class="kw">public class</span> <span class="type">Espresso</span> <span class="kw">implements</span> <span class="type">Beverage</span> {
+<span class="kw">class</span> <span class="type">Espresso</span> <span class="kw">implements</span> <span class="type">Beverage</span> {
     <span class="annotation">@Override</span>
     <span class="kw">public</span> <span class="type">String</span> <span class="fn">getDescription</span>() {
         <span class="kw">return</span> <span class="str">"Espresso"</span>;
@@ -308,7 +306,7 @@ order = <span class="kw">new</span> <span class="type">CaramelDecorator</span>(o
     }
 }
 
-<span class="kw">public class</span> <span class="type">HouseBlend</span> <span class="kw">implements</span> <span class="type">Beverage</span> {
+<span class="kw">class</span> <span class="type">HouseBlend</span> <span class="kw">implements</span> <span class="type">Beverage</span> {
     <span class="annotation">@Override</span>
     <span class="kw">public</span> <span class="type">String</span> <span class="fn">getDescription</span>() {
         <span class="kw">return</span> <span class="str">"House Blend Coffee"</span>;
@@ -321,7 +319,7 @@ order = <span class="kw">new</span> <span class="type">CaramelDecorator</span>(o
 }
 
 <span class="comment">// 3. Base Decorator (Both "is-a" Beverage and "has-a" Beverage)</span>
-<span class="kw">public abstract class</span> <span class="type">ToppingDecorator</span> <span class="kw">implements</span> <span class="type">Beverage</span> {
+<span class="kw">abstract class</span> <span class="type">ToppingDecorator</span> <span class="kw">implements</span> <span class="type">Beverage</span> {
     <span class="kw">protected final</span> <span class="type">Beverage</span> wrappedBeverage; <span class="comment">// Aggregation ("has-a")</span>
 
     <span class="kw">protected</span> <span class="fn">ToppingDecorator</span>(<span class="type">Beverage</span> beverage) {
@@ -343,7 +341,7 @@ order = <span class="kw">new</span> <span class="type">CaramelDecorator</span>(o
 }
 
 <span class="comment">// 4. Concrete Decorators</span>
-<span class="kw">public class</span> <span class="type">MilkDecorator</span> <span class="kw">extends</span> <span class="type">ToppingDecorator</span> {
+<span class="kw">class</span> <span class="type">MilkDecorator</span> <span class="kw">extends</span> <span class="type">ToppingDecorator</span> {
     <span class="kw">public</span> <span class="fn">MilkDecorator</span>(<span class="type">Beverage</span> beverage) {
         <span class="kw">super</span>(beverage);
     }
@@ -359,7 +357,7 @@ order = <span class="kw">new</span> <span class="type">CaramelDecorator</span>(o
     }
 }
 
-<span class="kw">public class</span> <span class="type">CaramelDecorator</span> <span class="kw">extends</span> <span class="type">ToppingDecorator</span> {
+<span class="kw">class</span> <span class="type">CaramelDecorator</span> <span class="kw">extends</span> <span class="type">ToppingDecorator</span> {
     <span class="kw">public</span> <span class="fn">CaramelDecorator</span>(<span class="type">Beverage</span> beverage) {
         <span class="kw">super</span>(beverage);
     }
@@ -375,7 +373,7 @@ order = <span class="kw">new</span> <span class="type">CaramelDecorator</span>(o
     }
 }
 
-<span class="kw">public class</span> <span class="type">WhippedCreamDecorator</span> <span class="kw">extends</span> <span class="type">ToppingDecorator</span> {
+<span class="kw">class</span> <span class="type">WhippedCreamDecorator</span> <span class="kw">extends</span> <span class="type">ToppingDecorator</span> {
     <span class="kw">public</span> <span class="fn">WhippedCreamDecorator</span>(<span class="type">Beverage</span> beverage) {
         <span class="kw">super</span>(beverage);
     }

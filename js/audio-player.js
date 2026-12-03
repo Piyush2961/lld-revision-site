@@ -14,7 +14,7 @@
     { slug: 'srp', title: 'S — Single Responsibility Principle', category: 'SOLID Principles', duration: 778.5 },
     { slug: 'ocp', title: 'O — Open/Closed Principle', category: 'SOLID Principles', duration: 938.0 },
     { slug: 'lsp', title: 'L — Liskov Substitution Principle', category: 'SOLID Principles', duration: 698.2 },
-    { slug: 'isp', title: 'I — Interface Segregation Principle', category: 'SOLID Principles', duration: 804.4 },
+    { slug: 'isp', title: 'I — Interface Segregation Principle', category: 'SOLID Principles', duration: 812.2 },
     { slug: 'dip', title: 'D — Dependency Inversion Principle', category: 'SOLID Principles', duration: 843.8 },
     { slug: 'kiss-yagni-dry', title: 'KISS, YAGNI & DRY', category: 'Design Principles', duration: 745.4 },
     { slug: 'uml', title: 'UML Relationships', category: 'UML & Modeling', duration: 934.6 },
@@ -31,7 +31,7 @@
     { slug: 'adapter', title: 'Adapter Pattern', category: 'Structural Patterns', duration: 778.9 },
     { slug: 'decorator', title: 'Decorator Pattern', category: 'Structural Patterns', duration: 715.9 },
     { slug: 'bridge', title: 'Bridge Pattern', category: 'Structural Patterns', duration: 714.5 },
-    { slug: 'composite', title: 'Composite Pattern', category: 'Structural Patterns', duration: 737.2 },
+    { slug: 'composite', title: 'Composite Pattern', category: 'Structural Patterns', duration: 735.1 },
     { slug: 'facade', title: 'Facade Pattern', category: 'Structural Patterns', duration: 916.6 },
     { slug: 'proxy', title: 'Proxy Pattern', category: 'Structural Patterns', duration: 863.1 }
   ];
@@ -62,6 +62,7 @@
   let queueOpen = false;
   let isSeeking = false;
   let lastSavedTime = 0;
+  let walkOfflineRetryText = '';
 
   // TTS fallback state
   let ttsChunks = [];
@@ -79,7 +80,7 @@
     return PLAYLIST.findIndex((t) => t.slug === slug);
   }
 
-  const AUDIO_REVISIONS = { uml: '2' };
+  const AUDIO_REVISIONS = { uml: '2', composite: '2', isp: '2' };
 
   function withAudioRevision(slug, relPath) {
     const rev = AUDIO_REVISIONS[slug];
@@ -243,6 +244,7 @@
 
   async function clearAudioCache() {
     if (!('caches' in window)) return;
+    walkOfflineRetryText = '';
     await caches.delete(AUDIO_CACHE);
     cachedSet.clear();
     refreshAllBadges();
@@ -326,10 +328,19 @@
     });
 
     audioEl.addEventListener('error', () => {
+      if (!audioEl.getAttribute('src') && !audioEl.error) return;
+      const failedSlug = currentSlug;
+      const wasAudioMode = currentMode === 'audio';
+      audioEl.removeAttribute('src');
+      audioEl.removeAttribute('data-slug');
+      audioEl.load();
       // Only fall back to Web Speech API if the MP3 failed to load (e.g. offline without cache)
-      if (currentSlug && currentMode === 'audio') {
-        console.warn(`MP3 failed for ${currentSlug}, falling back to speechSynthesis`);
-        startTtsFallback(currentSlug);
+      if (failedSlug && wasAudioMode) {
+        console.warn(`MP3 failed for ${failedSlug}, falling back to speechSynthesis`);
+        startTtsFallback(failedSlug);
+      } else {
+        updatePlayerUI();
+        refreshAllBadges();
       }
     });
 
@@ -438,7 +449,7 @@
     setupMediaSession(topic.slug);
 
     // Must set src and invoke play() synchronously inside user click for iOS Safari unlock
-    if (el.getAttribute('data-slug') !== topic.slug) {
+    if (el.getAttribute('data-slug') !== topic.slug || !el.getAttribute('src') || el.error) {
       el.setAttribute('data-slug', topic.slug);
       el.src = targetSrc;
       if (savedPos > 3) {
@@ -470,6 +481,7 @@
     } catch {
       // Ignore
     }
+    window.HubCloudSync?.recordLastPlayed?.(topic.slug);
 
     updatePlayerUI();
     renderQueueList();
@@ -493,14 +505,30 @@
     refreshAllBadges();
   }
 
+  function isTrackLoaded(slug) {
+    if (!slug || currentSlug !== slug) return false;
+    if (currentMode === 'tts') return ttsPlaying;
+    return !!(audioEl && audioEl.getAttribute('src') && !audioEl.error);
+  }
+
   function resume() {
     if (currentMode === 'audio' && audioEl) {
-      if (!audioEl.src && currentSlug) {
+      if (audioEl.getAttribute('src') && !audioEl.error) {
+        applyPlaybackRate();
+        audioEl.play().catch((err) => {
+          if (err?.name === 'NotAllowedError') {
+            setStatusText('Tap ▶ to start audio');
+          }
+          updatePlayerUI();
+          refreshAllBadges();
+        });
+        refreshAllBadges();
+        return;
+      }
+      if (currentSlug) {
         playSlug(currentSlug);
         return;
       }
-      applyPlaybackRate();
-      audioEl.play().catch(() => {});
     } else if (currentMode === 'tts' && ttsPlaying) {
       ttsPaused = false;
       if (window.speechSynthesis?.paused) {
@@ -510,11 +538,16 @@
       }
       updateMediaSessionState('playing');
       updatePlayerUI();
-    } else if (!currentSlug) {
+      refreshAllBadges();
+      return;
+    }
+
+    if (currentSlug) {
+      playSlug(currentSlug);
+    } else {
       const last = localStorage.getItem(STORAGE_LAST) || PLAYLIST[0].slug;
       playSlug(last);
     }
-    refreshAllBadges();
   }
 
   function togglePlayPause() {
@@ -533,6 +566,7 @@
       audioEl.pause();
     }
     stopTtsOnly();
+    currentMode = 'audio';
     updateMediaSessionState('none');
     updatePlayerUI();
     refreshAllBadges();
@@ -620,15 +654,22 @@
   // ===== Emergency Web Speech API Fallback (Offline without cache) =====
   async function startTtsFallback(slug) {
     if (!('speechSynthesis' in window)) {
+      currentMode = 'audio';
       setStatusText('Audio unavailable offline');
+      updateMediaSessionState('none');
+      updatePlayerUI();
+      refreshAllBadges();
       return;
     }
     try {
       const res = await fetch(scriptUrl(slug));
       if (!res.ok) throw new Error('Script missing');
       const text = await res.text();
+      if (currentSlug !== slug || currentMode !== 'audio') return;
+      const chunks = chunkTextForTts(text);
+      if (!chunks.length) throw new Error('Empty script');
       currentMode = 'tts';
-      ttsChunks = chunkTextForTts(text);
+      ttsChunks = chunks;
       ttsIndex = 0;
       ttsPlaying = true;
       ttsPaused = false;
@@ -636,9 +677,16 @@
       setStatusText('Offline voice fallback');
       updateMediaSessionState('playing');
       updatePlayerUI();
+      refreshAllBadges();
       speakTtsChunk(0);
     } catch {
-      setStatusText('Audio unavailable offline');
+      if (currentSlug === slug) {
+        currentMode = 'audio';
+        setStatusText('Audio unavailable offline');
+        updateMediaSessionState('none');
+        updatePlayerUI();
+        refreshAllBadges();
+      }
     }
   }
 
@@ -684,7 +732,10 @@
   function speakTtsChunk(idx) {
     if (!ttsPlaying || idx >= ttsChunks.length) {
       stopTtsOnly();
+      currentMode = 'audio';
+      updateMediaSessionState('none');
       updatePlayerUI();
+      refreshAllBadges();
       return;
     }
     ttsIndex = idx;
@@ -905,7 +956,7 @@
     list.querySelectorAll('.audio-queue-item').forEach((btn) => {
       btn.addEventListener('click', () => {
         const slug = btn.getAttribute('data-queue-slug');
-        if (slug === currentSlug) {
+        if (isTrackLoaded(slug)) {
           togglePlayPause();
         } else {
           playSlug(slug);
@@ -964,8 +1015,8 @@
     }
 
     const offlineBtn = playerEl.querySelector('.audio-save-offline');
-    if (offlineBtn && currentSlug) {
-      offlineBtn.classList.toggle('saved', cachedSet.has(currentSlug));
+    if (offlineBtn) {
+      offlineBtn.classList.toggle('saved', Boolean(currentSlug && cachedSet.has(currentSlug)));
     }
 
     updateSpeedUI();
@@ -1013,7 +1064,7 @@
       if (!btn || btn.dataset.audioBound) return;
       btn.dataset.audioBound = '1';
       btn.addEventListener('click', () => {
-        if (currentSlug === slug && (audioEl?.src || ttsPlaying)) {
+        if (isTrackLoaded(slug)) {
           togglePlayPause();
         } else {
           playSlug(slug);
@@ -1098,7 +1149,7 @@
         btn.addEventListener('click', (e) => {
           e.preventDefault();
           e.stopPropagation();
-          if (currentSlug === slug && (audioEl?.src || ttsPlaying)) {
+          if (isTrackLoaded(slug)) {
             togglePlayPause();
           } else {
             playSlug(slug);
@@ -1116,7 +1167,7 @@
       playAllBtn.addEventListener('click', () => {
         const last = localStorage.getItem(STORAGE_LAST);
         const target = last && getTopicIndex(last) >= 0 ? last : PLAYLIST[0].slug;
-        if (currentSlug === target && (audioEl?.src || ttsPlaying)) {
+        if (isTrackLoaded(target)) {
           togglePlayPause();
         } else {
           playSlug(target);
@@ -1137,14 +1188,13 @@
           await clearAudioCache();
           return;
         }
+        walkOfflineRetryText = '';
         downloadAllBtn.disabled = true;
         const res = await cacheAllLectures((done, total) => {
           downloadAllBtn.textContent = `📥 Downloading ${done} / ${total}...`;
         });
         downloadAllBtn.disabled = false;
-        downloadAllBtn.textContent = res.ok === res.total
-          ? `✓ All ${res.total} Saved Offline (Tap to Clear)`
-          : `Saved ${res.ok}/${res.total} — Retry`;
+        walkOfflineRetryText = res.ok < res.total ? `Saved ${res.ok}/${res.total} — Retry` : '';
         refreshAllBadges();
       });
     }
@@ -1170,8 +1220,10 @@
       if (span) {
         if (isThis && playing) {
           span.textContent = '⏸ Playing Audio';
-        } else if (isThis && !playing && audioEl?.src) {
-          span.textContent = `▶ Resume (${formatTime(audioEl.currentTime)})`;
+        } else if (isThis && !playing && isTrackLoaded(slug)) {
+          span.textContent = currentMode === 'audio' && audioEl
+            ? `▶ Resume (${formatTime(audioEl.currentTime)})`
+            : '▶ Resume';
         } else if (pos > 5 && dur > 0 && pos < dur - 5) {
           span.textContent = `▶ Resume · ${formatMinsShort(dur - pos)} left`;
         } else if (dur > 0) {
@@ -1198,7 +1250,7 @@
 
       if (isThis && playing) {
         span.textContent = '⏸ Playing';
-      } else if (isThis && !playing && audioEl?.src) {
+      } else if (isThis && !playing && isTrackLoaded(slug)) {
         span.textContent = '▶ Resume';
       } else if (pos > 5 && dur > 0 && pos < dur - 5) {
         span.textContent = `▶ ${formatMinsShort(dur - pos)} left`;
@@ -1238,8 +1290,10 @@
 
       if (isThis && playing) {
         btn.textContent = '⏸ Playing Audio';
-      } else if (isThis && !playing && audioEl?.src) {
-        btn.textContent = `▶ Resume (${formatTime(audioEl.currentTime)})`;
+      } else if (isThis && !playing && isTrackLoaded(slug)) {
+        btn.textContent = currentMode === 'audio' && audioEl
+          ? `▶ Resume (${formatTime(audioEl.currentTime)})`
+          : '▶ Resume';
       } else if (pos > 5 && dur > 0 && pos < dur - 5) {
         btn.textContent = `▶ Resume · ${formatMinsShort(dur - pos)} left`;
       } else if (dur > 0) {
@@ -1248,6 +1302,14 @@
         btn.textContent = '▶ Listen Audio';
       }
     });
+
+    // Update sticky bottom player offline indicator
+    const stickyOfflineBtn = playerEl?.querySelector('.audio-save-offline');
+    if (stickyOfflineBtn) {
+      const saved = Boolean(currentSlug && cachedSet.has(currentSlug));
+      stickyOfflineBtn.classList.toggle('saved', saved);
+      stickyOfflineBtn.title = saved ? 'Saved for offline listening' : 'Save lecture for offline listening';
+    }
 
     // Update Home Walk & Run Banner
     const playAllBtn = document.getElementById('walk-play-btn');
@@ -1266,8 +1328,12 @@
     const downloadAllBtn = document.getElementById('walk-offline-btn');
     if (downloadAllBtn && !downloadAllBtn.disabled) {
       if (cachedSet.size === PLAYLIST.length) {
+        walkOfflineRetryText = '';
         downloadAllBtn.textContent = `✓ All ${PLAYLIST.length} Saved Offline (Clear)`;
         downloadAllBtn.classList.add('saved');
+      } else if (walkOfflineRetryText) {
+        downloadAllBtn.textContent = walkOfflineRetryText;
+        downloadAllBtn.classList.remove('saved');
       } else if (cachedSet.size > 0) {
         downloadAllBtn.textContent = `📥 Save All Offline (${cachedSet.size}/${PLAYLIST.length})`;
         downloadAllBtn.classList.remove('saved');

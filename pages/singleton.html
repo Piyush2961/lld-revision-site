@@ -325,6 +325,12 @@
         <span class="kw">return</span> instance;
     }
 
+    <span class="comment">// 3. Guard against Cloning</span>
+    @<span class="type">Override</span>
+    <span class="kw">protected</span> <span class="type">Object</span> <span class="fn">clone</span>() <span class="kw">throws</span> <span class="type">CloneNotSupportedException</span> {
+        <span class="kw">throw new</span> <span class="type">CloneNotSupportedException</span>(<span class="str">"Cloning of Singleton is not allowed"</span>);
+    }
+
     <span class="kw">public</span> <span class="type">String</span> <span class="fn">borrowConnection</span>() <span class="kw">throws</span> <span class="type">InterruptedException</span> {
         <span class="kw">return</span> pool.<span class="fn">take</span>();
     }

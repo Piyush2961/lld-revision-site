@@ -134,8 +134,7 @@
       </p>
 
       <div class="diagram-box">
-        <div class="diagram-content">
-                   +-----------------------------------+
+        <div class="diagram-content" style="display: inline-block; text-align: left; max-width: 100%; overflow-x: auto;">                   +-----------------------------------+
                    |     Client / Calling Code         |
                    |  depends ONLY on Base Type T      |
                    |  assumes: pre, post, invariants   |
@@ -148,18 +147,17 @@
                    +-----------------------------------+
                             ^                 ^
                             | (extends)       | (extends)
-              +-------------+---+         +---+-------------+
-              |   Valid Sub S1  |         |  Broken Sub S2  |
-              +-----------------+         +-----------------+
-              | • Honors contract|        | • Throws new    |
-              | • Same/weaker   |         |   UnsupportedEx |
-              |   preconditions |         | • Breaks state  |
-              | • Same/stronger |         |   invariant     |
-              |   postconditions|         | • Forces caller |
-              | • Safe to swap! |         |   instanceof!   |
-              +-----------------+         +-----------------+
-                   [LSP PASS]                  [LSP FAIL]
-        </div>
+            +---------------+---+         +---+-------------+
+            |   Valid Sub S1    |         |  Broken Sub S2  |
+            +-------------------+         +-----------------+
+            | • Honors contract |         | • Throws new    |
+            | • Same/weaker     |         |   UnsupportedEx |
+            |   preconditions   |         | • Breaks state  |
+            | • Same/stronger   |         |   invariant     |
+            |   postconditions  |         | • Forces caller |
+            | • Safe to swap!   |         |   instanceof!   |
+            +-------------------+         +-----------------+
+                 [LSP PASS]                    [LSP FAIL]</div>
         <div class="diagram-label">Figure: Behavioral substitutability — clients interacting with T must work seamlessly with any subtype S without special-casing.</div>
       </div>
 

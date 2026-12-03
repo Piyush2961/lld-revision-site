@@ -137,32 +137,26 @@
       </ul>
 
       <div class="diagram-box">
-        <div class="diagram-content">
-┌────────────┐        uses         ┌──────────────────────────────────┐
-│   Client   │ ──────────────────► │        «interface»               │
-└────────────┘                     │          Component               │
-                                   ├──────────────────────────────────┤
-                                   │ + operation()                    │
-                                   └──────────────────────────────────┘
-                                                     △
-                                                     │ implements ("IS-A")
-                              ┌──────────────────────┴──────────────────────┐
-                              │                                             │
-               ┌──────────────┴──────────────┐               ┌──────────────┴──────────────┐
-               │            Leaf             │               │          Composite          │
-               ├─────────────────────────────┤               ├─────────────────────────────┤
-               │ - data                      │               │ - children: List&lt;Component&gt; │ ◇──┐
-               ├─────────────────────────────┤               ├─────────────────────────────┤    │
-               │ + operation()               │               │ + add(Component)            │    │
-               │   // executes directly      │               │ + remove(Component)         │    │
-               └─────────────────────────────┘               │ + operation()               │    │
-                                                             │   // delegates to children  │    │
-                                                             └─────────────────────────────┘    │
-                                                                            ▲                   │
-                                                                            │  Aggregation      │
-                                                                            │  ("HAS-A" 0..*)   │
-                                                                            └───────────────────┘
-        </div>
+        <div class="diagram-content" style="display: inline-block; text-align: left; max-width: 100%; overflow-x: auto;">┌────────────┐   uses    ┌──────────────────────────────────┐
+│   Client   │ ────────► │           «interface»            │
+└────────────┘           │            Component             │◄────────────────────┐
+                         ├──────────────────────────────────┤  Aggregation        │
+                         │ + operation()                    │  ("HAS-A" 0..*)     │
+                         └──────────────────────────────────┘                     │
+                                          △                                       │
+                                          │ implements ("IS-A")                   │
+                         ┌────────────────┴─────────────────┐                     │
+                         │                                  │                     │
+          ┌──────────────┴──────────────┐    ┌──────────────┴──────────────┐      │
+          │            Leaf             │    │          Composite          │      │
+          ├─────────────────────────────┤    ├─────────────────────────────┤      │
+          │ - data                      │    │ - children: List&lt;Component&gt; │◇─────┘
+          ├─────────────────────────────┤    ├─────────────────────────────┤
+          │ + operation()               │    │ + add(Component)            │
+          │   // executes directly      │    │ + remove(Component)         │
+          └─────────────────────────────┘    │ + operation()               │
+                                             │   // delegates to children  │
+                                             └─────────────────────────────┘</div>
         <div class="diagram-label">Figure 1: UML Class Diagram of the Composite Design Pattern (IS-A + HAS-A Aggregation)</div>
       </div>
 
@@ -176,8 +170,7 @@
       </ol>
 
       <div class="diagram-box">
-        <div class="diagram-content">
-                     [ root/ (Composite) ]  ── getSize() = 140 KB
+        <div class="diagram-content" style="display: inline-block; text-align: left; max-width: 100%; overflow-x: auto;">                     [ root/ (Composite) ]  ── getSize() = 140 KB
                       /                 \
                      /                   \
       [ README.md (Leaf) ]         [ src/ (Composite) ]  ── getSize() = 120 KB
@@ -187,8 +180,7 @@
                         size = 80 KB                    |
                                                         |
                                               [ Helper.java (Leaf) ]
-                                                 size = 40 KB
-        </div>
+                                                 size = 40 KB</div>
         <div class="diagram-label">Figure 2: Runtime Object Tree — Calling getSize() on root/ recursively aggregates all nested Leaves and Composites</div>
       </div>
     </div>
@@ -541,7 +533,7 @@ Found: Helper.java (40 KB)</pre>
           <tr>
             <td><strong>Interview Recommendation</strong></td>
             <td><strong>Preferred in Java/C#/TypeScript</strong> (used in our File System example above).</td>
-            <td>Mention as an alternative (used in legacy APIs like <code>java.awt.Component</code> or DOM <code>Node.appendChild()</code>).</td>
+            <td>Mention as an alternative (used in APIs like DOM <code>Node.appendChild()</code>).</td>
           </tr>
         </tbody>
       </table>

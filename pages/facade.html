@@ -124,28 +124,22 @@
       </p>
 
       <div class="diagram-box">
-        <div class="diagram-content">+--------------------+
-|       Client       |   (Depends ONLY on the Facade)
-+---------+----------+
-          |  placeOrder(request)
-          v
-+----------------------------------------------------+
-|                 OrderPlacementFacade               |
-|  - Coordinates workflow &amp; error rollback           |
-|  - Exposes 1-2 simple, task-oriented methods       |
-+---+----------+-----------+-----------+-------------+
-    |          |           |           |
-    v          v           v           v
-+--------+ +--------+ +---------+ +------------+
-| Fraud  | |Inventry| | Payment | |  Shipping  |
-|Service | |Service | | Gateway | |  Service   |
-+--------+ +--------+ +---------+ +------------+
-                           |
-                           v
-                    +--------------+
-                    | Notification |
-                    |   Service    |
-                    +--------------+
+        <div class="diagram-content" style="display: inline-block; text-align: left; max-width: 100%; overflow-x: auto;">                        +--------------------+
+                        |       Client       |   (Depends ONLY on the Facade)
+                        +---------+----------+
+                                  |  placeOrder(request)
+                                  v
++-------------------------------------------------------------------+
+|                        OrderPlacementFacade                       |
+|  - Coordinates workflow &amp; error rollback                          |
+|  - Exposes 1-2 simple, task-oriented methods                      |
++----+------------+------------+--------------+--------------+------+
+     |            |            |              |              |
+     v            v            v              v              v
++---------+ +-----------+ +---------+ +------------+ +--------------+
+|  Fraud  | | Inventory | | Payment | |  Shipping  | | Notification |
+| Service | |  Service  | | Gateway | |  Service   | |   Service    |
++---------+ +-----------+ +---------+ +------------+ +--------------+
 
 * Subsystems have ZERO knowledge of the Facade.
 * Advanced clients may still call subsystems directly.</div>
@@ -356,18 +350,14 @@
         }
 
         <span class="type">String</span> txnId = <span class="kw">null</span>;
+        <span class="type">String</span> trackingId;
         <span class="kw">try</span> {
             <span class="comment">// 3. Charge payment</span>
             txnId = paymentService.<span class="fn">charge</span>(req.<span class="fn">userId</span>(), req.<span class="fn">amount</span>(), req.<span class="fn">paymentMethodToken</span>());
 
             <span class="comment">// 4. Schedule shipping</span>
-            <span class="type">String</span> trackingId = shippingService.<span class="fn">createShipment</span>(
+            trackingId = shippingService.<span class="fn">createShipment</span>(
                     req.<span class="fn">userId</span>(), req.<span class="fn">productId</span>(), req.<span class="fn">quantity</span>());
-
-            <span class="comment">// 5. Notify customer (non-critical, or async)</span>
-            notificationService.<span class="fn">sendConfirmation</span>(req.<span class="fn">userId</span>(), orderId, trackingId);
-
-            <span class="kw">return new</span> <span class="type">OrderReceipt</span>(orderId, txnId, trackingId, <span class="str">"CONFIRMED"</span>);
         } <span class="kw">catch</span> (<span class="type">Exception</span> ex) {
             <span class="comment">// Centralized rollback so clients never leak inventory or money</span>
             <span class="kw">if</span> (txnId != <span class="kw">null</span>) {
@@ -376,6 +366,16 @@
             inventoryService.<span class="fn">releaseStock</span>(req.<span class="fn">productId</span>(), req.<span class="fn">quantity</span>());
             <span class="kw">throw new</span> <span class="type">RuntimeException</span>(<span class="str">"Order placement failed for "</span> + orderId, ex);
         }
+
+        <span class="comment">// 5. Notify customer (non-critical, or async — never roll back a shipped order)</span>
+        <span class="kw">try</span> {
+            notificationService.<span class="fn">sendConfirmation</span>(req.<span class="fn">userId</span>(), orderId, trackingId);
+        } <span class="kw">catch</span> (<span class="type">Exception</span> ex) {
+            <span class="type">System</span>.err.<span class="fn">println</span>(<span class="str">"[Notify] Non-critical confirmation failed for "</span>
+                    + orderId + <span class="str">": "</span> + ex.<span class="fn">getMessage</span>());
+        }
+
+        <span class="kw">return new</span> <span class="type">OrderReceipt</span>(orderId, txnId, trackingId, <span class="str">"CONFIRMED"</span>);
     }
 }</pre>
       </div>

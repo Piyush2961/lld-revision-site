@@ -165,7 +165,7 @@
       <ol>
         <li>The client decides which product vertical it needs (e.g., <code>UberEatsNavigation</code>) and which map provider should power it (e.g., <code>new GoogleMapsNavigator()</code>).</li>
         <li>The client passes the <code>NavigationProvider</code> into the <code>UberNavigationService</code> constructor (Dependency Injection).</li>
-        <li>When the client calls <code>uberApp.startTrip("Spice Garden", "Apartment 4B")</code>, the RefinedAbstraction orchestrates the business workflow (e.g., factoring in restaurant prep time or rider pickup buffer) and delegates map computation to <code>navigator.calculateRoute(...)</code> and <code>navigator.getEtaMinutes(...)</code>.</li>
+        <li>When the client calls <code>uberApp.navigateOrder("Spice Garden", "Apartment 4B")</code>, the RefinedAbstraction orchestrates the business workflow (e.g., factoring in restaurant prep time or rider pickup buffer) and delegates map computation to <code>navigator.calculateRoute(...)</code> and <code>navigator.getEtaMinutes(...)</code>.</li>
         <li>If the user switches from an Android device to an iOS device (or Google Maps experiences an outage), the service can call <code>uberApp.setProvider(new AppleMapsNavigator())</code> <strong>at runtime</strong> without changing the <code>UberEatsNavigation</code> logic at all.</li>
       </ol>
     </div>
@@ -246,7 +246,7 @@
         <tbody>
           <tr>
             <td><strong>Classes for 3 Services × 3 Maps</strong></td>
-            <td>3 × 3 = <strong>9 subclasses</strong> (exponential growth)</td>
+            <td>3 × 3 = <strong>9 subclasses</strong> (multiplicative / quadratic growth)</td>
             <td>3 + 3 = <strong>6 classes</strong> + 1 interface (linear growth)</td>
           </tr>
           <tr>

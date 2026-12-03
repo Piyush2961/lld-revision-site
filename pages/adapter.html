@@ -141,32 +141,32 @@
       </ol>
 
       <div class="diagram-box">
-        <div class="diagram-content">+-------------------+          uses          +-----------------------------------+
-|      Client       | ---------------------> |       &lt;&lt;interface&gt;&gt; Target        |
-| (CheckoutService) |                        +-----------------------------------+
-+-------------------+                        | + processPayment(orderId, usd)    |
-                                             +-----------------------------------+
-                                                               ^
-                                                               | implements
-                                                               |
-                                             +-----------------------------------+
-                                             |         StripeAdapter             |
-                                             +-----------------------------------+
-                                             | - stripeSdk: StripeApi   (has-a)  |
-                                             +-----------------------------------+
-                                             | + processPayment(orderId, usd):   |
-                                             |     1. cents = usd * 100          |
-                                             |     2. stripeSdk.charge(cents)    |
-                                             |     3. convert response -> Result |
-                                             +-----------------------------------+
-                                                               |
-                                                               | delegates to
-                                                               v
-                                             +-----------------------------------+
-                                             |       Adaptee (StripeApi)         |
-                                             +-----------------------------------+
-                                             | + chargeInCents(cents, curr, ref) |
-                                             +-----------------------------------+</div>
+        <div class="diagram-content" style="display: inline-block; text-align: left; max-width: 100%; overflow-x: auto;">+-------------------+          uses          +-------------------------------------+
+|      Client       | ---------------------&gt; |        &lt;&lt;interface&gt;&gt; Target         |
+| (CheckoutService) |                        +-------------------------------------+
++-------------------+                        | + processPayment(orderId, usd)      |
+                                             +-------------------------------------+
+                                                                ^
+                                                                | implements
+                                                                |
+                                             +-------------------------------------+
+                                             |            StripeAdapter            |
+                                             +-------------------------------------+
+                                             | - stripeSdk: StripeApi   (has-a)    |
+                                             +-------------------------------------+
+                                             | + processPayment(orderId, usd):     |
+                                             |     1. cents = usd * 100            |
+                                             |     2. stripeSdk.chargeInCents(...) |
+                                             |     3. convert response -&gt; Result   |
+                                             +-------------------------------------+
+                                                                |
+                                                                | delegates to
+                                                                v
+                                             +-------------------------------------+
+                                             |         Adaptee (StripeApi)         |
+                                             +-------------------------------------+
+                                             | + chargeInCents(cents, curr, ref)   |
+                                             +-------------------------------------+</div>
         <div class="diagram-label">Figure: Object Adapter Pattern — Composition ("has-a" Adaptee) + Interface Implementation ("is-a" Target)</div>
       </div>
 
@@ -271,7 +271,7 @@
 
       <div class="code-block">
         <div class="code-header">
-          <span class="lang-label">Java — PaymentGateway.java (Target Interface &amp; Unified Model)</span>
+          <span class="lang-label">Java — PaymentResult.java &amp; PaymentGateway.java (Unified Model &amp; Target Interface)</span>
           <button class="copy-btn">Copy</button>
         </div>
         <pre><span class="comment">// 1. Unified Result DTO expected by our application</span>
@@ -305,7 +305,7 @@
 
       <div class="code-block">
         <div class="code-header">
-          <span class="lang-label">Java — ThirdPartySdks.java (Incompatible Adaptees)</span>
+          <span class="lang-label">Java — StripeSdk.java &amp; LegacyPayPalXmlClient.java (Incompatible Adaptees)</span>
           <button class="copy-btn">Copy</button>
         </div>
         <pre><span class="comment">// 3a. Adaptee #1: Modern SDK that expects amount in minor units (cents) &amp; lowercase currency</span>
@@ -328,7 +328,7 @@
 
       <div class="code-block">
         <div class="code-header">
-          <span class="lang-label">Java — Adapters.java (Object Adapters Converting Data &amp; Calls)</span>
+          <span class="lang-label">Java — StripePaymentAdapter.java &amp; PayPalXmlAdapter.java (Object Adapters Converting Data &amp; Calls)</span>
           <button class="copy-btn">Copy</button>
         </div>
         <pre><span class="kw">import</span> java.util.Objects;

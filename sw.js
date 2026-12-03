@@ -1,24 +1,28 @@
 // Service Worker for LLD Revision Hub
 // Supports offline caching and Safari/Chrome HTTP Range requests (206 Partial Content) for audio
 
-const CACHE_NAME = 'lld-hub-v13';
+const CACHE_NAME = 'lld-hub-v14';
 const AUDIO_CACHE = 'lld-audio-v2';
+
+const UPDATED_AUDIO_REVISIONS = { uml: '2', composite: '2', isp: '2' };
 
 // Bump when specific already-published audio assets change so offline caches refresh selectively
 async function refreshUpdatedAudioAssets() {
   try {
     const audioCache = await caches.open(AUDIO_CACHE);
-    await Promise.all([
-      audioCache.delete('/audio/metadata.json'),
-      audioCache.delete('/audio-scripts/uml.txt')
-    ]);
-    const hadUmlAudio = await audioCache.match('/audio/uml.mp3');
-    if (hadUmlAudio) {
-      const fresh = await fetch('/audio/uml.mp3?v=2', { cache: 'no-cache' });
-      if (fresh && fresh.ok) {
-        await audioCache.put('/audio/uml.mp3', fresh);
-      }
-    }
+    await audioCache.delete('/audio/metadata.json');
+    await Promise.all(
+      Object.entries(UPDATED_AUDIO_REVISIONS).map(async ([slug, rev]) => {
+        await audioCache.delete(`/audio-scripts/${slug}.txt`);
+        const mp3Path = `/audio/${slug}.mp3`;
+        if (await audioCache.match(mp3Path)) {
+          const fresh = await fetch(`${mp3Path}?v=${rev}`, { cache: 'no-cache' });
+          if (fresh && fresh.ok) {
+            await audioCache.put(mp3Path, fresh);
+          }
+        }
+      })
+    );
   } catch {
     // Offline during SW activation; keep existing entries until next online refresh
   }
@@ -130,6 +134,91 @@ async function handleRangeRequest(request, cachedResponse) {
   });
 }
 
+function offlineHtmlResponse() {
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Offline — LLD Revision Hub</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background: #0B0B0B;
+      color: #F4F3F1;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      box-sizing: border-box;
+    }
+    .card {
+      max-width: 440px;
+      width: 100%;
+      background: #141413;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 1.75rem;
+      text-align: center;
+    }
+    .eyebrow {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #F5C451;
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      margin: 0 0 0.65rem;
+      font-size: 1.35rem;
+      line-height: 1.25;
+    }
+    p {
+      margin: 0 0 1.25rem;
+      font-size: 0.94rem;
+      line-height: 1.55;
+      color: rgba(244, 243, 241, 0.75);
+    }
+    .actions {
+      display: flex;
+      gap: 0.65rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    a.btn {
+      display: inline-block;
+      padding: 0.62rem 1.15rem;
+      border-radius: 6px;
+      background: #F5C451;
+      color: #0B0B0B;
+      font-weight: 700;
+      font-size: 0.88rem;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="eyebrow">Offline Mode</div>
+    <h1>Page Not Cached Offline</h1>
+    <p>This lecture page has not been opened online on this device yet. Reconnect to view it, or return home to review cached modules and saved offline audio.</p>
+    <div class="actions">
+      <a class="btn" href="/">Back to Home</a>
+    </div>
+  </main>
+</body>
+</html>`;
+
+  return new Response(html, {
+    status: 503,
+    statusText: 'Offline',
+    headers: { 'Content-Type': 'text/html; charset=utf-8' }
+  });
+}
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
@@ -152,17 +241,22 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 2. Audio scripts & metadata: cache-first with network fallback
-  if (url.pathname.startsWith('/audio-scripts/') || url.pathname === '/audio/metadata.json') {
+  // 2. Audio scripts: cache-first with network fallback (for offline TTS fallback)
+  if (url.pathname.startsWith('/audio-scripts/')) {
     event.respondWith(
       caches.open(AUDIO_CACHE).then(async (cache) => {
         const cached = await cache.match(request);
         if (cached) return cached;
-        const response = await fetch(request);
-        if (response.ok) {
-          cache.put(request, response.clone());
+        try {
+          const response = await fetch(request);
+          if (response && response.ok) {
+            cache.put(request, response.clone());
+          }
+          return response;
+        } catch {
+          const fallback = await caches.match(request);
+          return fallback || new Response('Offline', { status: 503, statusText: 'Offline' });
         }
-        return response;
       })
     );
     return;
@@ -181,8 +275,12 @@ self.addEventListener('fetch', (event) => {
       .catch(async () => {
         const cached = await caches.match(request);
         if (cached) return cached;
-        if (request.headers.get('accept')?.includes('text/html')) {
-          return caches.match('/index.html');
+        if (request.mode === 'navigate' || request.headers.get('accept')?.includes('text/html')) {
+          if (url.pathname === '/' || url.pathname === '/index.html') {
+            const homeCached = (await caches.match('/index.html')) || (await caches.match('/'));
+            if (homeCached) return homeCached;
+          }
+          return offlineHtmlResponse();
         }
         return new Response('Offline', { status: 503, statusText: 'Offline' });
       })

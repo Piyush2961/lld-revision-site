@@ -20,8 +20,8 @@
     "duration": 796.9
   },
   "composite": {
-    "bytes": 4423248,
-    "duration": 737.2
+    "bytes": 4410432,
+    "duration": 735.1
   },
   "decorator": {
     "bytes": 4295664,
@@ -40,8 +40,8 @@
     "duration": 712.3
   },
   "isp": {
-    "bytes": 4826304,
-    "duration": 804.4
+    "bytes": 4872960,
+    "duration": 812.2
   },
   "iterator": {
     "bytes": 5306976,

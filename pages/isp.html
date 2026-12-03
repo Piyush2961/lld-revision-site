@@ -74,7 +74,7 @@
             <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
             <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
           </svg>
-          <span>▶ Listen · 13m</span>
+          <span>▶ Listen · 14m</span>
         </button>
         <button type="button" class="secondary-audio-btn restart-audio-btn" data-lecture-restart="isp" title="Restart audio from beginning" style="display:none">↻ Restart</button>
         <button type="button" class="secondary-audio-btn offline-lecture-btn" data-lecture-offline="isp">📥 Save Offline</button>
@@ -122,7 +122,7 @@
       </ol>
 
       <div class="diagram-box">
-        <div class="diagram-content">BEFORE (Fat / Polluted Interface — Violates ISP)
+        <div class="diagram-content" style="display: inline-block; text-align: left; max-width: 100%; overflow-x: auto;">BEFORE (Fat / Polluted Interface — Violates ISP)
 +---------------------------------------------------+
 |            &lt;&lt;interface&gt;&gt; Machine                  |
 +---------------------------------------------------+
@@ -448,7 +448,7 @@ AFTER (Segregated Role Interfaces — Follows ISP)
       </p>
       <ul>
         <li><code>Comparable&lt;T&gt;</code> (sorting), <code>Serializable</code> (byte serialization), <code>AutoCloseable</code> (try-with-resources cleanup), and <code>Iterable&lt;T&gt;</code> (for-each loops) are all separate. A class implements only what it needs.</li>
-        <li>In <code>java.io</code>, <code>Closeable</code>, <code>Flushable</code>, and <code>Readable</code> are distinct interfaces—an input stream is <code>Closeable</code> and <code>Readable</code>, without being forced to implement <code>flush()</code>.</li>
+        <li>Across <code>java.io</code> and <code>java.lang</code>, <code>Closeable</code>, <code>Flushable</code>, and <code>Readable</code> are separate interfaces—for example, <code>Reader</code> implements <code>Closeable</code> and <code>Readable</code> (and <code>InputStream</code> implements <code>Closeable</code>), without being forced to implement <code>flush()</code> (which lives on <code>Flushable</code> for <code>OutputStream</code> and <code>Writer</code>).</li>
       </ul>
 
       <h3>2. Payment Gateways &amp; Checkout Systems</h3>

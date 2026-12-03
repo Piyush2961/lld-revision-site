@@ -138,25 +138,31 @@
       </ul>
 
       <div class="diagram-box">
-        <div class="diagram-content">+-----------+       uses       +------------------------+
-|  Client   | ---------------&gt; |        Director        |
-+-----------+                  |------------------------|
-      |                        | - builder: Builder     |
-      | creates                | + construct(Builder)   |
-      v                        +------------------------+
-+--------------------+                     |
-| ConcreteBuilderA   | &lt;--- implements ----+ &lt;&lt;interface&gt;&gt;
-| (e.g. GamingPC)    |                     |   Builder
-+--------------------+                     | - buildCpu()
-      |                                    | - buildRam()
-      | builds                             | - buildStorage()
-      v                                    | - getResult()
-+--------------------+                     ^
-|   Product (PC)     |                     | implements
-+--------------------+         +--------------------+
-                               | ConcreteBuilderB   |
-                               | (e.g. OfficePC)    |
-                               +--------------------+</div>
+        <div class="diagram-content" style="display: inline-block; text-align: left; max-width: 100%; overflow-x: auto;">    +------------+         uses          +------------------------+
+    |   Client   | --------------------&gt; |        Director        |
+    +------------+                       |------------------------|
+          |                              | - builder: Builder     |
+          | creates                      | + construct(Builder)   |
+          v                              +------------------------+
++--------------------+                               |
+|  ConcreteBuilderA  |---+                           | directs
+|  (e.g. GamingPC)   |   |                           v
++--------------------+   |               +------------------------+
+          |              |  implements   |     &lt;&lt;interface&gt;&gt;      |
+          | builds       +-------------&gt; |        Builder         |
+          |                              |------------------------|
+          v                              | + buildCpu()           |
++--------------------+                   | + buildRam()           |
+|    Product (PC)    |                   | + buildStorage()       |
++--------------------+                   | + buildGpu()           |
+                                         | + getResult()          |
+                                         +------------------------+
+                                                     ^
+                                                     | implements
+                                         +------------------------+
+                                         |    ConcreteBuilderB    |
+                                         |    (e.g. OfficePC)     |
+                                         +------------------------+</div>
         <div class="diagram-label">Figure 1: Classic GoF Builder Architecture — Director orchestrates the same construction steps across different ConcreteBuilders</div>
       </div>
 
@@ -173,7 +179,7 @@
       </ul>
 
       <div class="diagram-box">
-        <div class="diagram-content">Client calls:
+        <div class="diagram-content" style="display: inline-block; text-align: left; max-width: 100%; overflow-x: auto;">Client calls:
   HttpRequest.builder("POST", "https://api.example.com/orders")
       .header("Authorization", "Bearer xyz")   --&gt; returns Builder (this)
       .body("{\"item\":\"book\"}")              --&gt; returns Builder (this)
