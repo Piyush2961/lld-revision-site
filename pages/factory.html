@@ -200,33 +200,43 @@
 
       <div class="diagram-box">
         <div class="diagram-content" style="display: inline-block; text-align: left; max-width: 100%; overflow-x: auto;">
-                    +-----------------------------------+
-                    |         &lt;&lt;interface&gt;&gt;             |
-                    |           GUIFactory              |
-                    +-----------------------------------+
-                    | + createButton(): Button          |
-                    | + createCheckbox(): Checkbox      |
-                    +-----------------------------------+
-                                      ^
-                        +-------------+-------------+
-                        |                           |
-            +-----------------------+   +-----------------------+
-            |      WinFactory       |   |      MacFactory       |
-            +-----------------------+   +-----------------------+
-            | + createButton()      |   | + createButton()      |
-            | + createCheckbox()    |   | + createCheckbox()    |
-            +-----------------------+   +-----------------------+
-               |                 |         |                 |
-      creates  v                 v         v                 v  creates
-        +-----------+   +-------------+  +-----------+   +-------------+
-        | WinButton |   | WinCheckbox |  | MacButton |   | MacCheckbox |
-        +-----------+   +-------------+  +-----------+   +-------------+
-              ^                 ^              ^                 ^
-              |                 |              |                 |
-              +--------+--------+              +--------+--------+
-                       |                                |
-           implements  |                    implements  |
-               &lt;&lt;Button&gt;&gt;                       &lt;&lt;Checkbox&gt;&gt;</div>
+                     +-----------------------------------+
+                     |           &lt;&lt;interface&gt;&gt;           |
+                     |            GUIFactory             |
+                     +-----------------------------------+
+                     | + createButton(): Button          |
+                     | + createCheckbox(): Checkbox      |
+                     +-----------------------------------+
+                                       ^
+                        +--------------+--------------+
+                        | implements                  | implements
+            +-----------------------+     +-----------------------+
+            |      WinFactory       |     |      MacFactory       |
+            +-----------------------+     +-----------------------+
+            | + createButton()      |     | + createButton()      |
+            | + createCheckbox()    |     | + createCheckbox()    |
+            +-----------------------+     +-----------------------+
+              |    creates    |                 |    creates    |
+              v               v                 v               v
+        +-----------+  +-------------+   +-------------+  +-----------+
+        | WinButton |  | WinCheckbox |   | MacCheckbox |  | MacButton |
+        +-----------+  +-------------+   +-------------+  +-----------+
+              |               |                 |               |
+              |               +--------+--------+               |
+              |                        | implements             |
+              |                        v                        |
+              |              +-------------------+              |
+              |              |   &lt;&lt;interface&gt;&gt;   |              |
+              |              |     Checkbox      |              |
+              |              +-------------------+              |
+              |                                                 |
+              +------------------------+------------------------+
+                                       | implements
+                                       v
+                             +-------------------+
+                             |   &lt;&lt;interface&gt;&gt;   |
+                             |      Button       |
+                             +-------------------+</div>
         <div class="diagram-label">Figure 3: Abstract Factory — Produces families of compatible products without exposing concrete classes.</div>
       </div>
     </div>
